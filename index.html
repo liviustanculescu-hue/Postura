@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Postura</title>
+<title>Postura Fit: Antrenor AI</title>
+<meta name="application-name" content="Postura Fit">
+<meta name="apple-mobile-web-app-title" content="Postura Fit">
+<meta name="description" content="Antrenor AI care îți corectează live forma la exerciții, prin camera telefonului.">
 <meta name="theme-color" content="#070b14">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +42,9 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font:800 24px Archivo,sans-serif;font-stretch:120%}
+.bname{display:flex;flex-direction:column;line-height:1}
+.bname b{background:linear-gradient(90deg,var(--ok),var(--ok2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bname small{font:700 10px Archivo,sans-serif;letter-spacing:.22em;color:var(--mut);margin-top:4px;font-stretch:100%}
 .brand i{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--ok),var(--ok2));display:grid;place-items:center;box-shadow:0 6px 18px rgba(60,240,143,.4)}
 .lang{display:flex;padding:4px;gap:2px;border-radius:999px}
 .lang button{min-height:34px;padding:0 12px;font-size:13px;background:none;color:var(--mut)}
@@ -88,7 +94,7 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 </style>
 <section class="scr on" id="menu">
   <div class="top">
-    <div class="brand"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#03140b" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7l-4 6M12 14l4 6M6 10h12"/></svg></i>Postura</div>
+    <div class="brand"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#03140b" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7l-4 6M12 14l4 6M6 10h12"/></svg></i><span class="bname"><span>Postura <b>Fit</b></span><small data-en="AI COACH">ANTRENOR AI</small></span></div>
     <div class="lang glass"><button id="langRo">RO</button><button id="langEn">EN</button></div>
   </div>
   <p class="mut" data-en="Your camera watches your form and coaches you live.">Camera îți urmărește corpul și te corectează live.</p>
@@ -1413,6 +1419,7 @@ $('full').onclick = () => { const d = document.documentElement; const p = docume
 $('reset').onclick = () => { logFree(); resetState(); $('cue').textContent = t('De la zero', 'Reset'); };
 const setVoiceBtn = () => { $('voice').querySelector('span').textContent = voiceOn ? t('Voce', 'Voice') : t('Fără voce', 'Muted'); $('voice').classList.toggle('off', !voiceOn); };
 setVoiceBtn();
+document.title = t('Postura Fit: Antrenor AI', 'Postura Fit: AI Coach');
 // meniul de jos se ascunde singur și reapare când atingi ecranul
 let calmTimer = 0, hinted = false;
 const wake = (ms = 3500) => { $('app').classList.remove('calm'); clearTimeout(calmTimer); calmTimer = setTimeout(() => { if ($('rest').hidden && $('dbg').hidden) $('app').classList.add('calm'); }, ms); };
