@@ -7,67 +7,87 @@
 <meta name="theme-color" content="#0e0e0e">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0e0e;--ink:#fff;--mut:#9a9a9a;--ok:#2ee07a;--bad:#ff3b4e;--acc:#e4002b}
+:root{--bg:#0e0e0e;--ink:#fff;--mut:#9a9a9a;--ok:#2ee07a;--bad:#ff3b4e;--acc:#e4002b;--card:#1a1a1a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 button{font:600 16px Archivo,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer}
-.scr{position:fixed;inset:0;display:none;flex-direction:column;justify-content:center;gap:18px;padding:24px;max-width:600px;margin:auto}
+.scr{display:none;flex-direction:column;gap:16px;padding:24px 20px 40px;max-width:640px;margin:auto}
 .scr.on{display:flex}
 h1{font:800 40px/1.05 Archivo,sans-serif;font-stretch:120%;margin:0}
+h2{font:700 15px Archivo,sans-serif;color:var(--mut);margin:18px 0 0}
 .mut{color:var(--mut);margin:0}
 .big{background:var(--acc);color:#fff;font-size:18px;min-height:56px}
+.ghostbtn{background:#262626;color:#fff}
 </style>
 </head>
 <body>
 
-<!-- 1. Demonstrație -->
+<!-- 1. Lista de exerciții -->
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ex{background:var(--card);color:#fff;border-radius:16px;min-height:84px;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.ex b{font:700 17px/1.2 Archivo,sans-serif}
+.ex span{font:400 13px Archivo,sans-serif;color:var(--mut)}
+</style>
+<section class="scr on" id="menu">
+  <h1>Postura</h1>
+  <p class="mut">Alege exercițiul. Camera îți urmărește corpul și te corectează live.</p>
+  <div id="list"></div>
+</section>
+
+<!-- 2. Demonstrație -->
 <style>
 #demoCv{width:100%;aspect-ratio:4/3;background:#161616;border-radius:18px}
 #cues{margin:0;padding-left:20px;color:#ddd}
-#cues li{margin:2px 0}
+#place{background:#ffffff12;border-radius:12px;padding:10px 14px;margin:0}
 #msg{color:var(--bad);min-height:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .big{flex:1}
 </style>
-<section class="scr on" id="demo">
-  <p class="mut">Exercițiul 1 · cum se face · din profil și din față</p>
-  <h1 id="exName">Genuflexiuni</h1>
+<section class="scr" id="demo">
+  <p class="mut" id="exMeta"></p>
+  <h1 id="exName"></h1>
   <canvas id="demoCv" width="640" height="480"></canvas>
+  <p id="place"></p>
   <ol id="cues"></ol>
-  <button class="big" id="go">Am înțeles, pornește camera</button>
+  <div class="row"><button class="ghostbtn" id="back1">Înapoi</button><button class="big" id="go">Începe</button></div>
   <div id="msg"></div>
 </section>
 
-<!-- 2. Antrenament -->
+<!-- 3. Antrenament -->
 <style>
-#app{position:fixed;inset:0;display:none}
+#app{position:fixed;inset:0;display:none;background:#000}
 #app.on{display:block}
 video{display:none}
-#c{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;pointer-events:none}
-#reps{font:800 72px/1 Archivo,sans-serif;font-stretch:120%}
+#c{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;pointer-events:none;gap:8px}
+#reps{font:800 64px/1 Archivo,sans-serif;font-stretch:120%}
 #reps small{display:block;font:600 14px Archivo,sans-serif;color:var(--mut)}
+#mid{display:flex;flex-direction:column;align-items:center;gap:6px}
+#exTag{font:700 15px Archivo,sans-serif}
+#view{font:600 13px Archivo,sans-serif;background:#ffffff22;padding:4px 10px;border-radius:999px}
+#view:empty{display:none}
 #score{text-align:right;font:600 15px Archivo,sans-serif;color:var(--mut)}
 #score b{display:block;font:800 40px/1 Archivo,sans-serif;color:#fff}
-#view{align-self:center;font:600 14px Archivo,sans-serif;background:#ffffff22;padding:6px 12px;border-radius:999px}
-#view:empty{display:none}
-#cue{position:absolute;left:12px;right:12px;bottom:84px;text-align:center;font:800 28px/1.15 Archivo,sans-serif;font-stretch:115%;text-shadow:0 2px 12px #000}
+#cue{position:absolute;left:12px;right:12px;bottom:130px;text-align:center;font:800 28px/1.15 Archivo,sans-serif;font-stretch:115%;text-shadow:0 2px 12px #000}
 #bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap}
-#bar button{background:#ffffffe6;color:#111}
-#dbg{position:absolute;left:12px;top:110px;margin:0;font:13px/1.4 monospace;background:#000c;padding:8px 10px;border-radius:8px}
+#bar button{background:#ffffffe6;color:#111;min-height:44px;padding:0 16px;font-size:15px}
 #bar button.off{background:#333;color:#aaa}
+#dbg{position:absolute;left:12px;top:110px;margin:0;font:13px/1.4 monospace;background:#000c;padding:8px 10px;border-radius:8px}
 </style>
 <section id="app">
   <video id="v" playsinline muted></video>
   <canvas id="c"></canvas>
   <div id="hud">
     <div id="reps">0<small>repetări</small></div>
-    <div id="view"></div>
+    <div id="mid"><div id="exTag"></div><div id="view"></div></div>
     <div id="score">formă<b id="sc">–</b></div>
   </div>
   <div id="cue"></div>
   <pre id="dbg" hidden></pre>
   <div id="bar">
-    <button id="how">Arată-mi iar</button>
+    <button id="toMenu">Exerciții</button>
+    <button id="how">Arată-mi</button>
     <button id="flip">Camera</button>
     <button id="voice">Voce: da</button>
     <button id="full">Ecran complet</button>
@@ -80,108 +100,287 @@ video{display:none}
 <script>
 {
 const $ = id => document.getElementById(id);
+const rad = d => d * Math.PI / 180;
 
-/* ================= Exerciții (date) =================
-   Pozițiile sunt unghiuri în grade, văzute din profil:
-   shin = gamba înclinată în față, thigh = coapsa (0 vertical, 90 orizontal),
-   torso = aplecarea trunchiului în față, arm = brațele ridicate în față.
-   Aceleași poziții desenează silueta și din față. */
-const EX = {
-  squat: {
-    name: 'Genuflexiuni',
-    cues: ['Picioarele la lățimea umerilor, tălpile lipite de podea',
-           'Împinge șoldul în spate și coboară până când coapsa e paralelă cu podeaua',
-           'Genunchii pe direcția vârfurilor, nu spre interior',
-           'Pieptul sus, spatele drept, urcă împingând prin călcâie'],
-    keys: [{ shin: 0, thigh: 0, torso: 0, arm: 6 }, { shin: 28, thigh: 90, torso: 40, arm: 85 }],
-    // ordinea = prioritatea (prima greșeală găsită e cea spusă)
-    errors: {
-      knees:   { say: 'Împinge genunchii în afară, pe direcția vârfurilor', show: 'Genunchii în afară' },
-      kneesOut:{ say: 'Genunchii prea depărtați. Ține-i pe direcția vârfurilor', show: 'Genunchii deasupra vârfurilor' },
-      narrow:  { say: 'Depărtează picioarele, la lățimea umerilor', show: 'Picioarele mai depărtate' },
-      wide:    { say: 'Apropie puțin picioarele, la lățimea umerilor', show: 'Picioarele mai apropiate' },
-      lean:    { say: 'Ține pieptul sus, spatele drept', show: 'Pieptul sus' },
-      shallow: { say: 'Coboară mai jos, până când coapsa e paralelă cu podeaua', show: 'Coboară mai jos' },
-      asym:    { say: 'Lasă greutatea egal pe ambele picioare', show: 'Șoldurile drepte' }
-    },
-    cost: { knees: 30, kneesOut: 25, narrow: 15, wide: 15, lean: 30, shallow: 35, asym: 20 }
-  }
+/* =====================================================================
+   FRAZE — toate textele pe care le spune vocea, într-un singur loc
+   (de aici se vor genera fișierele audio cu vocea ta).
+   ===================================================================== */
+const SAY = {
+  start: 'Hai să începem!', good: 'Acum e bine!', ghost: 'Uite cum trebuie. Urmărește silueta albă',
+  watch: 'Urmărește silueta albă', praise: 'Foarte bine, continuă!', faster: 'Mai repede!',
+  hold: 'Ține poziția!', ten: 'Încă zece secunde!', done: 'Gata! Bravo!',
+  frame: 'Intră în cadru, să te văd tot', far: 'Nu te văd tot. Dă-te mai în spate', back: 'Revino în poziție',
+  turnSide: 'Întoarce-te din profil față de cameră', turnFront: 'Întoarce-te cu fața spre cameră'
 };
-const ex = EX.squat;
+// greșeli: [text pe ecran, ce spune vocea, zona care se colorează în roșu]
+const ERR = {
+  shallow:   ['Coboară mai jos', 'Coboară mai jos, până când coapsa e paralelă cu podeaua', 'legs'],
+  lean:      ['Pieptul sus', 'Ține pieptul sus, spatele drept', 'back'],
+  knees:     ['Genunchii în afară', 'Împinge genunchii în afară, pe direcția vârfurilor', 'bothLegs'],
+  kneesOut:  ['Genunchii deasupra vârfurilor', 'Genunchii prea depărtați. Ține-i pe direcția vârfurilor', 'bothLegs'],
+  narrow:    ['Picioarele mai depărtate', 'Depărtează picioarele, la lățimea umerilor', 'feet'],
+  wide:      ['Picioarele mai apropiate', 'Apropie puțin picioarele, la lățimea umerilor', 'feet'],
+  asym:      ['Greutatea egal', 'Lasă greutatea egal pe ambele picioare', 'hips'],
+  upright:   ['Trunchiul drept', 'Ține trunchiul drept', 'back'],
+  lungeDeep: ['Coboară mai jos', 'Coboară mai jos, genunchiul din spate aproape de podea', 'legs'],
+  pushDeep:  ['Pieptul mai jos', 'Coboară pieptul mai aproape de podea', 'arms'],
+  hipsSag:   ['Nu lăsa șoldul jos', 'Strânge abdomenul, nu lăsa șoldul să cadă', 'core'],
+  hipsHigh:  ['Coboară șoldul', 'Coboară șoldul, corpul drept ca o scândură', 'core'],
+  bridgeHigh:['Șoldul mai sus', 'Ridică șoldul mai sus și strânge fesierii', 'core'],
+  curlTop:   ['Până sus', 'Ridică greutatea până sus', 'arms'],
+  elbowsIn:  ['Coatele lipite', 'Ține coatele lipite de corp', 'arms'],
+  lockout:   ['Brațele complet întinse', 'Întinde brațele complet deasupra capului', 'bothArms'],
+  armsEven:  ['Egal cu ambele brațe', 'Împinge egal cu ambele brațe', 'bothArms'],
+  hinge:     ['Șoldul în spate', 'Împinge șoldul în spate, nu te ghemui', 'legs'],
+  softKnees: ['Genunchii ușor îndoiți', 'Genunchii doar ușor îndoiți, împinge șoldul în spate', 'legs'],
+  hingeDeep: ['Coboară mai jos', 'Coboară mai jos, cu spatele drept', 'back'],
+  hipsUp:    ['Ridică șoldul', 'Ridică șoldul, corpul în linie dreaptă', 'core'],
+  liftLimbs: ['Brațele și picioarele sus', 'Ridică brațele și picioarele de la podea', 'core'],
+  kneesStraight: ['Genunchii întinși', 'Ține genunchii întinși', 'legs'],
+  foldMore:  ['Aplecă-te mai mult', 'Aplecă-te mai mult, cu spatele lung', 'back'],
+  heelGlute: ['Călcâiul la fesier', 'Trage călcâiul mai aproape de fesier', 'legs'],
+  armsUp:    ['Brațele complet sus', 'Ridică brațele complet deasupra capului', 'bothArms'],
+  feetApart: ['Picioarele depărtate', 'Depărtează picioarele când sari', 'feet']
+};
 
-/* ================= Silueta ideală ================= */
+/* =====================================================================
+   EXERCIȚII — fiecare e o fișă de date.
+   type: reps (repetări) | hold (menținere) | climb (alternativ, ritm)
+   keys: pozițiile siluetei din profil (unghiuri: 0 = înainte, 90 = în sus)
+     s gamba, t coapsa, o trunchiul, a brațul, f antebrațul,
+     t2/s2 celălalt picior, a2/f2 celălalt braț, ft talpa
+   fkeys: pozițiile siluetei din față
+   metric: cât de „în lucru” ești (0 = repaus) → th: [pornire, revenire, minim valid]
+   ===================================================================== */
+const EX = [
+ { id: 'squat', cat: 'Corp liber', name: 'Genuflexiuni', type: 'reps', view: 'both', need: 'legs', metric: 'drop', th: [.1, .06, .16],
+   place: 'Telefonul la nivelul șoldului, la 2–3 m. Stai din profil sau din față.',
+   cues: ['Picioarele la lățimea umerilor, tălpile pe podea', 'Împinge șoldul în spate, coboară până la paralel', 'Genunchii pe direcția vârfurilor', 'Pieptul sus, urcă prin călcâie'],
+   keys: [{ s: 90, t: 90, o: 90, a: -85, f: -85 }, { s: 62, t: 178, o: 50, a: 0, f: 0 }],
+   fkeys: [{ st: .1, hh: .52, kh: .26, ko: 0, ua: 8, fa: 8, th: .3 }, { st: .1, hh: .27, kh: .23, ko: .025, ua: 25, fa: 25, th: .24 }],
+   begin(F, st) { if (F.front) { st.thigh0 = (Math.abs(F.P(25).y - F.P(23).y) + Math.abs(F.P(26).y - F.P(24).y)) / 2; st.stance = F.ankW / (F.shW || 1); } },
+   track(F, st, m) {
+     if (F.front) {
+       if (m > .1) { const kr = F.kneeW / (F.ankW || 1); st.kmin = Math.min(st.kmin ?? 9, kr); st.kmax = Math.max(st.kmax ?? 0, kr); }
+       st.asym = Math.max(st.asym ?? 0, Math.abs(F.P(23).y - F.P(24).y) / F.leg);
+       if (st.thigh0) st.hk = Math.min(st.hk ?? 9, ((F.P(25).y + F.P(26).y) / 2 - F.hipY) / st.thigh0);
+     } else { st.knee = Math.min(st.knee ?? 180, F.knee); st.lean = Math.max(st.lean ?? 0, F.lean); }
+   },
+   judge(st, F) {
+     const e = [];
+     if (st.thigh0 != null) {
+       if (st.kmin < .8) e.push('knees'); else if (st.kmax > 1.35) e.push('kneesOut');
+       if (st.stance < .8) e.push('narrow'); else if (st.stance > 1.8) e.push('wide');
+       if (st.hk > .45) e.push('shallow'); if (st.asym > .07) e.push('asym');
+     } else { if (st.lean > 50) e.push('lean'); if (st.knee > 108) e.push('shallow'); }
+     return e;
+   } },
+
+ { id: 'lunge', cat: 'Corp liber', name: 'Fandări înapoi', type: 'reps', view: 'side', need: 'legs', metric: 'drop', th: [.1, .06, .15], noMove: true,
+   place: 'Telefonul la nivelul șoldului, din profil, cu loc în spate pentru pas.',
+   cues: ['Fă un pas mare înapoi', 'Coboară până când genunchiul din spate e aproape de podea', 'Trunchiul drept', 'Revino împingând prin piciorul din față'],
+   keys: [{ s: 90, t: 90, o: 90, a: -90, f: -90 }, { s: 85, t: 175, o: 88, a: -90, f: -90, t2: -95, s2: -175 }],
+   track(F, st) { st.knee = Math.min(st.knee ?? 180, F.knee, F.kneeO); st.lean = Math.max(st.lean ?? 0, F.lean); },
+   judge(st) { const e = []; if (st.lean > 25) e.push('upright'); if (st.knee > 115) e.push('lungeDeep'); return e; } },
+
+ { id: 'pushup', cat: 'Corp liber', name: 'Flotări', type: 'reps', view: 'side', lying: true, need: 'body', th: [.25, .1, .5],
+   metric: F => (165 - F.elbow) / 90,
+   place: 'Telefonul pe podea, din profil, la 2 m. Să se vadă de la cap la tălpi.',
+   cues: ['Palmele sub umeri', 'Corpul drept ca o scândură', 'Coboară pieptul aproape de podea', 'Împinge până la brațele întinse'],
+   keys: [{ s: 24, t: 24, o: 24, a: -90, f: -90, ft: -60 }, { s: 8, t: 8, o: 8, a: -210, f: -90, ft: -60 }],
+   track(F, st) { st.el = Math.min(st.el ?? 180, F.elbow); st.sag = Math.max(st.sag ?? -9, F.sag); st.pike = Math.min(st.pike ?? 9, F.sag); },
+   judge(st) { const e = []; if (st.sag > .06) e.push('hipsSag'); else if (st.pike < -.09) e.push('hipsHigh'); if (st.el > 100) e.push('pushDeep'); return e; } },
+
+ { id: 'bridge', cat: 'Corp liber', name: 'Pod fesier', type: 'reps', view: 'side', lying: true, need: 'legs', th: [.35, .15, .7],
+   metric: F => (F.hipA - 125) / 45,
+   place: 'Telefonul pe podea, din profil. Stai pe spate, genunchii îndoiți.',
+   cues: ['Tălpile pe podea, aproape de fesieri', 'Ridică șoldul până când umerii, șoldul și genunchii sunt în linie', 'Strânge fesierii sus o secundă', 'Coboară controlat'],
+   keys: [{ s: 115, t: -134, o: 180, a: 0, f: 0, ft: 0 }, { s: 100, t: -170, o: 215, a: 0, f: 0, ft: 0 }],
+   track(F, st) { st.hip = Math.max(st.hip ?? 0, F.hipA); },
+   judge(st) { return st.hip < 163 ? ['bridgeHigh'] : []; } },
+
+ { id: 'plank', cat: 'Menținere și pilates', name: 'Plank', type: 'hold', hold: 30, view: 'side', lying: true, need: 'body',
+   place: 'Telefonul pe podea, din profil, la 2 m.',
+   cues: ['Antebrațele pe podea, coatele sub umeri', 'Corpul drept de la cap la călcâie', 'Strânge abdomenul și fesierii', 'Respiră normal'],
+   keys: [{ s: 13, t: 13, o: 13, a: -90, f: 0, ft: -60 }],
+   inPos: F => F.lean > 55,
+   check: F => F.sag > .06 ? 'hipsSag' : F.sag < -.09 ? 'hipsHigh' : null },
+
+ { id: 'sideplank', cat: 'Menținere și pilates', name: 'Plank lateral', type: 'hold', hold: 20, view: 'any', lying: true, need: 'legs',
+   place: 'Telefonul pe podea, în fața ta. Stai pe o parte, cu pieptul spre cameră.',
+   cues: ['Cotul sub umăr', 'Picioarele unul peste altul', 'Ridică șoldul: corpul în linie dreaptă', 'Celălalt braț în sus'],
+   keys: [{ s: 16, t: 16, o: 16, a: -90, f: 0, a2: 75, f2: 80, ft: 0 }],
+   inPos: F => F.lean > 45,
+   check: F => F.sag > .06 ? 'hipsUp' : null },
+
+ { id: 'superman', cat: 'Menținere și pilates', name: 'Superman', type: 'hold', hold: 15, view: 'side', lying: true, need: 'body',
+   place: 'Telefonul pe podea, din profil. Stai pe burtă.',
+   cues: ['Brațele întinse înainte', 'Ridică în același timp brațele, pieptul și picioarele', 'Privirea în jos, gâtul lung', 'Ține poziția și respiră'],
+   keys: [{ s: -20, t: -8, o: 16, a: 22, f: 22, ft: 180 }],
+   inPos: F => F.lean > 60,
+   check: F => (F.P(F.s.wr).y < F.P(F.s.sh).y - .03 * F.leg && F.P(F.s.ank).y < F.P(F.s.knee).y - .02 * F.leg) ? null : 'liftLimbs' },
+
+ { id: 'jacks', cat: 'Aerobic', name: 'Jumping jacks', type: 'reps', view: 'front', need: 'front', th: [.6, .35, .85], tempoMax: 2.5, praiseEvery: 10, minDur: 250,
+   metric: F => ((F.P(11).y + F.P(12).y - F.P(15).y - F.P(16).y) / 2 / (F.arm || 1) + 1) / 2,
+   place: 'Telefonul la nivelul pieptului, cu fața spre cameră, la 2–3 m.',
+   cues: ['Sari depărtând picioarele', 'În același timp ridică brațele deasupra capului', 'Revino cu picioarele apropiate', 'Păstrează un ritm constant'],
+   fkeys: [{ st: .06, hh: .52, kh: .26, ko: 0, ua: 8, fa: 8, th: .3 }, { st: .2, hh: .5, kh: .25, ko: 0, ua: 165, fa: 172, th: .3 }],
+   tempo: [.35, .05, .35, .05],
+   track(F, st, m) { st.m = Math.max(st.m ?? 0, m); st.feet = Math.max(st.feet ?? 0, F.ankW / (F.shW || 1)); },
+   judge(st) { const e = []; if (st.m < .92) e.push('armsUp'); if (st.feet < 1.3) e.push('feetApart'); return e; } },
+
+ { id: 'climbers', cat: 'Aerobic', name: 'Mountain climbers', type: 'climb', view: 'side', lying: true, need: 'body', tempoMax: 2, praiseEvery: 20,
+   place: 'Telefonul pe podea, din profil, la 2 m.',
+   cues: ['Poziție de flotare, brațele întinse', 'Adu alternativ genunchii spre piept', 'Șoldul jos, corpul drept', 'Ritm cât mai rapid'],
+   keys: [{ s: 24, t: 24, o: 24, a: -90, f: -90, ft: -60 }, { s: 24, t: 24, o: 24, a: -90, f: -90, ft: -60, t2: -30, s2: -175 }],
+   tempo: [.3, .05, .3, .05] },
+
+ { id: 'curl', cat: 'Gantere și kettlebell', name: 'Flexii biceps', type: 'reps', view: 'any', need: 'arms', th: [.35, .15, .75],
+   metric: F => (160 - F.elbow) / 100,
+   place: 'Telefonul la nivelul pieptului, din profil sau din față.',
+   cues: ['Coatele lipite de corp', 'Ridică gantera până la umăr', 'Coboară controlat, până la brațul întins', 'Nu legăna trunchiul'],
+   keys: [{ s: 90, t: 90, o: 90, a: -90, f: -90 }, { s: 90, t: 90, o: 90, a: -85, f: 80 }],
+   track(F, st) { st.el = Math.min(st.el ?? 180, F.elbow); st.drift = Math.max(st.drift ?? 0, F.drift); },
+   judge(st) { const e = []; if (st.drift > 30) e.push('elbowsIn'); if (st.el > 60) e.push('curlTop'); return e; } },
+
+ { id: 'press', cat: 'Gantere și kettlebell', name: 'Presă deasupra capului', type: 'reps', view: 'front', need: 'frontArms', th: [.6, .4, .85],
+   metric: F => (F.P(11).y + F.P(12).y - F.P(15).y - F.P(16).y) / 2 / (F.arm || 1),
+   place: 'Telefonul la nivelul pieptului, cu fața spre cameră. Să se vadă și brațele întinse în sus.',
+   cues: ['Ganterele la nivelul umerilor', 'Împinge drept în sus până la brațele întinse', 'Abdomenul strâns, fără să te arcuiești', 'Coboară controlat la umeri'],
+   fkeys: [{ st: .1, hh: .52, kh: .26, ko: 0, ua: 95, fa: 175, th: .3 }, { st: .1, hh: .52, kh: .26, ko: 0, ua: 172, fa: 178, th: .3 }],
+   track(F, st) { st.el = Math.max(st.el ?? 0, Math.min(F.elbow, F.elbowO)); st.ev = Math.max(st.ev ?? 0, Math.abs(F.P(15).y - F.P(16).y) / (F.arm || 1)); },
+   judge(st) { const e = []; if (st.el < 158) e.push('lockout'); if (st.ev > .2) e.push('armsEven'); return e; } },
+
+ { id: 'rdl', cat: 'Gantere și kettlebell', name: 'Îndreptări cu gantere', type: 'reps', view: 'side', need: 'body', th: [.25, .12, .5],
+   metric: F => (172 - F.hipA) / 80,
+   place: 'Telefonul la nivelul șoldului, din profil.',
+   cues: ['Genunchii ușor îndoiți, ficși', 'Împinge șoldul în spate, cu spatele drept', 'Ganterele aproape de picioare', 'Urcă strângând fesierii'],
+   keys: [{ s: 90, t: 90, o: 90, a: -90, f: -90 }, { s: 82, t: 118, o: 15, a: -90, f: -90 }],
+   track(F, st) { st.knee = Math.min(st.knee ?? 180, F.knee); st.hip = Math.min(st.hip ?? 180, F.hipA); },
+   judge(st) { const e = []; if (st.knee < 138) e.push('softKnees'); if (st.hip > 125) e.push('hingeDeep'); return e; } },
+
+ { id: 'swing', cat: 'Gantere și kettlebell', name: 'Kettlebell swing', type: 'reps', view: 'side', need: 'body', th: [.25, .12, .55],
+   metric: F => (172 - F.hipA) / 70,
+   place: 'Telefonul la nivelul șoldului, din profil, la 3 m.',
+   cues: ['Mișcarea pornește din șold, nu din genunchi', 'Kettlebell-ul trece printre picioare', 'Împinge șoldul în față, brațele urcă la umeri', 'Spatele drept tot timpul'],
+   keys: [{ s: 90, t: 90, o: 92, a: 0, f: 0 }, { s: 80, t: 115, o: 30, a: -110, f: -110 }],
+   tempo: [.6, .1, .6, .2],
+   track(F, st) { st.knee = Math.min(st.knee ?? 180, F.knee); },
+   judge(st) { return st.knee < 125 ? ['hinge'] : []; } },
+
+ { id: 'hamstring', cat: 'Stretching', name: 'Întinderea spatelui coapsei', type: 'hold', hold: 30, view: 'side', lying: true, need: 'legs',
+   place: 'Telefonul pe podea, din profil. Stai jos cu picioarele întinse.',
+   cues: ['Picioarele întinse în față', 'Aplecă-te din șold, cu spatele lung', 'Întinde mâinile spre tălpi', 'Respiră adânc, fără smucituri'],
+   keys: [{ s: 180, t: 180, o: 35, a: -15, f: -10, ft: 90 }],
+   inPos: F => F.hipA < 120 && Math.abs(F.hipY - F.P(F.s.ank).y) < .25 * F.leg,
+   check: F => F.knee < 150 ? 'kneesStraight' : F.hipA > 95 ? 'foldMore' : null },
+
+ { id: 'quad', cat: 'Stretching', name: 'Întinderea cvadricepsului', type: 'hold', hold: 20, view: 'side', need: 'legs',
+   place: 'Telefonul la nivelul șoldului, din profil. Te poți sprijini de un perete.',
+   cues: ['Stai pe un picior', 'Prinde glezna celuilalt picior', 'Trage călcâiul spre fesier, genunchii apropiați', 'Trunchiul drept'],
+   keys: [{ s: 90, t: 90, o: 90, a: -102, f: -102, t2: -100, s2: 95 }],
+   inPos: F => F.lean < 30 && Math.min(F.knee, F.kneeO) < 90,
+   check: F => Math.min(F.knee, F.kneeO) > 55 ? 'heelGlute' : F.lean > 15 ? 'upright' : null }
+];
+const KIND = { reps: 'repetări', hold: 'menținere', climb: 'ritm' };
+const VIEW = { side: 'din profil', front: 'din față', both: 'din profil sau din față', any: 'din orice unghi' };
+
+/* =====================================================================
+   SILUETA IDEALĂ — construită din unghiuri (profil) sau din lățimi (față)
+   ===================================================================== */
 const SEG = { shin: .26, thigh: .26, torso: .30, neck: .05, head: .07, up: .17, fore: .16, foot: .11 };
 const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-const lerpPose = (a, b, t) => Object.fromEntries(Object.keys(a).map(k => [k, a[k] + (b[k] - a[k]) * t]));
-function demoT(ms) { // coboară 1.4s, stă 0.3s, urcă 1.2s, stă 0.5s
-  const p = (ms % 3400) / 1000;
-  return p < 1.4 ? ease(p / 1.4) : p < 1.7 ? 1 : p < 2.9 ? 1 - ease((p - 1.7) / 1.2) : 0;
+const full = p => p.st != null ? p : Object.assign({ t2: p.t - 180, s2: p.s - 180, a2: p.a, f2: p.f, ft: 0 }, p);
+const lerpPose = (a, b, t) => { a = full(a); b = full(b); return Object.fromEntries(Object.keys(a).map(k => [k, a[k] + ((b[k] ?? a[k]) - a[k]) * t])); };
+function animT(ms, tempo = [1.4, .3, 1.2, .5]) {
+  const [d, hb, u, ht] = tempo, p = (ms / 1000) % (d + hb + u + ht);
+  return p < d ? ease(p / d) : p < d + hb ? 1 : p < d + hb + u ? 1 - ease((p - d - hb) / u) : 0;
 }
-const rad = d => d * Math.PI / 180;
-const capper = (ctx, sc) => (a, b, w) => { ctx.lineWidth = w * sc; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+function poseAt(keys, ms, tempo) { return keys.length === 1 ? full(keys[0]) : lerpPose(keys[0], keys[1], animT(ms, tempo)); }
 
-// din profil: gleznă în (ax,ay), sc = înălțimea în px, dir = 1 privește spre dreapta
-function figure(ctx, P, ax, ay, sc, dir, color) {
-  const A = { x: ax, y: ay };
-  const K = { x: A.x + dir * SEG.shin * sc * Math.sin(rad(P.shin)), y: A.y - SEG.shin * sc * Math.cos(rad(P.shin)) };
-  const H = { x: K.x - dir * SEG.thigh * sc * Math.sin(rad(P.thigh)), y: K.y - SEG.thigh * sc * Math.cos(rad(P.thigh)) };
-  const S = { x: H.x + dir * SEG.torso * sc * Math.sin(rad(P.torso)), y: H.y - SEG.torso * sc * Math.cos(rad(P.torso)) };
-  const N = { x: S.x + dir * SEG.neck * sc * Math.sin(rad(P.torso)), y: S.y - SEG.neck * sc * Math.cos(rad(P.torso)) };
-  const E = { x: S.x + dir * SEG.up * sc * Math.sin(rad(P.arm)), y: S.y + SEG.up * sc * Math.cos(rad(P.arm)) };
-  const W = { x: E.x + dir * SEG.fore * sc * Math.sin(rad(P.arm)), y: E.y + SEG.fore * sc * Math.cos(rad(P.arm)) };
-  ctx.save(); ctx.strokeStyle = ctx.fillStyle = color; ctx.lineCap = ctx.lineJoin = 'round';
-  const cap = capper(ctx, sc);
-  cap({ x: A.x - dir * .03 * sc, y: A.y }, { x: A.x + dir * SEG.foot * sc, y: A.y }, .05);
-  cap(A, K, .075); cap(K, H, .1); cap(H, S, .14); cap(S, N, .06); cap(S, E, .055); cap(E, W, .045);
-  ctx.beginPath(); ctx.arc(N.x + dir * .02 * sc, N.y - SEG.head * sc * .8, SEG.head * sc, 0, 7); ctx.fill();
-  ctx.restore();
-  return { K };
+function sideFig(p) {
+  const seg = (o, len, deg) => ({ x: o.x + len * Math.cos(rad(deg)), y: o.y - len * Math.sin(rad(deg)) });
+  const A = { x: 0, y: 0 }, K = seg(A, SEG.shin, p.s), H = seg(K, SEG.thigh, p.t), S = seg(H, SEG.torso, p.o), N = seg(S, SEG.neck, p.o);
+  const E = seg(S, SEG.up, p.a), W = seg(E, SEG.fore, p.f), E2 = seg(S, SEG.up, p.a2), W2 = seg(E2, SEG.fore, p.f2);
+  const K2 = seg(H, SEG.thigh, p.t2), A2 = seg(K2, SEG.shin, p.s2), T = seg(A, SEG.foot, p.ft), T2 = seg(A2, SEG.foot, p.ft);
+  return { caps: [[A2, T2, .05], [A2, K2, .075], [K2, H, .1], [S, E2, .055], [E2, W2, .045], [A, T, .05], [A, K, .075], [K, H, .1], [H, S, .14], [S, N, .06], [S, E, .055], [E, W, .045]],
+    head: seg(N, SEG.head * .85, p.o), toe: Math.sign(T.x - A.x) || 1, facing: Math.sign(S.x - A.x) || 1 };
 }
-// din față: gleznele la cx ± half (px), genunchii exact deasupra vârfurilor
-function figureFront(ctx, P, cx, ay, sc, half, color) {
-  const kneeY = ay - SEG.shin * sc * Math.cos(rad(P.shin));
-  const hipY = kneeY - SEG.thigh * sc * Math.max(.12, Math.cos(rad(P.thigh)));
-  const shY = hipY - SEG.torso * sc * Math.cos(rad(P.torso));
-  const out = .02 * sc * Math.sin(rad(P.thigh)); // genunchii ușor în afară la coborâre
-  ctx.save(); ctx.strokeStyle = ctx.fillStyle = color; ctx.lineCap = ctx.lineJoin = 'round';
-  const cap = capper(ctx, sc);
+function frontFig(p) {
+  const caps = [], top = -(p.hh + p.th);
   for (const s of [-1, 1]) {
-    const A = { x: cx + s * half, y: ay }, K = { x: cx + s * (half + out), y: kneeY }, H = { x: cx + s * .085 * sc, y: hipY };
-    const Sh = { x: cx + s * .125 * sc, y: shY };
-    const Wr = { x: cx + s * (.1 + .07 * Math.cos(rad(P.arm))) * sc, y: shY + (SEG.up + SEG.fore) * sc * Math.cos(rad(P.arm)) + .02 * sc };
-    cap({ x: A.x, y: A.y }, { x: A.x + s * .03 * sc, y: A.y }, .06);
-    cap(A, K, .075); cap(K, H, .1); cap(Sh, Wr, .055);
+    const A = { x: s * p.st, y: 0 }, H = { x: s * .085, y: -p.hh }, K = { x: (A.x + H.x) / 2 + s * p.ko, y: -p.kh }, Sh = { x: s * .125, y: top };
+    const E = { x: Sh.x + s * SEG.up * Math.sin(rad(p.ua)), y: Sh.y + SEG.up * Math.cos(rad(p.ua)) };
+    const W = { x: E.x + s * SEG.fore * Math.sin(rad(p.fa)), y: E.y + SEG.fore * Math.cos(rad(p.fa)) };
+    caps.push([A, { x: A.x + s * .03, y: 0 }, .06], [A, K, .075], [K, H, .1], [Sh, E, .055], [E, W, .045]);
   }
-  cap({ x: cx - .08 * sc, y: hipY }, { x: cx + .08 * sc, y: hipY }, .12);
-  cap({ x: cx, y: hipY }, { x: cx, y: shY + .02 * sc }, .22);
-  cap({ x: cx - .11 * sc, y: shY }, { x: cx + .11 * sc, y: shY }, .07);
-  ctx.beginPath(); ctx.arc(cx, shY - (SEG.neck + SEG.head * .8) * sc, SEG.head * sc, 0, 7); ctx.fill();
+  caps.push([{ x: -.08, y: -p.hh }, { x: .08, y: -p.hh }, .12], [{ x: 0, y: -p.hh }, { x: 0, y: top + .02 }, .22], [{ x: -.125, y: top }, { x: .125, y: top }, .07]);
+  return { caps, head: { x: 0, y: top - .11 }, toe: 1, facing: 1 };
+}
+function drawFig(ctx, fig, ox, oy, sc, dir, color) {
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = color; ctx.lineCap = ctx.lineJoin = 'round';
+  const m = q => [ox + dir * q.x * sc, oy + q.y * sc];
+  for (const [a, b, w] of fig.caps) { ctx.lineWidth = w * sc; ctx.beginPath(); ctx.moveTo(...m(a)); ctx.lineTo(...m(b)); ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(...m(fig.head), SEG.head * sc, 0, 7); ctx.fill();
   ctx.restore();
 }
+function figBox(figs) {
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  for (const f of figs) for (const [a, b, w] of f.caps) for (const q of [a, b]) { x0 = Math.min(x0, q.x - w / 2); x1 = Math.max(x1, q.x + w / 2); y0 = Math.min(y0, q.y - w / 2); y1 = Math.max(y1, q.y + w / 2); }
+  for (const f of figs) { x0 = Math.min(x0, f.head.x - SEG.head); x1 = Math.max(x1, f.head.x + SEG.head); y0 = Math.min(y0, f.head.y - SEG.head); }
+  return { x0, x1, y0, y1 };
+}
 
-/* ================= Ecranul de demonstrație ================= */
-$('exName').textContent = ex.name;
-$('cues').innerHTML = ex.cues.map(t => '<li>' + t + '</li>').join('');
+/* =====================================================================
+   ECRANE: listă → demonstrație → antrenament
+   ===================================================================== */
+let ex = EX[0];
+const cats = [...new Set(EX.map(e => e.cat))];
+$('list').innerHTML = cats.map(c => '<h2>' + c + '</h2><div class="grid">' + EX.filter(e => e.cat === c).map(e =>
+  '<button class="ex" data-id="' + e.id + '"><b>' + e.name + '</b><span>' + (e.type === 'hold' ? e.hold + ' secunde' : KIND[e.type]) + ' · ' + VIEW[e.view] + '</span></button>').join('') + '</div>').join('');
+$('list').onclick = e => { const b = e.target.closest('.ex'); if (b) openDemo(EX.find(x => x.id === b.dataset.id)); };
+const show = id => { for (const s of ['menu', 'demo']) $(s).classList.toggle('on', s === id); $('app').classList.toggle('on', id === 'app'); if (id !== 'app') scrollTo(0, 0); };
+
 const dc = $('demoCv'), dg = dc.getContext('2d');
-let demoOn = true;
+let demoOn = false, demoBox = null;
+function openDemo(e) {
+  ex = e;
+  $('exName').textContent = e.name;
+  $('exMeta').textContent = e.cat + ' · ' + (e.type === 'hold' ? 'ții ' + e.hold + ' secunde' : KIND[e.type]);
+  $('place').textContent = '📱 ' + e.place;
+  $('cues').innerHTML = e.cues.map(t => '<li>' + t + '</li>').join('');
+  $('msg').textContent = '';
+  const figs = [];
+  if (e.keys) for (const k of e.keys) figs.push(sideFig(full(k)));
+  const ff = e.fkeys ? e.fkeys.map(frontFig) : [];
+  demoBox = { side: figs.length ? figBox(figs) : null, front: ff.length ? figBox(ff) : null };
+  show('demo');
+  if (!demoOn) { demoOn = true; requestAnimationFrame(demoLoop); }
+}
 function demoLoop(ms) {
-  if (!demoOn) return;
-  const W = dc.width, H = dc.height, t = demoT(ms), P = lerpPose(ex.keys[0], ex.keys[1], t), fl = H * .84, sc = H * .7;
+  if (!$('demo').classList.contains('on')) { demoOn = false; return; }
+  const W = dc.width, H = dc.height, panes = [];
+  if (ex.keys) panes.push(['side', 'din profil']);
+  if (ex.fkeys) panes.push(['front', 'din față']);
   dg.clearRect(0, 0, W, H);
-  dg.fillStyle = '#2a2a2a'; dg.fillRect(0, fl, W, 3);
-  const f = figure(dg, P, W * .3, fl, sc, 1, '#2ee07a');
-  dg.setLineDash([10, 8]); dg.lineWidth = 3; dg.strokeStyle = t > .9 ? '#2ee07a' : '#ffffff55';
-  dg.beginPath(); dg.moveTo(f.K.x - W * .22, f.K.y); dg.lineTo(f.K.x + W * .08, f.K.y); dg.stroke(); dg.setLineDash([]);
-  figureFront(dg, P, W * .74, fl, sc, sc * .1, '#2ee07a');
-  dg.font = '600 20px Archivo, sans-serif'; dg.fillStyle = '#9a9a9a'; dg.textAlign = 'center';
-  dg.fillText('din profil', W * .3, H * .95); dg.fillText('din față', W * .74, H * .95);
-  dg.textAlign = 'left';
-  dg.fillText(t > .9 ? 'coapsa paralelă cu podeaua' : '', 20, 34);
+  panes.forEach(([kind, label], i) => {
+    const pw = W / panes.length, bx = demoBox[kind], pad = 30;
+    const sc = Math.min((pw - pad * 2) / (bx.x1 - bx.x0), (H - 90) / (bx.y1 - bx.y0));
+    const ox = i * pw + pw / 2 - (bx.x0 + bx.x1) / 2 * sc, floor = H - 50, oy = floor - bx.y1 * sc;
+    dg.fillStyle = '#2a2a2a'; dg.fillRect(i * pw + 10, floor + 2, pw - 20, 3);
+    const fig = kind === 'side' ? sideFig(poseAt(ex.keys, ms, ex.tempo)) : frontFig(poseAt(ex.fkeys, ms, ex.tempo));
+    drawFig(dg, fig, ox, oy, sc, 1, '#2ee07a');
+    if (panes.length > 1) { dg.font = '600 20px Archivo, sans-serif'; dg.fillStyle = '#9a9a9a'; dg.textAlign = 'center'; dg.fillText(label, i * pw + pw / 2, H - 14); }
+  });
   requestAnimationFrame(demoLoop);
 }
-requestAnimationFrame(demoLoop);
+$('back1').onclick = () => show('menu');
+$('toMenu').onclick = () => { show('menu'); };
 
-/* ================= Vocea: o corectare, apoi așteaptă ================= */
+/* =====================================================================
+   VOCEA — o corectare, apoi așteaptă să vadă dacă te-ai corectat
+   ===================================================================== */
 let voiceOn = true;
 function speak(t) {
   if (!voiceOn || !('speechSynthesis' in window)) return;
@@ -190,201 +389,264 @@ function speak(t) {
   speechSynthesis.speak(u);
 }
 let stKey = '', stAt = 0;
-function status(key, t) { // mesaje de cadru: o dată, repetate doar după 20 s
+function status(key, t) {
   $('cue').textContent = t;
   const now = performance.now();
   if (key !== stKey || now - stAt > 20000) { stKey = key; stAt = now; if (key) speak(t); }
 }
 
-/* ================= Camera și analiza ================= */
+/* =====================================================================
+   ANALIZA — măsurătorile corpului la fiecare cadru
+   ===================================================================== */
 const v = $('v'), c = $('c'), g = c.getContext('2d');
 const off = document.createElement('canvas'), og = off.getContext('2d');
 const red = document.createElement('canvas'), rg = red.getContext('2d');
 let facing = 'user', stream = null, running = false;
-const S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, k: null, view: null };
-
+let S = {};
+function resetState() {
+  S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, win: [], view: null, time: 0, bad: 0, holdOn: false, done: false, errSince: {}, errCount: {}, errActive: null, legs: [0, 0], lastRepAt: 0 };
+  $('reps').innerHTML = '0<small>' + (ex.type === 'hold' ? 'din ' + ex.hold + ' secunde' : 'repetări') + '</small>';
+  $('sc').textContent = '–'; $('cue').textContent = ''; $('exTag').textContent = ex.name;
+}
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const ang = (a, b, c2) => { const ab = Math.atan2(a.y - b.y, a.x - b.x), cb = Math.atan2(c2.y - b.y, c2.x - b.x); let d = Math.abs((ab - cb) * 180 / Math.PI); return d > 180 ? 360 - d : d; };
-const leanDeg = (sh, hip) => Math.abs(Math.atan2(sh.x - hip.x, hip.y - sh.y) * 180 / Math.PI);
-function side(L) {
-  const l = [11, 23, 25, 27].map(i => L[i].visibility || 0).reduce((a, b) => a + b);
-  const r = [12, 24, 26, 28].map(i => L[i].visibility || 0).reduce((a, b) => a + b);
-  return l >= r ? { sh: 11, hip: 23, knee: 25, ank: 27, heel: 29, toe: 31 } : { sh: 12, hip: 24, knee: 26, ank: 28, heel: 30, toe: 32 };
-}
-const BONES = {
-  knees:   s => [[23, 25], [25, 27], [24, 26], [26, 28]],
-  kneesOut: s => [[23, 25], [25, 27], [24, 26], [26, 28]],
-  narrow:  s => [[25, 27], [26, 28]],
-  wide:    s => [[25, 27], [26, 28]],
-  asym:    s => [[23, 24], [11, 23], [12, 24]],
-  lean:    s => [[s.sh, s.hip]],
-  shallow: s => S.view === 'front' ? [[23, 25], [24, 26]] : [[s.hip, s.knee], [s.knee, s.ank]]
+const LEFT = { sh: 11, el: 13, wr: 15, hip: 23, knee: 25, ank: 27, heel: 29, toe: 31 }, RIGHT = { sh: 12, el: 14, wr: 16, hip: 24, knee: 26, ank: 28, heel: 30, toe: 32 };
+const NEED = {
+  legs: s => [s.sh, s.hip, s.knee, s.ank], arms: s => [s.sh, s.el, s.wr, s.hip], body: s => [s.sh, s.el, s.wr, s.hip, s.knee, s.ank],
+  front: () => [11, 12, 15, 16, 23, 24, 25, 26, 27, 28], frontLegs: () => [11, 12, 23, 24, 25, 26, 27, 28], frontArms: () => [11, 12, 13, 14, 15, 16, 23, 24]
+};
+const REGION = {
+  back: s => [[s.sh, s.hip]], legs: s => [[s.hip, s.knee], [s.knee, s.ank]], core: s => [[s.sh, s.hip], [s.hip, s.knee]],
+  arms: s => [[s.sh, s.el], [s.el, s.wr]], bothLegs: () => [[23, 25], [25, 27], [24, 26], [26, 28]], feet: () => [[25, 27], [26, 28]],
+  hips: () => [[23, 24], [11, 23], [12, 24]], bothArms: () => [[11, 13], [13, 15], [12, 14], [14, 16]]
 };
 
+function features(L, W, H) {
+  const P = i => ({ x: L[i].x * W, y: L[i].y * H });
+  const vis = k => [k.sh, k.hip, k.knee, k.ank, k.el, k.wr].reduce((a, i) => a + (L[i].visibility || 0), 0);
+  const s = vis(LEFT) >= vis(RIGHT) ? LEFT : RIGHT, o = s === LEFT ? RIGHT : LEFT;
+  const sh = P(s.sh), hip = P(s.hip), kn = P(s.knee), an = P(s.ank), el = P(s.el), wr = P(s.wr);
+  const leg = dist(hip, kn) + dist(kn, an);
+  // cât iese șoldul din linia umăr–gleznă (pozitiv = spre podea)
+  let sag = 0; const vx = an.x - sh.x;
+  if (Math.abs(vx) > .3 * leg) sag = (hip.y - (sh.y + (an.y - sh.y) * (hip.x - sh.x) / vx)) / leg;
+  const shW = Math.abs(P(11).x - P(12).x), torso = dist(mid(P(11), P(12)), mid(P(23), P(24)));
+  const F = {
+    P, s, o, leg, sag, shW, ratio: shW / (torso || 1),
+    knee: ang(hip, kn, an), kneeO: ang(P(o.hip), P(o.knee), P(o.ank)),
+    elbow: ang(sh, el, wr), elbowO: ang(P(o.sh), P(o.el), P(o.wr)),
+    hipA: ang(sh, hip, kn),
+    lean: Math.abs(Math.atan2(sh.x - hip.x, hip.y - sh.y) * 180 / Math.PI),
+    drift: Math.abs(Math.atan2(el.x - sh.x, el.y - sh.y) * 180 / Math.PI),
+    arm: (dist(P(11), P(13)) + dist(P(13), P(15)) + dist(P(12), P(14)) + dist(P(14), P(16))) / 2,
+    ankW: Math.abs(P(27).x - P(28).x), kneeW: Math.abs(P(25).x - P(26).x)
+  };
+  return F;
+}
+
+/* =====================================================================
+   BUCLA PRINCIPALĂ
+   ===================================================================== */
 function onResults(r) {
   const W = c.width = v.videoWidth || 640, H = c.height = v.videoHeight || 480;
   if (off.width !== W) { off.width = red.width = W; off.height = red.height = H; }
   const now = performance.now();
   g.save();
   if (facing === 'user') { g.translate(W, 0); g.scale(-1, 1); }
-  g.drawImage(v, 0, 0, W, H); // imaginea direct din cameră, la rezoluția ei
+  g.drawImage(v, 0, 0, W, H);
   g.fillStyle = '#00000038'; g.fillRect(0, 0, W, H);
-
   const L = r.poseLandmarks;
-  if (!L) { g.restore(); status('frame', 'Intră în cadru: din profil sau din față'); return; }
-  const P = i => ({ x: L[i].x * W, y: L[i].y * H });
-  const s = side(L);
+  if (!L) { g.restore(); if ($('app').classList.contains('on')) status('frame', SAY.frame); return; }
+  const F = features(L, W, H), P = F.P, s = F.s;
 
-  // --- din ce unghi te vede: profil sau față/spate ---
-  const shW = Math.abs(P(11).x - P(12).x), torso = dist(mid(P(11), P(12)), mid(P(23), P(24)));
-  const ratio = shW / (torso || 1);
-  if (S.phase === 'sus') { // nu schimbă vederea în mijlocul unei repetări
-    if (!S.view) S.view = ratio > .42 ? 'front' : 'side';
-    else if (S.view === 'side' && ratio > .5) S.view = 'front';
-    else if (S.view === 'front' && ratio < .35) S.view = 'side';
+  // din ce unghi te vede (doar la exercițiile în picioare)
+  if (!ex.lying && S.phase === 'sus') {
+    if (!S.view) S.view = F.ratio > .42 ? 'front' : 'side';
+    else if (S.view === 'side' && F.ratio > .5) S.view = 'front';
+    else if (S.view === 'front' && F.ratio < .35) S.view = 'side';
   }
-  const front = S.view === 'front';
-  $('view').textContent = front ? 'te văd din față' : 'te văd din profil';
+  F.front = !ex.lying && ex.view !== 'side' && S.view === 'front';
+  F.hipY = F.front ? mid(P(23), P(24)).y : P(s.hip).y;
+  F.footX = F.front ? mid(P(27), P(28)).x : P(s.ank).x;
+  $('view').textContent = ex.lying ? '' : F.front ? 'te văd din față' : 'te văd din profil';
 
-  // mărimi comune: înălțimea șoldului, lungimea piciorului, poziția tălpilor
-  let hipY, legLen, footX, knee;
-  if (front) {
-    hipY = mid(P(23), P(24)).y; footX = mid(P(27), P(28)).x;
-    legLen = (dist(P(23), P(25)) + dist(P(25), P(27)) + dist(P(24), P(26)) + dist(P(26), P(28))) / 2;
-    knee = (ang(P(23), P(25), P(27)) + ang(P(24), P(26), P(28))) / 2;
-  } else {
-    hipY = P(s.hip).y; footX = P(s.ank).x;
-    legLen = dist(P(s.hip), P(s.knee)) + dist(P(s.knee), P(s.ank));
-    knee = ang(P(s.hip), P(s.knee), P(s.ank));
-  }
-
-  // --- silueta ta, cu zonele greșite în roșu ---
+  // silueta ta: văl verde discret, zonele greșite în roșu
   if (r.segmentationMask) {
-    // silueta: un văl verde discret, cu contur fin
     og.clearRect(0, 0, W, H);
     og.globalCompositeOperation = 'source-over'; og.drawImage(r.segmentationMask, 0, 0, W, H);
     og.globalCompositeOperation = 'source-in'; og.fillStyle = '#2ee07a'; og.fillRect(0, 0, W, H);
     og.globalCompositeOperation = 'source-over';
-    g.save(); g.globalAlpha = .9; g.filter = 'blur(1px)';
-    g.globalCompositeOperation = 'source-over';
-    g.shadowColor = '#2ee07a'; g.shadowBlur = 14;
-    g.globalAlpha = .22; g.drawImage(off, 0, 0);
-    g.restore();
-    // zonele greșite: roșu clar, doar în interiorul siluetei
+    g.save(); g.shadowColor = '#2ee07a'; g.shadowBlur = 14; g.globalAlpha = .22; g.drawImage(off, 0, 0); g.restore();
     if (S.flash && now < S.flash.until) {
       rg.clearRect(0, 0, W, H);
       rg.globalCompositeOperation = 'source-over'; rg.drawImage(r.segmentationMask, 0, 0, W, H);
-      rg.globalCompositeOperation = 'source-in'; rg.strokeStyle = '#ff3b4e'; rg.lineCap = 'round'; rg.lineWidth = legLen * .3;
-      for (const [a, b] of S.flash.bones(s)) { rg.beginPath(); rg.moveTo(P(a).x, P(a).y); rg.lineTo(P(b).x, P(b).y); rg.stroke(); }
+      rg.globalCompositeOperation = 'source-in'; rg.strokeStyle = '#ff3b4e'; rg.lineCap = 'round'; rg.lineWidth = F.leg * .3;
+      for (const [a, b] of REGION[S.flash.region](s)) { rg.beginPath(); rg.moveTo(P(a).x, P(a).y); rg.lineTo(P(b).x, P(b).y); rg.stroke(); }
       rg.globalCompositeOperation = 'source-over';
       g.globalAlpha = .55; g.drawImage(red, 0, 0); g.globalAlpha = 1;
     }
   }
 
-  // --- silueta-ghid peste tine ---
+  // silueta-ghid albă, pe măsura ta, așezată pe tălpile tale
   if (now < S.ghostUntil) {
-    const t = demoT(now - S.ghostStart), Pz = lerpPose(ex.keys[0], ex.keys[1], t);
-    const sc = (S.leg || legLen) / (SEG.shin + SEG.thigh);
+    const sc = F.leg / (SEG.shin + SEG.thigh);
     og.clearRect(0, 0, W, H);
-    if (front) {
-      const half = Math.min(Math.max(Math.abs(P(27).x - P(28).x) / 2, shW * .5), shW * .8);
-      figureFront(og, Pz, footX, (P(27).y + P(28).y) / 2, sc, half, '#ffffff');
-    } else {
-      figure(og, Pz, P(s.ank).x, P(s.ank).y, sc, Math.sign(P(s.toe).x - P(s.heel).x) || 1, '#ffffff');
+    if ((F.front || !ex.keys) && ex.fkeys) {
+      drawFig(og, frontFig(poseAt(ex.fkeys, now - S.ghostStart, ex.tempo)), mid(P(27), P(28)).x, (P(27).y + P(28).y) / 2, sc, 1, '#fff');
+    } else if (ex.keys) {
+      const fig = sideFig(poseAt(ex.keys, now - S.ghostStart, ex.tempo));
+      const user = ex.lying ? Math.sign(P(s.sh).x - P(s.ank).x) : Math.sign(P(s.toe).x - P(s.heel).x);
+      const dir = (user || 1) * (ex.lying ? fig.facing : fig.toe);
+      drawFig(og, fig, P(s.ank).x, P(s.ank).y, sc, dir, '#fff');
     }
     g.globalAlpha = .4; g.drawImage(off, 0, 0); g.globalAlpha = 1;
   }
   g.restore();
+  if (!$('app').classList.contains('on') || S.done) return;
 
-  // --- e tot corpul în cadru? ---
-  const need = front ? [11, 12, 23, 24, 25, 26, 27, 28] : [s.sh, s.hip, s.knee, s.ank];
-  const seen = need.every(i => (L[i].visibility || 0) > .5);
-  if (!seen) { // tolerează scăpări scurte (sub o secundă), nu anula repetarea imediat
+  // e tot corpul în cadru?
+  const need = NEED[F.front && ex.need === 'legs' ? 'frontLegs' : ex.need](s);
+  if (!need.every(i => (L[i].visibility || 0) > .5)) {
     if (!S.lostAt) S.lostAt = now;
-    if (now - S.lostAt > 1000) { if (S.phase === 'jos') S.phase = 'sus'; S.win = []; status('far', 'Nu te văd tot. Dă-te mai în spate'); }
-    debug({ vedere: S.view, vizibil: 'nu' }); return;
+    if (now - S.lostAt > 1000) { if (S.phase === 'jos') S.phase = 'sus'; S.win = []; status('far', SAY.far); }
+    debug({ vizibil: 'nu' }); return;
   }
   S.lostAt = 0;
+  // stai cum trebuie față de cameră?
+  if (!ex.lying && S.phase === 'sus') {
+    if (ex.view === 'side' && S.view === 'front') { status('turnSide', SAY.turnSide); return; }
+    if (ex.view === 'front' && S.view === 'side') { status('turnFront', SAY.turnFront); return; }
+  }
   if (now < S.ghostUntil) $('cue').textContent = 'Uite cum: urmărește silueta albă';
-  else if (stKey === 'frame' || stKey === 'far') status('', S.reps ? '' : 'Gata. Coboară când vrei');
+  else if (['frame', 'far', 'turnSide', 'turnFront'].includes(stKey)) status('', S.reps || S.time ? '' : (ex.type === 'hold' ? 'Intră în poziție' : 'Gata. Începe când vrei'));
 
-  // --- numărarea: după cât coboară șoldul față de cea mai înaltă poziție recentă ---
-  S.k = S.k == null ? knee : S.k * .6 + knee * .4;
+  if (ex.type === 'hold') holdStep(F, now);
+  else if (ex.type === 'climb') climbStep(F, now);
+  else repStep(F, now);
+}
+
+/* ---------- repetări ---------- */
+function repStep(F, now) {
+  const th = ex.th;
+  let m;
+  if (ex.metric === 'drop') {
+    if (S.phase === 'sus') {
+      S.win = S.win.filter(w => now - w.t < 2000); S.win.push({ t: now, hipY: F.hipY, footX: F.footX, leg: F.leg, F });
+      const top = S.win.reduce((a, w) => w.hipY < a.hipY ? w : a), leg = Math.max(...S.win.map(w => w.leg));
+      m = (F.hipY - top.hipY) / leg;
+      if (m > th[0] && now - S.win[0].t > 300) startRep(now, top.F, { baseY: top.hipY, baseX: top.footX, leg });
+    } else m = (F.hipY - S.base.baseY) / S.base.leg;
+  } else {
+    m = ex.metric(F);
+    if (S.phase === 'sus') {
+      if (m < th[1]) { if (!S.rest) S.rest = now; }
+      else if (m > th[0] && S.rest && now - S.rest > 150) startRep(now, F, {});
+    }
+  }
   if (S.phase === 'sus') {
-    S.win = (S.win || []).filter(w => now - w.t < 2000);
-    S.win.push({ t: now, hipY, footX, legLen, knee: S.k,
-      thigh: front ? (Math.abs(P(25).y - P(23).y) + Math.abs(P(26).y - P(24).y)) / 2 : 0,
-      stance: front ? Math.abs(P(27).x - P(28).x) / (shW || 1) : 1 });
-    const top = S.win.reduce((m, w) => w.hipY < m.hipY ? w : m); // momentul cel mai drept
-    const leg = Math.max(...S.win.map(w => w.legLen));
-    const d = (hipY - top.hipY) / leg;
-    debug({ vedere: S.view, coborâre: d.toFixed(2), genunchi: Math.round(S.k) });
-    if (d > .1 && now - S.win[0].t > 300) {
-      Object.assign(S, { phase: 'jos', t0: now, baseHipY: top.hipY, baseFootX: top.footX, leg, thigh0: top.thigh, stance: top.stance,
-        maxDrop: d, moved: false, minKnee: S.k, maxLean: 0, minKneeRatio: 9, maxKneeRatio: 0, maxAsym: 0, minHipKnee: 9 });
-    }
-    return;
+    if (ex.tempoMax && S.reps && !S.slowSaid && now - S.lastRepAt > ex.tempoMax * 1000 && now - S.lastRepAt < 8000) { S.slowSaid = true; $('cue').textContent = SAY.faster; speak(SAY.faster); }
+    debug({ măsură: m.toFixed(2) }); return;
   }
-  const d = (hipY - S.baseHipY) / S.leg;
-  S.maxDrop = Math.max(S.maxDrop, d);
-  if (Math.abs(footX - S.baseFootX) > .3 * S.leg) S.moved = true;
-  if (front) {
-    if (d > .1) {
-      const kr = Math.abs(P(25).x - P(26).x) / (Math.abs(P(27).x - P(28).x) || 1);
-      S.minKneeRatio = Math.min(S.minKneeRatio, kr); S.maxKneeRatio = Math.max(S.maxKneeRatio, kr);
-    }
-    S.maxAsym = Math.max(S.maxAsym, Math.abs(P(23).y - P(24).y) / S.leg);
-    if (S.thigh0) S.minHipKnee = Math.min(S.minHipKnee, ((P(25).y + P(26).y) / 2 - hipY) / S.thigh0);
-  } else {
-    S.minKnee = Math.min(S.minKnee, S.k); S.maxLean = Math.max(S.maxLean, leanDeg(P(s.sh), P(s.hip)));
-  }
-  debug({ vedere: S.view, coborâre: d.toFixed(2), maxim: S.maxDrop.toFixed(2), genunchi: front ? 'raport ' + S.minKneeRatio.toFixed(2) + '–' + S.maxKneeRatio.toFixed(2) : Math.round(S.minKnee), picioare: front ? S.stance.toFixed(2) + '× umeri' : '' });
-  if (now - S.t0 > 10000) { S.phase = 'sus'; S.win = []; return; }
-  if (d > .06) return;
-
-  // --- s-a terminat o repetare ---
-  S.phase = 'sus'; S.win = [];
-  if (S.maxDrop < .16 || S.moved || now - S.t0 < 450) { // nu a fost genuflexiune
-    S.lastWhy = S.moved ? 'nenumărată: s-a mișcat din loc' : S.maxDrop < .16 ? 'nenumărată: prea puțin coborâtă' : 'nenumărată: prea rapidă'; return;
-  }
+  S.maxM = Math.max(S.maxM, m);
+  if (ex.metric === 'drop' && !ex.noMove && Math.abs(F.footX - S.base.baseX) > .3 * S.base.leg) S.moved = true;
+  ex.track && ex.track(F, S.st, m);
+  debug({ măsură: m.toFixed(2), maxim: S.maxM.toFixed(2) });
+  if (now - S.t0 > 10000) { S.phase = 'sus'; S.win = []; S.rest = 0; return; }
+  if (m > th[1]) return;
+  S.phase = 'sus'; S.win = []; S.rest = now;
+  if (S.maxM < th[2] || S.moved || now - S.t0 < (ex.minDur ?? 450)) { S.lastWhy = S.moved ? 'nenumărată: s-a mișcat din loc' : S.maxM < th[2] ? 'nenumărată: prea puțin' : 'nenumărată: prea rapidă'; return; }
   S.lastWhy = 'numărată';
-  S.reps++;
-  const errs = [];
-  if (front) {
-    if (S.minKneeRatio < .8) errs.push('knees'); else if (S.maxKneeRatio > 1.35) errs.push('kneesOut');
-    if (S.stance < .8) errs.push('narrow'); else if (S.stance > 1.8) errs.push('wide');
-    if (S.minHipKnee > .45) errs.push('shallow');
-    if (S.maxAsym > .07) errs.push('asym');
-  } else {
-    if (S.maxLean > 50) errs.push('lean');
-    if (S.minKnee > 108) errs.push('shallow');
-  }
-  const order = Object.keys(ex.errors); errs.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  const sc = Math.max(0, 100 - errs.reduce((t, e) => t + ex.cost[e], 0));
-  $('reps').firstChild.textContent = S.reps; $('sc').textContent = sc;
+  countRep(ex.judge ? ex.judge(S.st, F) : [], now);
+}
+function startRep(now, F0, base) {
+  Object.assign(S, { phase: 'jos', t0: now, base, maxM: 0, moved: false, st: {} });
+  ex.begin && ex.begin(F0, S.st);
+}
+function countRep(errs, now) {
+  S.reps++; S.lastRepAt = now; S.slowSaid = false;
+  const order = Object.keys(ERR); errs.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const sc = Math.max(0, 100 - errs.length * 25);
+  S.scores = (S.scores || []).concat(sc);
+  $('reps').firstChild.textContent = S.reps;
+  $('sc').textContent = Math.round(S.scores.reduce((a, b) => a + b) / S.scores.length);
   feedback(errs, now);
 }
 
-let dbgOn = false;
-function debug(o) { if (dbgOn) $('dbg').textContent = Object.entries(o).filter(([, v]) => v !== '').map(([k, v]) => k + ': ' + v).join('\n') + '\nrepetare: ' + S.phase + (S.lastWhy ? '\nultima: ' + S.lastWhy : ''); }
-function feedback(errs, now) {
-  const e = errs[0]; // cea mai importantă greșeală
-  for (const k of Object.keys(S.errRun)) if (!errs.includes(k)) S.errRun[k] = 0;
-  if (S.lastErr && !errs.includes(S.lastErr)) { // s-a corectat după atenționare
-    S.lastErr = null;
-    if (!e) { $('cue').textContent = 'Acum e bine!'; speak('Acum e bine!'); return; }
+/* ---------- mountain climbers: fiecare genunchi adus la piept ---------- */
+function climbStep(F, now) {
+  const P = F.P, dir = Math.sign(P(F.s.sh).x - P(F.s.hip).x) || 1, thigh = F.leg / 2;
+  [[23, 25], [24, 26]].forEach(([h, k], i) => {
+    const kf = (P(k).x - P(h).x) * dir / thigh;
+    if (S.legs[i] === 0 && kf > .5) { S.legs[i] = 1; countRep(F.sag < -.1 ? ['hipsHigh'] : [], now); }
+    else if (S.legs[i] === 1 && kf < .15) S.legs[i] = 0;
+  });
+  if (ex.tempoMax && S.reps && !S.slowSaid && now - S.lastRepAt > ex.tempoMax * 1000 && now - S.lastRepAt < 8000) { S.slowSaid = true; $('cue').textContent = SAY.faster; speak(SAY.faster); }
+  debug({ șold: F.sag.toFixed(2) });
+}
+
+/* ---------- menținere ---------- */
+function holdStep(F, now) {
+  const dt = Math.min(200, now - (S.lastT || now)); S.lastT = now;
+  if (!ex.inPos(F)) {
+    if (S.holdOn) status('back', SAY.back); else $('cue').textContent = 'Intră în poziție';
+    S.errSince = {}; debug({ poziție: 'nu' }); return;
   }
-  if (!e) { $('cue').textContent = 'Bună! ' + S.reps; if (S.reps % 5 === 0) speak(S.reps + ', foarte bine'); return; }
+  if (!S.holdOn) { S.holdOn = true; speak(SAY.hold); $('cue').textContent = SAY.hold; }
+  if (stKey === 'back') status('', '');
+  S.time += dt;
+  const err = ex.check(F);
+  if (err) {
+    S.bad += dt;
+    S.errSince[err] = S.errSince[err] || now;
+    if (now - S.errSince[err] > 1500 && S.errActive !== err) {
+      S.errActive = err; S.errCount[err] = (S.errCount[err] || 0) + 1;
+      S.flash = { region: ERR[err][2], until: now + 2500 };
+      if (S.errCount[err] % 2 === 1) { $('cue').textContent = ERR[err][0]; speak(ERR[err][1]); }
+      else { showGhost(now); speak(SAY.ghost); }
+    }
+  } else {
+    S.errSince = {};
+    if (S.errActive) { S.errActive = null; $('cue').textContent = SAY.good; speak(SAY.good); }
+  }
+  const sec = Math.floor(S.time / 1000);
+  $('reps').firstChild.textContent = sec;
+  $('sc').textContent = Math.round(100 * (1 - S.bad / Math.max(1, S.time)));
+  if (ex.hold - sec === 10 && !S.tenSaid) { S.tenSaid = true; speak(SAY.ten); }
+  if (sec >= ex.hold) { S.done = true; $('cue').textContent = SAY.done; speak(SAY.done); }
+  debug({ timp: sec + ' s', șold: F.sag.toFixed(2), genunchi: Math.round(F.knee), trunchi: Math.round(F.lean) });
+}
+
+/* ---------- reacția la greșeli: o dată, apoi așteaptă; a doua oară silueta-ghid ---------- */
+function feedback(errs, now) {
+  const e = errs[0];
+  for (const k of Object.keys(S.errRun)) if (!errs.includes(k)) S.errRun[k] = 0;
+  if (S.lastErr && !errs.includes(S.lastErr)) {
+    S.lastErr = null;
+    if (!e) { $('cue').textContent = SAY.good; speak(SAY.good); return; }
+  }
+  if (!e) {
+    $('cue').textContent = 'Bună! ' + S.reps;
+    if (S.reps % (ex.praiseEvery || 5) === 0) speak(SAY.praise);
+    return;
+  }
   S.errRun[e] = (S.errRun[e] || 0) + 1; S.lastErr = e;
-  S.flash = { bones: BONES[e], until: now + 1800 };
-  if (S.errRun[e] === 1) { $('cue').textContent = ex.errors[e].show; speak(ex.errors[e].say); }
-  else if (S.errRun[e] === 2) { showGhost(now); speak('Uite cum trebuie. Urmărește silueta albă'); S.errRun[e] = 0; }
-  else $('cue').textContent = ex.errors[e].show;
+  S.flash = { region: ERR[e][2], until: now + 1800 };
+  if (S.errRun[e] === 1) { $('cue').textContent = ERR[e][0]; speak(ERR[e][1]); }
+  else if (S.errRun[e] === 2) { showGhost(now); speak(SAY.ghost); S.errRun[e] = 0; }
+  else $('cue').textContent = ERR[e][0];
 }
 function showGhost(now) { S.ghostStart = now; S.ghostUntil = now + 6800; }
 
-/* ================= Pornire ================= */
+let dbgOn = false;
+function debug(o) {
+  if (!dbgOn) return;
+  $('dbg').textContent = Object.entries({ exercițiu: ex.id, vedere: ex.lying ? 'întins' : S.view, ...o }).map(([k, x]) => k + ': ' + x).join('\n') + '\nfaza: ' + S.phase + (S.lastWhy ? '\nultima: ' + S.lastWhy : '');
+}
+
+/* =====================================================================
+   PORNIRE
+   ===================================================================== */
 const pose = new Pose({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/' + f });
 pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, enableSegmentation: true, smoothSegmentation: true, minDetectionConfidence: .5, minTrackingConfidence: .5 });
 pose.onResults(onResults);
@@ -400,20 +662,19 @@ async function keepAwake() { try { await navigator.wakeLock.request('screen'); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) keepAwake(); });
 
 $('go').onclick = async () => {
+  resetState();
+  if (stream) { show('app'); speak(SAY.start); return; }
   $('msg').textContent = 'Se încarcă…';
-  speak('Hai să începem');
-  try {
-    await startCam(); keepAwake();
-    demoOn = false; $('demo').classList.remove('on'); $('app').classList.add('on');
-    status('frame', 'Intră în cadru: din profil sau din față');
-  } catch (e) { $('msg').textContent = 'Nu pot porni camera. Dă voie la cameră din setările browserului și reîncearcă.'; }
+  speak(SAY.start);
+  try { await startCam(); keepAwake(); show('app'); status('frame', SAY.frame); }
+  catch (e) { $('msg').textContent = 'Nu pot porni camera. Dă voie la cameră din setările browserului și reîncearcă.'; }
 };
-$('how').onclick = () => { showGhost(performance.now()); speak('Urmărește silueta albă'); };
+$('how').onclick = () => { showGhost(performance.now()); speak(SAY.watch); };
 $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCam().catch(() => {}); };
 $('voice').onclick = e => { voiceOn = !voiceOn; if (!voiceOn) speechSynthesis.cancel(); e.target.textContent = 'Voce: ' + (voiceOn ? 'da' : 'nu'); e.target.classList.toggle('off', !voiceOn); };
 $('full').onclick = () => { const d = document.documentElement; const p = document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d); p && p.catch && p.catch(() => {}); };
+$('reset').onclick = () => { resetState(); $('cue').textContent = 'De la zero'; };
 $('dbgBtn').onclick = () => { dbgOn = !dbgOn; $('dbg').hidden = !dbgOn; };
-$('reset').onclick = () => { Object.assign(S, { reps: 0, phase: 'sus', errRun: {}, lastErr: null, flash: null, win: [], lastWhy: '' }); $('reps').firstChild.textContent = 0; $('sc').textContent = '–'; $('cue').textContent = 'De la zero'; };
 }
 </script>
 </body>
