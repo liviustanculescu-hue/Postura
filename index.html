@@ -135,14 +135,40 @@ function onResults(r) {
   draw(L, W, H, bad);
   g.restore();
 
-  // logica repetărilor
-  if (S.phase === 'sus' && knee < 140) { S.phase = 'jos'; S.minKnee = knee; S.maxLean = lean; }
+  // logica repetărilor — cu filtre ca să nu numere mișcări întâmplătoare
+  const now = performance.now();
+  const hp = P(s.hip), an = P(s.ank), kn = P(s.knee);
+  const legLen = Math.hypot(hp.x - kn.x, hp.y - kn.y) + Math.hypot(kn.x - an.x, kn.y - an.y);
+  const allSeen = [s.sh, s.hip, s.knee, s.ank].every(i => (L[i].visibility || 0) > 0.65);
+  S.k = S.k == null ? knee : S.k * 0.6 + knee * 0.4; // netezire
+  const K = S.k;
+
+  if (!allSeen) { // corp parțial: anulează repetarea în curs
+    if (S.phase === 'jos') S.phase = 'sus';
+    S.standSince = 0; return;
+  }
+  if (S.phase === 'sus') {
+    if (K > 160) { // stă drept: reține poziția de referință
+      if (!S.standSince) S.standSince = now;
+      S.baseHipY = hp.y; S.baseAnkX = an.x; S.leg = legLen;
+    } else if (K < 135 && S.standSince && now - S.standSince > 400) {
+      S.phase = 'jos'; S.t0 = now; S.minKnee = K; S.maxLean = lean; S.maxDrop = 0; S.moved = false;
+    } else if (K < 160 && K >= 135) { /* tranziție */ }
+    else S.standSince = 0;
+  }
   if (S.phase === 'jos') {
-    S.minKnee = Math.min(S.minKnee, knee); S.maxLean = Math.max(S.maxLean, lean);
+    S.minKnee = Math.min(S.minKnee, K); S.maxLean = Math.max(S.maxLean, lean);
+    S.maxDrop = Math.max(S.maxDrop, (hp.y - S.baseHipY) / S.leg);
+    if (Math.abs(an.x - S.baseAnkX) > 0.25 * S.leg) S.moved = true; // a pășit / a mers
     if (lean > 50) say('Ține pieptul sus, spatele drept');
-    else if (knee > 105 && knee < 135) say('Coboară mai jos');
-    if (knee > 160) {
-      S.phase = 'sus'; S.reps++;
+    else if (K > 105 && K < 135) say('Coboară mai jos');
+    if (now - S.t0 > 10000) { S.phase = 'sus'; S.standSince = 0; }
+    if (K > 160) {
+      S.phase = 'sus'; S.standSince = now;
+      const dur = now - S.t0;
+      // e genuflexiune reală doar dacă: a coborât destul, șoldul chiar a coborât, picioarele au stat pe loc, a durat normal
+      if (S.minKnee > 125 || S.maxDrop < 0.18 || S.moved || dur < 700) return;
+      S.reps++;
       let sc = 100;
       if (S.minKnee > 100) sc -= Math.min(50, (S.minKnee - 100) * 1.6);
       if (S.maxLean > 45) sc -= Math.min(35, (S.maxLean - 45) * 1.5);
