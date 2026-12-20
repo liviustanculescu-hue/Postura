@@ -210,12 +210,23 @@ video{display:none}
 #view{font:600 11px Archivo,sans-serif;color:var(--mut)}
 #score{text-align:right;font:600 12px Archivo,sans-serif;color:var(--mut)}
 #score b{display:block;font:800 34px/1 Archivo,sans-serif;color:#fff;margin-top:2px}
-#cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));max-width:calc(100% - 24px);text-align:center;font:800 24px/1.15 Archivo,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
+#cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));transition:bottom .35s cubic-bezier(.3,.7,.3,1);max-width:calc(100% - 24px);text-align:center;font:800 24px/1.15 Archivo,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
 #cue:empty{display:none}
-#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none}
-#bar::-webkit-scrollbar{display:none}
-#bar button{flex:none;min-height:44px;padding:0 16px;font-size:14px}
-#bar button.off{opacity:.5}
+#app.calm #cue{bottom:calc(28px + env(safe-area-inset-bottom))}
+#dock{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:0;padding:6px;border-radius:28px;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none;transition:opacity .35s,transform .35s cubic-bezier(.3,.7,.3,1)}
+#dock::-webkit-scrollbar{display:none}
+#dock button{flex:none;min-height:0;width:50px;padding:6px 0 4px;border-radius:20px;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink)}
+#dock button:active{background:var(--glass2)}
+#dock svg{width:24px;height:24px}
+#dock span{font:600 10.5px Archivo,sans-serif;color:var(--mut);white-space:nowrap}
+#dock i{display:contents}
+#voice .mute,#voice.off .on{display:none}#voice.off .mute{display:contents}
+#voice.off,#dbgBtn.on{color:var(--ok)}
+#app.calm #dock{opacity:0;transform:translate(-50%,24px);pointer-events:none}
+#app.calm #hud>#mid{opacity:.75}
+#tapHint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 14px Archivo,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s}
+#tapHint.show{opacity:1}
+#hud>div{transition:opacity .35s}
 #dbg{position:absolute;left:12px;top:130px;margin:0;font:12px/1.4 monospace;padding:10px 12px;border-radius:14px}
 #rest{position:absolute;inset:0;background:rgba(7,11,20,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:24px}
 #rest[hidden]{display:none}
@@ -235,15 +246,16 @@ video{display:none}
   <div id="cue" class="glass"></div>
   <pre id="dbg" class="glass" hidden></pre>
   <div id="rest" hidden><div class="glass"><small data-en="Rest">Pauză</small><b id="restT">30</b><p id="restNext"></p><button class="ghostbtn" id="restSkip" data-en="Skip rest">Sari peste pauză</button></div></div>
-  <div id="bar">
-    <button class="ghostbtn" id="toMenu" data-en="Exercises">Exerciții</button>
-    <button class="ghostbtn" id="how" data-en="Show me">Arată-mi</button>
-    <button class="ghostbtn" id="flip" data-en="Camera">Camera</button>
-    <button class="ghostbtn" id="voice"></button>
-    <button class="ghostbtn" id="full" data-en="Full screen">Ecran complet</button>
-    <button class="ghostbtn" id="reset" data-en="Reset">De la zero</button>
-    <button class="ghostbtn" id="dbgBtn" data-en="Details">Detalii</button>
+  <div id="dock" class="glass">
+    <button id="toMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-en="Exit">Ieșire</span></button>
+    <button id="how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v7M12 14l-3.5 6M12 14l3.5 6M7 10.5h10"/></svg><span data-en="Show me">Arată-mi</span></button>
+    <button id="flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 4.8-1.9M14.5 13.5a2.8 2.8 0 0 1-4.8 1.9"/></svg><span data-en="Camera">Cameră</span></button>
+    <button id="voice"><i class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></i><i class="mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></i><span></span></button>
+    <button id="full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-en="Full">Ecran</span></button>
+    <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span data-en="Reset">Reset</span></button>
+    <button id="dbgBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-en="Details">Detalii</span></button>
   </div>
+  <div id="tapHint" data-en="Tap the screen for the menu">Atinge ecranul pentru meniu</div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
@@ -1396,14 +1408,20 @@ $('go').onclick = async () => {
 };
 $('how').onclick = () => { showGhost(performance.now()); speak(SAY.watch); };
 $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCam().catch(() => {}); };
-$('voice').onclick = e => { voiceOn = !voiceOn; if (!voiceOn) { speechSynthesis.cancel(); if (playing) playing.pause(); } e.target.textContent = voiceLabel(); e.target.classList.toggle('off', !voiceOn); };
+$('voice').onclick = () => { voiceOn = !voiceOn; if (!voiceOn) { speechSynthesis.cancel(); if (playing) playing.pause(); } setVoiceBtn(); };
 $('full').onclick = () => { const d = document.documentElement; const p = document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d); p && p.catch && p.catch(() => {}); };
 $('reset').onclick = () => { logFree(); resetState(); $('cue').textContent = t('De la zero', 'Reset'); };
-const voiceLabel = () => t('Voce: ', 'Voice: ') + (voiceOn ? t('da', 'on') : t('nu', 'off'));
-$('voice').textContent = voiceLabel();
+const setVoiceBtn = () => { $('voice').querySelector('span').textContent = voiceOn ? t('Voce', 'Voice') : t('Fără voce', 'Muted'); $('voice').classList.toggle('off', !voiceOn); };
+setVoiceBtn();
+// meniul de jos se ascunde singur și reapare când atingi ecranul
+let calmTimer = 0, hinted = false;
+const wake = (ms = 3500) => { $('app').classList.remove('calm'); clearTimeout(calmTimer); calmTimer = setTimeout(() => { if ($('rest').hidden && $('dbg').hidden) $('app').classList.add('calm'); }, ms); };
+$('app').addEventListener('pointerdown', e => { if (e.target.closest('#dock, #rest')) { wake(); return; } if ($('app').classList.contains('calm')) wake(); else { clearTimeout(calmTimer); $('app').classList.add('calm'); } });
+let appWasOn = false;
+new MutationObserver(() => { const on = $('app').classList.contains('on'); if (on === appWasOn) return; appWasOn = on; if (on) { wake(4000); if (!hinted) { hinted = true; setTimeout(() => { $('tapHint').classList.add('show'); setTimeout(() => $('tapHint').classList.remove('show'), 2200); }, 4300); } } }).observe($('app'), { attributes: true, attributeFilter: ['class'] });
 $('langRo').classList.toggle('on', !EN); $('langEn').classList.toggle('on', EN);
 for (const [id, l] of [['langRo', 'ro'], ['langEn', 'en']]) $(id).onclick = () => { if (l === LANG) return; try { localStorage.setItem('postura.lang', l); } catch (e) {} location.reload(); };
-$('dbgBtn').onclick = () => { dbgOn = !dbgOn; $('dbg').hidden = !dbgOn; };
+$('dbgBtn').onclick = () => { dbgOn = !dbgOn; $('dbg').hidden = !dbgOn; $('dbgBtn').classList.toggle('on', dbgOn); };
 }
 </script>
 </body>
