@@ -2,71 +2,96 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Postura – prototip</title>
-<meta name="theme-color" content="#0e0e0e">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Postura</title>
+<meta name="theme-color" content="#070b14">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0e0e;--ink:#fff;--mut:#9a9a9a;--ok:#2ee07a;--bad:#ff3b4e;--acc:#e4002b;--card:#1a1a1a}
+:root{--bg:#070b14;--ink:#f4f7fb;--mut:#a3adc2;--ok:#3cf08f;--ok2:#18c7c0;--bad:#ff4d6a;
+  --glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);
+  --blur:blur(22px) saturate(160%)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(60vmax 45vmax at 10% 0%,#1fd17a55,transparent 60%),
+             radial-gradient(55vmax 40vmax at 100% 18%,#6a5cff66,transparent 60%),
+             radial-gradient(60vmax 45vmax at 20% 75%,#00b3ff38,transparent 60%),
+             radial-gradient(50vmax 40vmax at 95% 95%,#ff5fa230,transparent 60%),var(--bg);background-attachment:fixed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-button{font:600 16px Archivo,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer}
-.scr{display:none;flex-direction:column;gap:16px;padding:24px 20px 40px;max-width:640px;margin:auto}
+button{font:600 16px Archivo,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;color:var(--ink);transition:transform .15s,background .2s}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
+.glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.big{background:linear-gradient(135deg,var(--ok),var(--ok2));color:#03140b;font-weight:700;font-size:18px;min-height:56px;box-shadow:0 10px 30px rgba(60,240,143,.35)}
+.ghostbtn{background:var(--glass2);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.scr{display:none;flex-direction:column;gap:16px;padding:calc(20px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));max-width:680px;margin:auto}
 .scr.on{display:flex}
-h1{font:800 40px/1.05 Archivo,sans-serif;font-stretch:120%;margin:0}
-h2{font:700 15px Archivo,sans-serif;color:var(--mut);margin:18px 0 0}
+h1{font:800 38px/1.05 Archivo,sans-serif;font-stretch:118%;margin:0;letter-spacing:-.01em}
+h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-spacing:.02em}
 .mut{color:var(--mut);margin:0}
-.big{background:var(--acc);color:#fff;font-size:18px;min-height:56px}
-.ghostbtn{background:#262626;color:#fff}
+.note{font-size:13px;color:var(--mut);margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 </style>
 </head>
 <body>
 
-<!-- 1. Lista de exerciții -->
+<!-- 1. Acasă -->
 <style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font:800 24px Archivo,sans-serif;font-stretch:120%}
+.brand i{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--ok),var(--ok2));display:grid;place-items:center;box-shadow:0 6px 18px rgba(60,240,143,.4)}
+.lang{display:flex;padding:4px;gap:2px;border-radius:999px}
+.lang button{min-height:34px;padding:0 12px;font-size:13px;background:none;color:var(--mut)}
+.lang button.on{background:var(--glass2);color:var(--ink)}
+.hero{padding:22px;display:flex;flex-direction:column;gap:12px}
+.hero b{font:800 26px/1.1 Archivo,sans-serif;font-stretch:112%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.ex{background:var(--card);color:#fff;border-radius:16px;min-height:84px;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-.ex b{font:700 17px/1.2 Archivo,sans-serif}
-.ex span{font:400 13px Archivo,sans-serif;color:var(--mut)}
+.ex{text-align:left;padding:14px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-radius:20px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.ex .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+.ex .ic svg{width:20px;height:20px}
+.ex b{font:700 16px/1.2 Archivo,sans-serif}
+.ex span{font:400 12px Archivo,sans-serif;color:var(--mut)}
 </style>
 <section class="scr on" id="menu">
-  <h1>Postura</h1>
-  <p class="mut">Camera îți urmărește corpul și te corectează live.</p>
+  <div class="top">
+    <div class="brand"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#03140b" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7l-4 6M12 14l4 6M6 10h12"/></svg></i>Postura</div>
+    <div class="lang glass"><button id="langRo">RO</button><button id="langEn">EN</button></div>
+  </div>
+  <p class="mut" data-en="Your camera watches your form and coaches you live.">Camera îți urmărește corpul și te corectează live.</p>
   <div id="planCard"></div>
-  <h2 style="font-size:20px;color:#fff;margin-top:22px">Sau alege un exercițiu</h2>
+  <h2 data-en="OR PICK AN EXERCISE">SAU ALEGE UN EXERCIȚIU</h2>
   <div id="list"></div>
 </section>
 
 <!-- Profil -->
 <style>
-.q{display:flex;flex-direction:column;gap:8px}
+.q{display:flex;flex-direction:column;gap:10px;padding:18px}
 .q>b{font:700 18px Archivo,sans-serif}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--card);color:#fff;border:2px solid #2a2a2a;min-height:44px;padding:0 16px;font-weight:600}
-.chip.on{background:#2ee07a22;border-color:#2ee07a;color:#2ee07a}
-.note{font-size:13px;color:var(--mut);margin:0}
-.card{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
-.card .big{align-self:stretch}
+.chip{background:var(--glass);border:1px solid var(--line);min-height:44px;padding:0 16px;font-weight:600}
+.chip.on{background:rgba(60,240,143,.18);border-color:var(--ok);color:#b6ffd6;box-shadow:0 0 0 3px rgba(60,240,143,.12)}
+.card{padding:20px;display:flex;flex-direction:column;gap:10px}
 .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.plist li{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.plist li{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:18px;padding:13px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.plist li.part{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 4px 0}
+.plist li.part b{color:var(--mut);font-size:13px;letter-spacing:.02em}
 .plist li b{font:700 16px Archivo,sans-serif}
-.plist li span{color:var(--mut);font-size:14px;white-space:nowrap}
+.plist li span{color:#b6ffd6;font-weight:600;font-size:14px;white-space:nowrap}
 .plist li small{display:block;color:var(--mut);font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stats div{background:var(--card);border-radius:14px;padding:12px;text-align:center}
-.stats b{display:block;font:800 32px/1.1 Archivo,sans-serif;font-stretch:120%}
+.stats div{text-align:center;padding:16px 8px}
+.stats b{display:block;font:800 34px/1.1 Archivo,sans-serif;font-stretch:120%;color:#b6ffd6}
 .stats span{font-size:13px;color:var(--mut)}
 </style>
 <section class="scr" id="profile">
-  <h1>Despre tine</h1>
-  <p class="mut">Pe baza răspunsurilor îți propun antrenamente potrivite.</p>
-  <div class="q"><b>Ce vrei să obții?</b><div class="chips" data-k="goal"></div></div>
-  <div class="q"><b>Cât de antrenat ești?</b><div class="chips" data-k="level"></div></div>
-  <div class="q"><b>Unde te antrenezi?</b><div class="chips" data-k="place"></div></div>
-  <div class="q" id="eqQ"><b>Ce echipament ai acasă?</b><div class="chips" data-k="eq" data-multi="1"></div>
-    <p class="note">Bifează tot ce ai. Dacă n-ai nimic, primești exerciții doar cu greutatea corpului.</p></div>
-  <button class="big" id="saveProfile">Gata, arată-mi antrenamentul</button>
+  <h1 data-en="About you">Despre tine</h1>
+  <p class="mut" data-en="Your answers shape the workouts I suggest.">Pe baza răspunsurilor îți propun antrenamente potrivite.</p>
+  <div class="q glass"><b data-en="What's your goal?">Ce vrei să obții?</b><div class="chips" data-k="goal"></div></div>
+  <div class="q glass"><b data-en="How fit are you?">Cât de antrenat ești?</b><div class="chips" data-k="level"></div></div>
+  <div class="q glass"><b data-en="Where do you train?">Unde te antrenezi?</b><div class="chips" data-k="place"></div></div>
+  <div class="q glass" id="eqQ"><b data-en="What equipment do you have at home?">Ce echipament ai acasă?</b><div class="chips" data-k="eq" data-multi="1"></div>
+    <p class="note" data-en="Tick everything you have. With nothing ticked you get bodyweight exercises only.">Bifează tot ce ai. Dacă n-ai nimic, primești exerciții doar cu greutatea corpului.</p></div>
+  <button class="big" id="saveProfile" data-en="Done, show me my workout">Gata, arată-mi antrenamentul</button>
 </section>
 
 <!-- Antrenamentul propus -->
@@ -75,92 +100,99 @@ h2{font:700 15px Archivo,sans-serif;color:var(--mut);margin:18px 0 0}
   <h1 id="planTitle"></h1>
   <ul class="plist" id="planList"></ul>
   <p class="note" id="planNote"></p>
-  <div class="row"><button class="ghostbtn" id="planBack">Înapoi</button><button class="ghostbtn" id="planShuffle">Altă variantă</button></div>
-  <button class="big" id="planStart">Începe antrenamentul</button>
+  <div class="row"><button class="ghostbtn" id="planBack" data-en="Back">Înapoi</button><button class="ghostbtn" id="planShuffle" data-en="Another option">Altă variantă</button></div>
+  <button class="big" id="planStart" data-en="Start workout">Începe antrenamentul</button>
 </section>
 
 <!-- Rezumat -->
 <section class="scr" id="summary">
-  <h1>Antrenament terminat!</h1>
+  <h1 data-en="Workout complete!">Antrenament terminat!</h1>
   <div class="stats" id="sumStats"></div>
   <ul class="plist" id="sumList"></ul>
-  <button class="big" id="sumDone">Gata</button>
+  <button class="big" id="sumDone" data-en="Done">Gata</button>
 </section>
 
-<!-- 2. Demonstrație -->
+<!-- Demonstrație -->
 <style>
-#demoCv{width:100%;aspect-ratio:4/3;background:#161616;border-radius:18px}
-#cues{margin:0;padding-left:20px;color:#ddd}
-#place{background:#ffffff12;border-radius:12px;padding:10px 14px;margin:0}
+.demoCard{padding:8px}
+#demoCv{width:100%;aspect-ratio:4/3;display:block;border-radius:18px}
+#cues{margin:0;padding:16px 16px 16px 36px;display:flex;flex-direction:column;gap:6px}
+#cues li::marker{color:var(--ok);font-weight:700}
+#place{padding:14px 16px;margin:0;display:flex;gap:10px;align-items:flex-start}
+#place svg{flex:none;margin-top:2px}
 #msg{color:var(--bad);min-height:22px}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row .big{flex:1}
 </style>
 <section class="scr" id="demo">
   <p class="mut" id="exMeta"></p>
   <h1 id="exName"></h1>
-  <canvas id="demoCv" width="640" height="480"></canvas>
-  <p id="place"></p>
-  <ol id="cues"></ol>
-  <div class="row"><button class="ghostbtn" id="back1">Înapoi</button><button class="big" id="go">Începe</button></div>
+  <div class="glass demoCard"><canvas id="demoCv" width="640" height="480"></canvas></div>
+  <p id="place" class="glass"></p>
+  <ol id="cues" class="glass"></ol>
+  <div class="row"><button class="ghostbtn" id="back1" data-en="Back">Înapoi</button><button class="big" id="go" data-en="Start">Începe</button></div>
   <div id="msg"></div>
 </section>
 
-<!-- 3. Antrenament -->
+<!-- Antrenament (camera) -->
 <style>
 #app{position:fixed;inset:0;display:none;background:#000}
 #app.on{display:block}
 video{display:none}
 #c{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;pointer-events:none;gap:8px}
-#reps{font:800 64px/1 Archivo,sans-serif;font-stretch:120%}
-#reps small{display:block;font:600 14px Archivo,sans-serif;color:var(--mut)}
-#mid{display:flex;flex-direction:column;align-items:center;gap:6px}
-#exTag{font:700 15px Archivo,sans-serif}
-#view{font:600 13px Archivo,sans-serif;background:#ffffff22;padding:4px 10px;border-radius:999px}
-#view:empty{display:none}
-#score{text-align:right;font:600 15px Archivo,sans-serif;color:var(--mut)}
-#score b{display:block;font:800 40px/1 Archivo,sans-serif;color:#fff}
-#cue{position:absolute;left:12px;right:12px;bottom:86px;text-align:center;font:800 28px/1.15 Archivo,sans-serif;font-stretch:115%;text-shadow:0 2px 12px #000}
-#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px;overflow-x:auto;scrollbar-width:none}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(12px + env(safe-area-inset-top)) 12px 0;pointer-events:none;gap:8px}
+#hud>div{padding:10px 14px;border-radius:20px}
+#reps{font:800 52px/1 Archivo,sans-serif;font-stretch:120%;color:#b6ffd6}
+#reps small{display:block;font:600 12px Archivo,sans-serif;color:var(--mut);margin-top:4px}
+#mid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+#exTag{font:700 14px Archivo,sans-serif}
+#setTag{font:600 12px Archivo,sans-serif;color:var(--ok)}
+#setTag:empty,#view:empty{display:none}
+#view{font:600 11px Archivo,sans-serif;color:var(--mut)}
+#score{text-align:right;font:600 12px Archivo,sans-serif;color:var(--mut)}
+#score b{display:block;font:800 34px/1 Archivo,sans-serif;color:#fff;margin-top:2px}
+#cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));max-width:calc(100% - 24px);text-align:center;font:800 24px/1.15 Archivo,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
+#cue:empty{display:none}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none}
 #bar::-webkit-scrollbar{display:none}
-#bar button{flex:none}
-#bar button{background:#ffffffe6;color:#111;min-height:44px;padding:0 16px;font-size:15px}
-#bar button.off{background:#333;color:#aaa}
-#rest{position:absolute;inset:0;background:#0e0e0eee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px}
+#bar button{flex:none;min-height:44px;padding:0 16px;font-size:14px}
+#bar button.off{opacity:.5}
+#dbg{position:absolute;left:12px;top:130px;margin:0;font:12px/1.4 monospace;padding:10px 12px;border-radius:14px}
+#rest{position:absolute;inset:0;background:rgba(7,11,20,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:24px}
 #rest[hidden]{display:none}
-#rest small{font:700 18px Archivo,sans-serif;color:var(--mut)}
-#rest b{font:800 120px/1 Archivo,sans-serif;font-stretch:120%;color:#2ee07a}
-#rest p{margin:0 0 10px;font-size:18px}
-#rest button{background:#fff;color:#111}
-#setTag{font:600 13px Archivo,sans-serif;color:#2ee07a}
-#setTag:empty{display:none}
-#dbg{position:absolute;left:12px;top:110px;margin:0;font:13px/1.4 monospace;background:#000c;padding:8px 10px;border-radius:8px}
+#rest>div{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 28px;min-width:260px}
+#rest small{font:700 16px Archivo,sans-serif;color:var(--mut)}
+#rest b{font:800 110px/1 Archivo,sans-serif;font-stretch:120%;background:linear-gradient(135deg,var(--ok),var(--ok2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#rest p{margin:0 0 12px;font-size:17px}
 </style>
 <section id="app">
   <video id="v" playsinline muted></video>
   <canvas id="c"></canvas>
   <div id="hud">
-    <div id="reps">0<small>repetări</small></div>
-    <div id="mid"><div id="exTag"></div><div id="setTag"></div><div id="view"></div></div>
-    <div id="score">formă<b id="sc">–</b></div>
+    <div class="glass" id="reps">0<small></small></div>
+    <div class="glass" id="mid"><div id="exTag"></div><div id="setTag"></div><div id="view"></div></div>
+    <div class="glass" id="score"><span data-en="form">formă</span><b id="sc">–</b></div>
   </div>
-  <div id="cue"></div>
-  <pre id="dbg" hidden></pre>
-  <div id="rest" hidden><small>Pauză</small><b id="restT">30</b><p id="restNext"></p><button id="restSkip">Sari peste pauză</button></div>
+  <div id="cue" class="glass"></div>
+  <pre id="dbg" class="glass" hidden></pre>
+  <div id="rest" hidden><div class="glass"><small data-en="Rest">Pauză</small><b id="restT">30</b><p id="restNext"></p><button class="ghostbtn" id="restSkip" data-en="Skip rest">Sari peste pauză</button></div></div>
   <div id="bar">
-    <button id="toMenu">Exerciții</button>
-    <button id="how">Arată-mi</button>
-    <button id="flip">Camera</button>
-    <button id="voice">Voce: da</button>
-    <button id="full">Ecran complet</button>
-    <button id="reset">De la zero</button>
-    <button id="dbgBtn">Detalii</button>
+    <button class="ghostbtn" id="toMenu" data-en="Exercises">Exerciții</button>
+    <button class="ghostbtn" id="how" data-en="Show me">Arată-mi</button>
+    <button class="ghostbtn" id="flip" data-en="Camera">Camera</button>
+    <button class="ghostbtn" id="voice"></button>
+    <button class="ghostbtn" id="full" data-en="Full screen">Ecran complet</button>
+    <button class="ghostbtn" id="reset" data-en="Reset">De la zero</button>
+    <button class="ghostbtn" id="dbgBtn" data-en="Details">Detalii</button>
   </div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
 <script>
 {
+/* ---------- limba: română sau engleză ---------- */
+const LANG = (() => { try { const s = localStorage.getItem('postura.lang'); if (s) return s; } catch (e) {} return /^ro\b/i.test(navigator.language || '') ? 'ro' : 'en'; })();
+const EN = LANG === 'en', t = (ro, en) => EN ? en : ro;
+document.documentElement.lang = LANG;
+if (EN) document.querySelectorAll('[data-en]').forEach(el => { el.textContent = el.dataset.en; });
 const $ = id => document.getElementById(id);
 const rad = d => d * Math.PI / 180;
 
@@ -462,8 +494,106 @@ EX.push(
    inPos: F => Math.max(armUp(F, 11, 15), armUp(F, 12, 16)) > .7,
    check: F => { const r = armUp(F, 11, 15) > armUp(F, 12, 16); const el = r ? ang(F.P(11), F.P(13), F.P(15)) : ang(F.P(12), F.P(14), F.P(16)); return el < 158 ? 'lockout' : F.lean > 12 ? 'upright' : null; } }
 );
-const KIND = { twist: 'rotații', reps: 'repetări', hold: 'menținere', climb: 'ritm' };
-const VIEW = { side: 'din profil', front: 'din față', both: 'din profil sau din față', any: 'din orice unghi' };
+/* =====================================================================
+   ENGLISH — exercises, voice phrases and corrections
+   ===================================================================== */
+const EN_EX = {
+  squat: { name: 'Squats', place: 'Phone at hip height, 2–3 m away. Stand side-on or facing the camera.', cues: ['Feet shoulder-width apart, heels down', 'Push your hips back and lower to parallel', 'Knees in line with your toes', 'Chest up, drive up through your heels'] },
+  lunge: { name: 'Reverse lunges', place: 'Phone at hip height, side-on, with room behind you to step back.', cues: ['Take a big step back', 'Lower until your back knee nearly touches the floor', 'Keep your torso upright', 'Drive back up through your front leg'] },
+  pushup: { name: 'Push-ups', place: 'Phone on the floor, side-on, 2 m away. Head to heels in view.', cues: ['Hands under your shoulders', 'Body straight like a plank', 'Lower your chest close to the floor', 'Push up until your arms are straight'] },
+  bridge: { name: 'Glute bridge', place: 'Phone on the floor, side-on. Lie on your back, knees bent.', cues: ['Feet flat, close to your glutes', 'Lift your hips until shoulders, hips and knees line up', 'Squeeze your glutes at the top for a second', 'Lower with control'] },
+  plank: { name: 'Plank', place: 'Phone on the floor, side-on, 2 m away.', cues: ['Forearms on the floor, elbows under shoulders', 'Body straight from head to heels', 'Brace your abs and glutes', 'Breathe normally'] },
+  sideplank: { name: 'Side plank', place: 'Phone on the floor in front of you. Lie on your side, chest facing the camera.', cues: ['Elbow under your shoulder', 'Stack your feet', 'Lift your hips: body in a straight line', 'Top arm up'] },
+  superman: { name: 'Superman', place: 'Phone on the floor, side-on. Lie on your stomach.', cues: ['Arms stretched forward', 'Lift your arms, chest and legs at the same time', 'Eyes down, long neck', 'Hold and breathe'] },
+  jacks: { name: 'Jumping jacks', place: 'Phone at chest height, facing the camera, 2–3 m away.', cues: ['Jump your feet apart', 'Raise your arms overhead at the same time', 'Jump back with feet together', 'Keep a steady rhythm'] },
+  climbers: { name: 'Mountain climbers', place: 'Phone on the floor, side-on, 2 m away.', cues: ['Push-up position, arms straight', 'Drive your knees to your chest, alternating', 'Hips low, body straight', 'As fast as you can'] },
+  curl: { name: 'Biceps curls', place: 'Phone at chest height, side-on or facing the camera.', cues: ['Elbows tucked to your sides', 'Curl the dumbbell up to your shoulder', 'Lower with control to a straight arm', "Don't swing your body"] },
+  press: { name: 'Overhead press', place: 'Phone at chest height, facing the camera. Your arms must be visible fully overhead.', cues: ['Dumbbells at shoulder height', 'Press straight up until your arms are locked', 'Brace your abs, no arching', 'Lower with control to your shoulders'] },
+  rdl: { name: 'Dumbbell Romanian deadlift', place: 'Phone at hip height, side-on.', cues: ['Knees slightly bent and fixed', 'Push your hips back with a flat back', 'Keep the dumbbells close to your legs', 'Stand up squeezing your glutes'] },
+  swing: { name: 'Kettlebell swing', place: 'Phone at hip height, side-on, 3 m away.', cues: ['The movement comes from your hips, not your knees', 'The kettlebell passes between your legs', 'Snap your hips forward, arms rise to shoulder height', 'Flat back the whole time'] },
+  hamstring: { name: 'Hamstring stretch', place: 'Phone on the floor, side-on. Sit with your legs straight.', cues: ['Legs straight out in front', 'Hinge from your hips, long back', 'Reach your hands toward your feet', 'Breathe deeply, no bouncing'] },
+  quad: { name: 'Quad stretch', place: 'Phone at hip height, side-on. You can hold on to a wall.', cues: ['Stand on one leg', 'Hold the ankle of the other leg', 'Pull your heel to your glutes, knees together', 'Torso upright'] },
+  pushwide: { name: 'Push-up board – chest', place: 'Board on the floor, phone on the floor side-on, 2 m away.', cues: ['Handles on the chest positions (widest)', 'Body straight like a plank', 'Lower your chest between the handles', 'Push up until your arms are straight'] },
+  pushnarrow: { name: 'Push-up board – triceps', place: 'Board on the floor, phone on the floor side-on, 2 m away.', cues: ['Handles on the triceps positions (closest)', 'Elbows tight, pointing back', 'Body straight like a plank', 'Lower with control, push explosively'] },
+  goblet: { name: 'Goblet squats', place: 'Phone at hip height, 2–3 m away, side-on or facing the camera.', cues: ['Hold the dumbbell or kettlebell at your chest with both hands', 'Elbows down, chest up', 'Lower to parallel, knees in line with your toes', 'Drive up through your heels'] },
+  dbrow: { name: 'Dumbbell row', place: 'Phone at hip height, side-on, on the side of the pulling arm.', cues: ['Hinge at the hips, flat back, nearly parallel to the floor', 'Dumbbell hangs under your shoulder', 'Pull your elbow along your body toward your hip', 'Lower with control'] },
+  lateral: { name: 'Lateral raises', place: 'Phone at chest height, facing the camera.', cues: ['Dumbbells by your thighs, elbows slightly bent', 'Raise out to the side to shoulder height', "Don't shrug your shoulders", 'Lower slowly'] },
+  bandrow: { name: 'Band row (door anchor)', place: 'Band anchored to the door at chest height. Phone side-on.', cues: ['Face the door, arms straight in front', 'Pull the handles to your chest, elbows close', 'Squeeze your shoulder blades at the end', 'Return with control'] },
+  bandpress: { name: 'Band chest press', place: 'Band anchored to the door at chest height. Back to the door, phone side-on.', cues: ['Back to the door, handles at your chest', 'Press forward until your arms are straight', 'Torso upright, abs tight', 'Return slowly'] },
+  pullapart: { name: 'Band pull-aparts', place: 'Phone at chest height, facing the camera.', cues: ['Hold the band with arms straight in front', 'Pull your arms apart until the band touches your chest', 'Squeeze your shoulder blades', 'Return with control'] },
+  pushdown: { name: 'Band triceps pushdown', place: 'Band anchored high on the door. Phone side-on, at chest height.', cues: ['Face the door, elbows tucked to your sides', 'Push the handles down until your arms are straight', 'Only your forearms move', 'Return to a right angle'] },
+  kbdeadlift: { name: 'Kettlebell deadlift', place: 'Phone at hip height, side-on. Kettlebell between your feet.', cues: ['Kettlebell between your feet, feet shoulder-width', 'Push your hips back, flat back, grab the handle', 'Stand up pushing the floor away', 'Lower the same way, flat back'] },
+  kbsldl: { name: 'Single-leg deadlift', place: 'Phone at hip height, side-on. Hold the kettlebell in the hand opposite your standing leg.', cues: ['Stand on one leg, knee slightly bent', 'Tip your torso forward as the free leg goes back', 'Back and free leg in one straight line', 'Return squeezing your glute'] },
+  kbswing1: { name: 'One-arm swing', place: 'Phone at hip height, side-on, 3 m away.', cues: ['Like the swing, but one hand on the handle', "Shoulders square, don't twist", 'Snap your hips forward, arm rises to shoulder height', 'Switch hands every set'] },
+  kbclean: { name: 'Kettlebell clean', place: 'Phone at hip height, side-on.', cues: ['Start like a swing, from the hips', 'Pull the kettlebell close to your body', 'Catch it at your chest: elbow down, wrist straight', 'Lower with control between your legs'] },
+  kbpress: { name: 'One-arm press', place: 'Phone at chest height, side-on or facing the camera. Your arm must be visible fully overhead.', cues: ['Kettlebell at your shoulder, elbow down', 'Press straight up until your arm is locked', 'Abs and glutes tight, no arching', 'Lower with control to your shoulder'] },
+  kbrow: { name: 'Kettlebell row', place: 'Phone at hip height, side-on, on the side of the pulling arm.', cues: ['Hinge at the hips, flat back', 'Kettlebell hangs under your shoulder', 'Pull your elbow along your body toward your hip', 'Lower with control'] },
+  kblunge: { name: 'Goblet reverse lunges', place: 'Phone at hip height, side-on, with room behind you to step back.', cues: ['Hold the kettlebell at your chest by the horns', 'Big step back', 'Lower until your back knee nearly touches the floor', 'Torso upright'] },
+  kbfloor: { name: 'Kettlebell floor press', place: 'Lie on your back, knees bent. Phone on the floor, side-on.', cues: ['On your back, elbow on the floor, kettlebell at your chest', 'Press straight up until your arm is locked', 'Wrist straight', 'Lower until your elbow lightly touches the floor'] },
+  kbtwist: { name: 'Russian twist', place: 'Sit facing the camera. Phone on the floor or a chair, 2 m away.', cues: ['Seated, knees bent, lean back slightly', 'Hold the kettlebell with both hands in front of your chest', 'Rotate and touch the floor beside your hip, alternating', 'Every side you touch counts'] },
+  kbhold: { name: 'Overhead hold', place: 'Phone at chest height, side-on or facing the camera.', cues: ['Kettlebell up, arm fully straight', 'Wrist straight, elbow locked', 'Torso upright, abs tight', 'Switch hands every set'] }
+};
+const EN_SAY = {
+  start: "Let's get started! Show me what you've got!", good: "That's it, much better!", ghost: "Here's how it's done. Follow the white silhouette.",
+  watch: 'Follow the white silhouette.', praise: 'Great job, keep going!', faster: 'Pick up the pace!',
+  hold: 'Hold the position!', ten: 'Ten more seconds!', done: 'Done! Great work!',
+  frame: 'Step into the frame so I can see all of you.', far: "I can't see all of you. Step back a little.", back: 'Get back into position.',
+  turnSide: 'Turn sideways to the camera.', turnFront: 'Turn to face the camera.',
+  setDone: 'Set complete! Take a break.', restEnd: "Let's go, next set!", nextEx: 'Get ready for the next exercise.',
+  lastSet: 'Last set! Give it everything!', workoutDone: 'Workout complete! You crushed it!'
+};
+const EN_ERR = {
+  shallow: ['Go lower', 'Go lower, until your thighs are parallel to the floor.'],
+  lean: ['Chest up', 'Chest up, keep your back straight.'],
+  knees: ['Knees out', 'Push your knees out, in line with your toes.'],
+  kneesOut: ['Knees over toes', 'Knees too wide. Keep them in line with your toes.'],
+  narrow: ['Wider stance', 'Widen your stance to shoulder width.'],
+  wide: ['Narrower stance', 'Bring your feet in a little, to shoulder width.'],
+  asym: ['Even weight', 'Keep your weight even on both legs.'],
+  upright: ['Torso upright', 'Keep your torso upright.'],
+  lungeDeep: ['Go lower', 'Go lower, back knee close to the floor.'],
+  pushDeep: ['Chest lower', 'Bring your chest closer to the floor.'],
+  hipsSag: ["Don't let hips sag", "Brace your core, don't let your hips sag."],
+  hipsHigh: ['Hips down', 'Lower your hips, body straight like a plank.'],
+  bridgeHigh: ['Hips higher', 'Lift your hips higher and squeeze your glutes.'],
+  curlTop: ['All the way up', 'Bring the weight all the way up.'],
+  elbowsIn: ['Elbows in', 'Keep your elbows close to your body.'],
+  lockout: ['Arms fully straight', 'Lock your arms out fully overhead.'],
+  armsEven: ['Both arms even', 'Push evenly with both arms.'],
+  hinge: ['Hips back', "Push your hips back, don't squat it."],
+  softKnees: ['Soft knees', 'Just a slight bend in the knees, hips back.'],
+  hingeDeep: ['Go lower', 'Go lower, with a flat back.'],
+  hipsUp: ['Hips up', 'Lift your hips, keep your body in a straight line.'],
+  liftLimbs: ['Arms and legs up', 'Lift your arms and legs off the floor.'],
+  kneesStraight: ['Knees straight', 'Keep your knees straight.'],
+  foldMore: ['Lean further', 'Lean further forward, keep your back long.'],
+  heelGlute: ['Heel to glute', 'Pull your heel closer to your glutes.'],
+  armsUp: ['Arms all the way up', 'Raise your arms all the way overhead.'],
+  feetApart: ['Feet wide', 'Jump your feet wide.'],
+  rowBack: ['Elbow further back', 'Pull your elbow further back.'],
+  noHigher: ['Shoulder height only', 'Only raise to shoulder height.'],
+  pullApart: ['Arms wider', 'Spread your arms wider, until the band touches your chest.'],
+  pressFull: ['Arms straight', 'Push until your arms are straight.']
+};
+const CAT = {
+  'Corp liber': ['Bodyweight', '#3cf08f', '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M12 13l-4 7M12 13l4 7M6 10h12"/>'],
+  'Menținere și pilates': ['Holds & pilates', '#9b8cff', '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M10 3h4"/>'],
+  'Aerobic': ['Cardio', '#ff7a59', '<path d="M3 12h4l2-5 4 10 2-5h6"/>'],
+  'Gantere': ['Dumbbells', '#4cc9f0', '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>'],
+  'Kettlebell': ['Kettlebell', '#ffd166', '<path d="M9 8a3 3 0 0 1 6 0"/><path d="M7 10h10l1 4a6 6 0 0 1-12 0z"/>'],
+  'Placă de flotări': ['Push-up board', '#f15bb5', '<rect x="3" y="14" width="18" height="4" rx="1"/><path d="M7 14v-3h3v3M14 14v-3h3v3"/>'],
+  'Benzi elastice': ['Resistance bands', '#00f5d4', '<path d="M4 6c4 0 4 12 8 12s4-12 8-12"/>'],
+  'Stretching': ['Stretching', '#a0e7e5', '<circle cx="15" cy="4.5" r="2"/><path d="M14 7l-3 6 4 3v5M11 13l-6 2M14 7l4 4"/>']
+};
+const catName = c => EN ? (CAT[c] || [c])[0] : c;
+if (EN) {
+  for (const e of EX) Object.assign(e, EN_EX[e.id] || {});
+  Object.assign(SAY, EN_SAY);
+  for (const k in EN_ERR) if (ERR[k]) { ERR[k][0] = EN_ERR[k][0]; ERR[k][1] = EN_ERR[k][1]; }
+}
+const KIND = { twist: t('rotații', 'twists'), reps: t('repetări', 'reps'), hold: t('menținere', 'hold'), climb: t('ritm', 'pace') };
+const VIEW = { side: t('din profil', 'side-on'), front: t('din față', 'facing camera'), both: t('din profil sau din față', 'side-on or facing'), any: t('din orice unghi', 'any angle') };
+const SEC = t(' secunde', ' seconds');
 
 /* =====================================================================
    SILUETA IDEALĂ — construită din unghiuri (profil) sau din lățimi (față)
@@ -516,18 +646,19 @@ function figBox(figs) {
    ===================================================================== */
 let ex = EX[0];
 const cats = [...new Set(EX.map(e => e.cat))];
-$('list').innerHTML = cats.map(c => '<h2>' + c + '</h2><div class="grid">' + EX.filter(e => e.cat === c).map(e =>
-  '<button class="ex" data-id="' + e.id + '"><b>' + e.name + '</b><span>' + (e.type === 'hold' ? e.hold + ' secunde' : KIND[e.type]) + ' · ' + VIEW[e.view] + '</span></button>').join('') + '</div>').join('');
+const icon = c => { const [, col, path] = CAT[c] || ['', '#3cf08f', '<circle cx="12" cy="12" r="6"/>']; return '<i class="ic" style="background:' + col + '26"><svg viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></i>'; };
+$('list').innerHTML = cats.map(c => '<h2>' + catName(c).toUpperCase() + '</h2><div class="grid">' + EX.filter(e => e.cat === c).map(e =>
+  '<button class="ex" data-id="' + e.id + '">' + icon(c) + '<div><b>' + e.name + '</b><br><span>' + (e.type === 'hold' ? e.hold + SEC : KIND[e.type]) + ' · ' + VIEW[e.view] + '</span></div></button>').join('') + '</div>').join('');
 $('list').onclick = e => { const b = e.target.closest('.ex'); if (b) openDemo(EX.find(x => x.id === b.dataset.id)); };
 const show = id => { for (const s of ['menu', 'demo', 'profile', 'plan', 'summary']) $(s).classList.toggle('on', s === id); $('app').classList.toggle('on', id === 'app'); if (id !== 'app') scrollTo(0, 0); };
 
 const dc = $('demoCv'), dg = dc.getContext('2d');
 let demoOn = false, demoBox = null;
 function openDemo(e) {
-  ex = e; $('go').textContent = 'Începe';
+  ex = e; $('go').textContent = t('Începe', 'Start');
   $('exName').textContent = e.name;
-  $('exMeta').textContent = e.cat + ' · ' + (e.type === 'hold' ? 'ții ' + e.hold + ' secunde' : KIND[e.type]);
-  $('place').textContent = '📱 ' + e.place;
+  $('exMeta').textContent = catName(e.cat) + ' · ' + (e.type === 'hold' ? t('ții ', 'hold ') + e.hold + SEC : KIND[e.type]);
+  $('place').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3cf08f" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span>'; $('place').lastChild.textContent = e.place;
   $('cues').innerHTML = e.cues.map(t => '<li>' + t + '</li>').join('');
   $('msg').textContent = '';
   const figs = [];
@@ -540,14 +671,14 @@ function openDemo(e) {
 function demoLoop(ms) {
   if (!$('demo').classList.contains('on')) { demoOn = false; return; }
   const W = dc.width, H = dc.height, panes = [];
-  if (ex.keys) panes.push(['side', 'din profil']);
-  if (ex.fkeys) panes.push(['front', 'din față']);
+  if (ex.keys) panes.push(['side', t('din profil', 'side view')]);
+  if (ex.fkeys) panes.push(['front', t('din față', 'front view')]);
   dg.clearRect(0, 0, W, H);
   panes.forEach(([kind, label], i) => {
     const pw = W / panes.length, bx = demoBox[kind], pad = 30;
     const sc = Math.min((pw - pad * 2) / (bx.x1 - bx.x0), (H - 90) / (bx.y1 - bx.y0));
     const ox = i * pw + pw / 2 - (bx.x0 + bx.x1) / 2 * sc, floor = H - 50, oy = floor - bx.y1 * sc;
-    dg.fillStyle = '#2a2a2a'; dg.fillRect(i * pw + 10, floor + 2, pw - 20, 3);
+    dg.fillStyle = 'rgba(255,255,255,.18)'; dg.fillRect(i * pw + 10, floor + 2, pw - 20, 3);
     const fig = kind === 'side' ? sideFig(poseAt(ex.keys, ms, ex.tempo)) : frontFig(poseAt(ex.fkeys, ms, ex.tempo));
     drawFig(dg, fig, ox, oy, sc, 1, '#2ee07a');
     if (panes.length > 1) { dg.font = '600 20px Archivo, sans-serif'; dg.fillStyle = '#9a9a9a'; dg.textAlign = 'center'; dg.fillText(label, i * pw + pw / 2, H - 14); }
@@ -566,11 +697,11 @@ const CLIP = {};
 for (const k in SAY) CLIP[SAY[k]] = k;
 for (const k in ERR) CLIP[ERR[k][1]] = 'e_' + k;
 const audio = {}; let playing = null;
-function clip(key) { return audio[key] || (audio[key] = Object.assign(new Audio('voce/' + key + '.mp3'), { preload: 'auto' })); }
+function clip(key) { return audio[key] || (audio[key] = Object.assign(new Audio('voce/' + (EN ? 'en/' : '') + key + '.mp3'), { preload: 'auto' })); }
 function tts(t) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'ro-RO'; u.rate = 1.05;
+  const u = new SpeechSynthesisUtterance(t); u.lang = EN ? 'en-US' : 'ro-RO'; u.rate = 1.05;
   speechSynthesis.speak(u);
 }
 function speak(t) {
@@ -599,7 +730,7 @@ let facing = 'user', stream = null, running = false;
 let S = {};
 function resetState() {
   S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, win: [], view: null, time: 0, bad: 0, holdOn: false, done: false, errSince: {}, errCount: {}, errActive: null, legs: [0, 0], lastRepAt: 0 };
-  $('reps').innerHTML = '0<small>' + (ex.type === 'hold' ? 'din ' + ex.hold + ' secunde' : 'repetări') + '</small>';
+  $('reps').innerHTML = '0<small>' + (ex.type === 'hold' ? t('din ', 'of ') + ex.hold + SEC : KIND.reps) + '</small>';
   $('sc').textContent = '–'; $('cue').textContent = ''; $('exTag').textContent = ex.name;
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -663,7 +794,7 @@ function onResults(r) {
   F.front = !ex.lying && ex.view !== 'side' && S.view === 'front';
   F.hipY = F.front ? mid(P(23), P(24)).y : P(s.hip).y;
   F.footX = F.front ? mid(P(27), P(28)).x : P(s.ank).x;
-  $('view').textContent = ex.lying ? '' : F.front ? 'te văd din față' : 'te văd din profil';
+  $('view').textContent = ex.lying ? '' : F.front ? t('te văd din față', 'facing view') : t('te văd din profil', 'side view');
 
   // silueta ta: văl verde discret, zonele greșite în roșu
   if (r.segmentationMask) {
@@ -712,8 +843,8 @@ function onResults(r) {
     if (ex.view === 'side' && S.view === 'front') { status('turnSide', SAY.turnSide); return; }
     if (ex.view === 'front' && S.view === 'side') { status('turnFront', SAY.turnFront); return; }
   }
-  if (now < S.ghostUntil) $('cue').textContent = 'Uite cum: urmărește silueta albă';
-  else if (['frame', 'far', 'turnSide', 'turnFront'].includes(stKey)) status('', S.reps || S.time ? '' : (ex.type === 'hold' ? 'Intră în poziție' : 'Gata. Începe când vrei'));
+  if (now < S.ghostUntil) $('cue').textContent = t('Uite cum: urmărește silueta albă', 'Watch: follow the white silhouette');
+  else if (['frame', 'far', 'turnSide', 'turnFront'].includes(stKey)) status('', S.reps || S.time ? '' : (ex.type === 'hold' ? t('Intră în poziție', 'Get into position') : t('Gata. Începe când vrei', 'Ready. Start when you like')));
 
   if (ex.type === 'hold') holdStep(F, now);
   else if (ex.type === 'climb') climbStep(F, now);
@@ -750,8 +881,8 @@ function repStep(F, now) {
   if (now - S.t0 > 10000) { S.phase = 'sus'; S.win = []; S.rest = 0; return; }
   if (m > th[1]) return;
   S.phase = 'sus'; S.win = []; S.rest = now;
-  if (S.maxM < th[2] || S.moved || now - S.t0 < (ex.minDur ?? 450)) { S.lastWhy = S.moved ? 'nenumărată: s-a mișcat din loc' : S.maxM < th[2] ? 'nenumărată: prea puțin' : 'nenumărată: prea rapidă'; return; }
-  S.lastWhy = 'numărată';
+  if (S.maxM < th[2] || S.moved || now - S.t0 < (ex.minDur ?? 450)) { S.lastWhy = S.moved ? t('nenumărată: s-a mișcat din loc', 'not counted: moved') : S.maxM < th[2] ? t('nenumărată: prea puțin', 'not counted: too shallow') : t('nenumărată: prea rapidă', 'not counted: too fast'); return; }
+  S.lastWhy = t('numărată', 'counted');
   countRep(ex.judge ? ex.judge(S.st, F) : [], now);
 }
 function startRep(now, F0, base) {
@@ -794,7 +925,7 @@ function twistStep(F, now) {
 function holdStep(F, now) {
   const dt = Math.min(200, now - (S.lastT || now)); S.lastT = now;
   if (!ex.inPos(F)) {
-    if (S.holdOn) status('back', SAY.back); else $('cue').textContent = 'Intră în poziție';
+    if (S.holdOn) status('back', SAY.back); else $('cue').textContent = t('Intră în poziție', 'Get into position');
     S.errSince = {}; debug({ poziție: 'nu' }); return;
   }
   if (!S.holdOn) { S.holdOn = true; speak(SAY.hold); $('cue').textContent = SAY.hold; }
@@ -832,7 +963,7 @@ function feedback(errs, now) {
     if (!e) { $('cue').textContent = SAY.good; speak(SAY.good); return; }
   }
   if (!e) {
-    $('cue').textContent = 'Bună! ' + S.reps;
+    $('cue').textContent = t('Bună! ', 'Nice! ') + S.reps;
     if (S.reps % (ex.praiseEvery || 5) === 0) speak(SAY.praise);
     return;
   }
@@ -865,13 +996,14 @@ const TAG = {
   bandrow: ['pull', 'banda'], kbdeadlift: ['hinge', 'kettlebell'], kbsldl: ['hinge', 'kettlebell'], kbswing1: ['cardio', 'kettlebell'], kbclean: ['pull', 'kettlebell'], kbpress: ['shoulders', 'kettlebell'], kbrow: ['pull', 'kettlebell'], kblunge: ['legs', 'kettlebell'], kbfloor: ['push', 'kettlebell'], kbtwist: ['core', 'kettlebell'], kbhold: ['core', 'kettlebell'], bandpress: ['push', 'banda'], pullapart: ['shoulders', 'banda'], pushdown: ['arms', 'banda']
 };
 const OPT = {
-  goal: [['tone', 'Să mă tonifiez'], ['lose', 'Să slăbesc'], ['mass', 'Masă musculară']],
-  level: [['beg', 'Începător'], ['mid', 'Mediu'], ['adv', 'Avansat']],
-  place: [['home', 'Acasă'], ['gym', 'La sală']],
-  eq: [['gantere', 'Gantere'], ['kettlebell', 'Kettlebell / mâner cu discuri'], ['placa', 'Placă pentru flotări'], ['banda', 'Benzi elastice cu prindere de ușă'], ['haltera', 'Halteră'], ['bara', 'Bară de tracțiuni'], ['saltea', 'Saltea']]
+  goal: [['tone', t('Să mă tonifiez', 'Tone up')], ['lose', t('Să slăbesc', 'Lose weight')], ['mass', t('Masă musculară', 'Build muscle')]],
+  level: [['beg', t('Începător', 'Beginner')], ['mid', t('Mediu', 'Intermediate')], ['adv', t('Avansat', 'Advanced')]],
+  place: [['home', t('Acasă', 'At home')], ['gym', t('La sală', 'At the gym')]],
+  eq: [['gantere', t('Gantere', 'Dumbbells')], ['kettlebell', t('Kettlebell / mâner cu discuri', 'Kettlebell / plate-loaded handle')], ['placa', t('Placă pentru flotări', 'Push-up board')], ['banda', t('Benzi elastice cu prindere de ușă', 'Resistance bands with door anchor')], ['haltera', t('Halteră', 'Barbell')], ['bara', t('Bară de tracțiuni', 'Pull-up bar')], ['saltea', t('Saltea', 'Mat')]]
 };
-const GOAL = { tone: 'Tonifiere', lose: 'Slăbire', mass: 'Masă musculară' };
-const LEVEL = { beg: 'începător', mid: 'mediu', adv: 'avansat' };
+const GOAL = { tone: t('Tonifiere', 'Toning'), lose: t('Slăbire', 'Weight loss'), mass: t('Masă musculară', 'Muscle gain') };
+const LEVEL = { beg: t('începător', 'beginner'), mid: t('mediu', 'intermediate'), adv: t('avansat', 'advanced') };
+const WHERE = () => prof.place === 'gym' ? t('la sală', 'at the gym') : t('acasă', 'at home');
 let prof = null;
 try { prof = JSON.parse(localStorage.getItem('postura.profil')); } catch (e) {}
 const saveProf = () => { try { localStorage.setItem('postura.profil', JSON.stringify(prof)); } catch (e) {} };
@@ -898,8 +1030,8 @@ $('saveProfile').onclick = () => {
 
 function drawCard() {
   $('planCard').innerHTML = prof
-    ? '<div class="card"><b style="font:700 20px Archivo,sans-serif">Antrenamentul tău de azi</b><span class="mut">' + GOAL[prof.goal] + ' · nivel ' + LEVEL[prof.level] + ' · ' + (prof.place === 'gym' ? 'la sală' : 'acasă') + '</span><button class="big" id="cardGo">Vezi antrenamentul</button><button class="ghostbtn" id="cardEdit">Schimbă preferințele</button></div>'
-    : '<div class="card"><b style="font:700 20px Archivo,sans-serif">Vrei un antrenament făcut pentru tine?</b><span class="mut">Spune-mi ce vrei să obții, cât de antrenat ești și ce echipament ai.</span><button class="big" id="cardEdit">Hai să începem</button></div>';
+    ? '<div class="glass hero"><b>' + t('Antrenamentul tău de azi', "Today's workout") + '</b><span class="mut">' + GOAL[prof.goal] + ' · ' + t('nivel ', '') + LEVEL[prof.level] + ' · ' + WHERE() + '</span><button class="big" id="cardGo">' + t('Vezi antrenamentul', 'See workout') + '</button><button class="ghostbtn" id="cardEdit">' + t('Schimbă preferințele', 'Change preferences') + '</button></div>'
+    : '<div class="glass hero"><b>' + t('Vrei un antrenament făcut pentru tine?', 'Want a workout made for you?') + '</b><span class="mut">' + t('Spune-mi ce vrei să obții, cât de antrenat ești și ce echipament ai.', 'Tell me your goal, your fitness level and what equipment you have.') + '</span><button class="big" id="cardEdit">' + t('Hai să începem', "Let's start") + '</button></div>';
   if ($('cardGo')) $('cardGo').onclick = () => openPlan();
   $('cardEdit').onclick = drawProfile;
 }
@@ -929,33 +1061,33 @@ function buildPlan() {
   const d = DOSE[prof.goal], lv = { beg: [-1, .75, .7], mid: [0, 1, 1], adv: [1, 1.25, 1.3] }[prof.level];
   const items = [], used = [];
   const add = (e, sets, amount, rest, part) => { if (!e) return; used.push(e.id); items.push({ ex: e, sets, amount: Math.max(5, Math.round(amount)), rest, part }); };
-  add(EX.find(e => e.id === 'jacks'), 1, prof.level === 'beg' ? 15 : 25, 20, 'Încălzire');
+  add(EX.find(e => e.id === 'jacks'), 1, prof.level === 'beg' ? 15 : 25, 20, t('Încălzire', 'Warm-up'));
   used.length = 0;
   const roles = ORDER[prof.goal].slice(0, prof.level === 'beg' ? 6 : 8);
   for (const role of roles) {
     const e = pick(role, used, prof.goal !== 'lose');
     if (!e) continue;
-    const t = e.type === 'hold' ? d.hold * lv[2] : role === 'cardio' ? d.cardio * lv[1] : TAG[e.id][1] === 'none' && prof.goal === 'mass' ? (d.reps + 4) * lv[1] : d.reps * lv[1];
-    add(e, Math.max(2, d.sets + lv[0]), t, e.type === 'hold' ? Math.min(d.rest, 45) : d.rest, 'Antrenament');
+    const amt = e.type === 'hold' ? d.hold * lv[2] : role === 'cardio' ? d.cardio * lv[1] : TAG[e.id][1] === 'none' && prof.goal === 'mass' ? (d.reps + 4) * lv[1] : d.reps * lv[1];
+    add(e, Math.max(2, d.sets + lv[0]), amt, e.type === 'hold' ? Math.min(d.rest, 45) : d.rest, t('Antrenament', 'Workout'));
   }
   for (const id of ['hamstring', 'quad']) add(EX.find(e => e.id === id), 1, id === 'quad' ? 20 : 30, 10, 'Stretching');
   return items;
 }
-const amountTxt = it => it.ex.type === 'hold' ? it.amount + ' secunde' : it.amount + (it.ex.type === 'climb' ? ' genunchi' : it.ex.type === 'twist' ? ' atingeri' : ' repetări');
+const amountTxt = it => it.ex.type === 'hold' ? it.amount + SEC : it.amount + (it.ex.type === 'climb' ? t(' genunchi', ' knee drives') : it.ex.type === 'twist' ? t(' atingeri', ' touches') : t(' repetări', ' reps'));
 function minutes(items) { return Math.round(items.reduce((t, it) => t + it.sets * ((it.ex.type === 'hold' ? it.amount : it.amount * 3) + it.rest) + 40, 0) / 60); }
 function openPlan() {
   if (!prof) return drawProfile();
   plan = buildPlan();
-  $('planMeta').textContent = GOAL[prof.goal] + ' · nivel ' + LEVEL[prof.level] + ' · ' + (prof.place === 'gym' ? 'la sală' : 'acasă');
-  $('planTitle').textContent = 'Antrenament de ' + minutes(plan) + ' de minute';
+  $('planMeta').textContent = GOAL[prof.goal] + ' · ' + t('nivel ', '') + LEVEL[prof.level] + ' · ' + WHERE();
+  $('planTitle').textContent = t('Antrenament de ' + minutes(plan) + ' de minute', minutes(plan) + '-minute workout');
   let lastPart = '';
   $('planList').innerHTML = plan.map(it => {
-    const head = it.part !== lastPart ? '<li style="background:none;padding:6px 2px 0"><b style="color:var(--mut);font-size:14px">' + it.part + '</b></li>' : '';
+    const head = it.part !== lastPart ? '<li class="part"><b>' + it.part.toUpperCase() + '</b></li>' : '';
     lastPart = it.part;
-    return head + '<li><div><b>' + it.ex.name + '</b><small>pauză ' + it.rest + ' s</small></div><span>' + it.sets + ' × ' + amountTxt(it) + '</span></li>';
+    return head + '<li><div><b>' + it.ex.name + '</b><small>' + t('pauză ', 'rest ') + it.rest + ' s</small></div><span>' + it.sets + ' × ' + amountTxt(it) + '</span></li>';
   }).join('');
   const missing = prof.place === 'home' ? prof.eq.filter(x => ['haltera', 'bara'].includes(x)) : [];
-  $('planNote').textContent = (prof.place === 'gym' ? 'La sală folosim deocamdată gantere, kettlebell și benzi. ' : '') + (missing.length ? 'Exercițiile cu ' + missing.map(x => OPT.eq.find(o => o[0] === x)[1].toLowerCase()).join(', ') + ' vin în curând. ' : '') + (plan.some(it => TAG[it.ex.id][1] !== 'none' && TAG[it.ex.id][1] !== 'placa') ? 'Greutatea sau banda: alege-o astfel încât ultimele 2 repetări să fie grele, dar curate. ' : '') + 'Fiecare repetare se numără doar dacă e făcută corect.';
+  $('planNote').textContent = (prof.place === 'gym' ? t('La sală folosim deocamdată gantere, kettlebell și benzi. ', 'At the gym we currently use dumbbells, kettlebells and bands. ') : '') + (missing.length ? t('Exercițiile cu ', 'Exercises with ') + missing.map(x => OPT.eq.find(o => o[0] === x)[1].toLowerCase()).join(', ') + t(' vin în curând. ', ' are coming soon. ') : '') + (plan.some(it => TAG[it.ex.id][1] !== 'none' && TAG[it.ex.id][1] !== 'placa') ? t('Greutatea sau banda: alege-o astfel încât ultimele 2 repetări să fie grele, dar curate. ', 'Weight or band: pick one where the last 2 reps are hard but clean. ') : '') + t('Fiecare repetare se numără doar dacă e făcută corect.', 'A rep only counts when it is done right.');
   show('plan');
 }
 $('planShuffle').onclick = () => { seed++; openPlan(); };
@@ -963,19 +1095,19 @@ $('planBack').onclick = () => show('menu');
 
 /* ---------- antrenamentul ghidat: seturi, pauze, exercițiul următor ---------- */
 let W = null, restTimer = 0;
-const confirmLeave = () => { try { return window.confirm('Ieși din antrenament?'); } catch (e) { return true; } };
+const confirmLeave = () => { try { return window.confirm(t('Ieși din antrenament?', 'Leave the workout?')); } catch (e) { return true; } };
 $('planStart').onclick = () => { W = { i: 0, set: 1, log: [] }; openItem(); };
 function openItem() {
   const it = plan[W.i];
   openDemo(it.ex);
-  $('exMeta').textContent = 'Exercițiul ' + (W.i + 1) + ' din ' + plan.length + ' · ' + it.sets + ' × ' + amountTxt(it);
-  $('go').textContent = 'Începe setul 1';
+  $('exMeta').textContent = t('Exercițiul ', 'Exercise ') + (W.i + 1) + t(' din ', ' of ') + plan.length + ' · ' + it.sets + ' × ' + amountTxt(it);
+  $('go').textContent = t('Începe setul 1', 'Start set 1');
 }
 function startSet() {
   const it = plan[W.i];
   S.target = it.amount;
-  $('setTag').textContent = 'Setul ' + W.set + ' din ' + it.sets;
-  $('reps').innerHTML = '0<small>din ' + amountTxt(it) + '</small>';
+  $('setTag').textContent = t('Setul ', 'Set ') + W.set + t(' din ', ' of ') + it.sets;
+  $('reps').innerHTML = '0<small>' + t('din ', 'of ') + amountTxt(it) + '</small>';
   if (W.set === it.sets && it.sets > 1) setTimeout(() => speak(SAY.lastSet), 1200);
 }
 function setDone() {
@@ -985,14 +1117,14 @@ function setDone() {
   if (lastSet && lastEx) return finishWorkout();
   speak(SAY.setDone);
   const next = lastSet ? plan[W.i + 1] : it;
-  $('restNext').textContent = lastSet ? 'Urmează: ' + next.ex.name : 'Urmează setul ' + (W.set + 1) + ' din ' + it.sets;
-  let t = lastSet ? Math.max(it.rest, 20) : it.rest;
-  $('restT').textContent = t; $('rest').hidden = false;
+  $('restNext').textContent = lastSet ? t('Urmează: ', 'Next: ') + next.ex.name : t('Urmează setul ', 'Next: set ') + (W.set + 1) + t(' din ', ' of ') + it.sets;
+  let left = lastSet ? Math.max(it.rest, 20) : it.rest;
+  $('restT').textContent = left; $('rest').hidden = false;
   clearInterval(restTimer);
   restTimer = setInterval(() => {
-    t--; $('restT').textContent = t;
-    if (t === 3 && !lastSet) speak(SAY.restEnd);
-    if (t <= 0) endRest(lastSet);
+    left--; $('restT').textContent = left;
+    if (left === 3 && !lastSet) speak(SAY.restEnd);
+    if (left <= 0) endRest(lastSet);
   }, 1000);
   $('restSkip').onclick = () => endRest(lastSet);
 }
@@ -1006,9 +1138,9 @@ function finishWorkout() {
   const log = W.log, sc = log.filter(l => l.score != null);
   const total = log.filter(l => !EX.find(e => e.id === l.id).type.startsWith('hold')).reduce((t, l) => t + l.done, 0);
   const avg = sc.length ? Math.round(sc.reduce((t, l) => t + l.score, 0) / sc.length) : '–';
-  $('sumStats').innerHTML = '<div><b>' + plan.length + '</b><span>exerciții</span></div><div><b>' + total + '</b><span>repetări</span></div><div><b>' + avg + '</b><span>formă medie</span></div>';
+  $('sumStats').innerHTML = '<div class="glass"><b>' + plan.length + '</b><span>' + t('exerciții', 'exercises') + '</span></div><div class="glass"><b>' + total + '</b><span>' + t('repetări', 'reps') + '</span></div><div class="glass"><b>' + avg + '</b><span>' + t('formă medie', 'avg form') + '</span></div>';
   const by = {}; for (const l of log) (by[l.name] = by[l.name] || []).push(l);
-  $('sumList').innerHTML = Object.entries(by).map(([n, ls]) => '<li><div><b>' + n + '</b><small>' + ls.map(l => l.done).join(' · ') + '</small></div><span>formă ' + (ls[0].score != null ? Math.round(ls.reduce((t, l) => t + (l.score || 0), 0) / ls.length) : '–') + '</span></li>').join('');
+  $('sumList').innerHTML = Object.entries(by).map(([n, ls]) => '<li><div><b>' + n + '</b><small>' + ls.map(l => l.done).join(' · ') + '</small></div><span>' + t('formă ', 'form ') + (ls[0].score != null ? Math.round(ls.reduce((t, l) => t + (l.score || 0), 0) / ls.length) : '–') + '</span></li>').join('');
   W = null; show('summary');
 }
 $('sumDone').onclick = () => show('menu');
@@ -1035,16 +1167,20 @@ $('go').onclick = async () => {
   resetState(); preloadVoice();
   if (W) startSet();
   if (stream) { show('app'); speak(SAY.start); return; }
-  $('msg').textContent = 'Se încarcă…';
+  $('msg').textContent = t('Se încarcă…', 'Loading…');
   speak(SAY.start);
   try { await startCam(); keepAwake(); show('app'); status('frame', SAY.frame); }
-  catch (e) { $('msg').textContent = 'Nu pot porni camera. Dă voie la cameră din setările browserului și reîncearcă.'; }
+  catch (e) { $('msg').textContent = t('Nu pot porni camera. Dă voie la cameră din setările browserului și reîncearcă.', 'Cannot start the camera. Allow camera access in your browser settings and try again.'); }
 };
 $('how').onclick = () => { showGhost(performance.now()); speak(SAY.watch); };
 $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCam().catch(() => {}); };
-$('voice').onclick = e => { voiceOn = !voiceOn; if (!voiceOn) { speechSynthesis.cancel(); if (playing) playing.pause(); } e.target.textContent = 'Voce: ' + (voiceOn ? 'da' : 'nu'); e.target.classList.toggle('off', !voiceOn); };
+$('voice').onclick = e => { voiceOn = !voiceOn; if (!voiceOn) { speechSynthesis.cancel(); if (playing) playing.pause(); } e.target.textContent = voiceLabel(); e.target.classList.toggle('off', !voiceOn); };
 $('full').onclick = () => { const d = document.documentElement; const p = document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d); p && p.catch && p.catch(() => {}); };
-$('reset').onclick = () => { resetState(); $('cue').textContent = 'De la zero'; };
+$('reset').onclick = () => { resetState(); $('cue').textContent = t('De la zero', 'Reset'); };
+const voiceLabel = () => t('Voce: ', 'Voice: ') + (voiceOn ? t('da', 'on') : t('nu', 'off'));
+$('voice').textContent = voiceLabel();
+$('langRo').classList.toggle('on', !EN); $('langEn').classList.toggle('on', EN);
+for (const [id, l] of [['langRo', 'ro'], ['langEn', 'en']]) $(id).onclick = () => { if (l === LANG) return; try { localStorage.setItem('postura.lang', l); } catch (e) {} location.reload(); };
 $('dbgBtn').onclick = () => { dbgOn = !dbgOn; $('dbg').hidden = !dbgOn; };
 }
 </script>
