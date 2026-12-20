@@ -304,7 +304,7 @@ const EX = [
    keys: [{ s: 24, t: 24, o: 24, a: -90, f: -90, ft: -60 }, { s: 24, t: 24, o: 24, a: -90, f: -90, ft: -60, t2: -30, s2: -175 }],
    tempo: [.3, .05, .3, .05] },
 
- { id: 'curl', cat: 'Gantere și kettlebell', name: 'Flexii biceps', type: 'reps', view: 'any', need: 'arms', th: [.35, .15, .75],
+ { id: 'curl', cat: 'Gantere', name: 'Flexii biceps', type: 'reps', view: 'any', need: 'arms', th: [.35, .15, .75],
    metric: F => (160 - F.elbow) / 100,
    place: 'Telefonul la nivelul pieptului, din profil sau din față.',
    cues: ['Coatele lipite de corp', 'Ridică gantera până la umăr', 'Coboară controlat, până la brațul întins', 'Nu legăna trunchiul'],
@@ -312,7 +312,7 @@ const EX = [
    track(F, st) { st.el = Math.min(st.el ?? 180, F.elbow); st.drift = Math.max(st.drift ?? 0, F.drift); },
    judge(st) { const e = []; if (st.drift > 30) e.push('elbowsIn'); if (st.el > 60) e.push('curlTop'); return e; } },
 
- { id: 'press', cat: 'Gantere și kettlebell', name: 'Presă deasupra capului', type: 'reps', view: 'front', need: 'frontArms', th: [.6, .4, .85],
+ { id: 'press', cat: 'Gantere', name: 'Presă deasupra capului', type: 'reps', view: 'front', need: 'frontArms', th: [.6, .4, .85],
    metric: F => (F.P(11).y + F.P(12).y - F.P(15).y - F.P(16).y) / 2 / (F.arm || 1),
    place: 'Telefonul la nivelul pieptului, cu fața spre cameră. Să se vadă și brațele întinse în sus.',
    cues: ['Ganterele la nivelul umerilor', 'Împinge drept în sus până la brațele întinse', 'Abdomenul strâns, fără să te arcuiești', 'Coboară controlat la umeri'],
@@ -320,7 +320,7 @@ const EX = [
    track(F, st) { st.el = Math.max(st.el ?? 0, Math.min(F.elbow, F.elbowO)); st.ev = Math.max(st.ev ?? 0, Math.abs(F.P(15).y - F.P(16).y) / (F.arm || 1)); },
    judge(st) { const e = []; if (st.el < 158) e.push('lockout'); if (st.ev > .2) e.push('armsEven'); return e; } },
 
- { id: 'rdl', cat: 'Gantere și kettlebell', name: 'Îndreptări cu gantere', type: 'reps', view: 'side', need: 'body', th: [.25, .12, .5],
+ { id: 'rdl', cat: 'Gantere', name: 'Îndreptări cu gantere', type: 'reps', view: 'side', need: 'body', th: [.25, .12, .5],
    metric: F => (172 - F.hipA) / 80,
    place: 'Telefonul la nivelul șoldului, din profil.',
    cues: ['Genunchii ușor îndoiți, ficși', 'Împinge șoldul în spate, cu spatele drept', 'Ganterele aproape de picioare', 'Urcă strângând fesierii'],
@@ -328,7 +328,7 @@ const EX = [
    track(F, st) { st.knee = Math.min(st.knee ?? 180, F.knee); st.hip = Math.min(st.hip ?? 180, F.hipA); },
    judge(st) { const e = []; if (st.knee < 138) e.push('softKnees'); if (st.hip > 125) e.push('hingeDeep'); return e; } },
 
- { id: 'swing', cat: 'Gantere și kettlebell', name: 'Kettlebell swing', type: 'reps', view: 'side', need: 'body', th: [.25, .12, .55],
+ { id: 'swing', cat: 'Gantere', name: 'Kettlebell swing', type: 'reps', view: 'side', need: 'body', th: [.25, .12, .55],
    metric: F => (172 - F.hipA) / 70,
    place: 'Telefonul la nivelul șoldului, din profil, la 3 m.',
    cues: ['Mișcarea pornește din șold, nu din genunchi', 'Kettlebell-ul trece printre picioare', 'Împinge șoldul în față, brațele urcă la umeri', 'Spatele drept tot timpul'],
@@ -363,17 +363,17 @@ EX.push(
    cues: ['Mânerele pe pozițiile pentru triceps (cele mai apropiate)', 'Coatele lipite de corp, spre spate', 'Corpul drept ca o scândură', 'Coboară controlat, împinge exploziv'],
    track(F, st) { PU.track(F, st); st.drift = Math.max(st.drift ?? 0, F.drift); },
    judge(st) { const e = PU.judge(st); if (st.drift > 70) e.push('elbowsIn'); return e; } },
- { ...SQ, id: 'goblet', cat: 'Gantere și kettlebell', name: 'Genuflexiuni goblet',
+ { ...SQ, id: 'goblet', cat: 'Gantere', name: 'Genuflexiuni goblet',
    place: 'Telefonul la nivelul șoldului, la 2–3 m, din profil sau din față.',
    cues: ['Ține gantera sau kettlebell-ul la piept, cu ambele mâini', 'Coatele în jos, pieptul sus', 'Coboară până la paralel, genunchii pe direcția vârfurilor', 'Urcă prin călcâie'],
    keys: [{ s: 90, t: 90, o: 90, a: -70, f: 80 }, { s: 62, t: 178, o: 55, a: -60, f: 85 }] },
- { id: 'dbrow', cat: 'Gantere și kettlebell', name: 'Ramat cu gantera', type: 'reps', view: 'side', need: 'arms', th: [.3, .15, .6],
+ { id: 'dbrow', cat: 'Gantere', name: 'Ramat cu gantera', type: 'reps', view: 'side', need: 'arms', th: [.3, .15, .6],
    metric: F => (165 - F.elbow) / 90,
    place: 'Telefonul la nivelul șoldului, din profil, pe partea brațului care trage.',
    cues: ['Aplecat din șold, spatele drept, aproape paralel cu podeaua', 'Gantera atârnă sub umăr', 'Trage cotul pe lângă corp, spre șold', 'Coboară controlat'],
    keys: [{ s: 82, t: 110, o: 20, a: -90, f: -90 }, { s: 82, t: 110, o: 20, a: -210, f: -95 }],
    track(F, st) { st.min = Math.min(st.min ?? 180, F.elbow); }, judge(st) { return st.min > 95 ? ['rowBack'] : []; } },
- { id: 'lateral', cat: 'Gantere și kettlebell', name: 'Ridicări laterale', type: 'reps', view: 'front', need: 'frontArms', th: [.4, .2, .8],
+ { id: 'lateral', cat: 'Gantere', name: 'Ridicări laterale', type: 'reps', view: 'front', need: 'frontArms', th: [.4, .2, .8],
    metric: F => ((ang(F.P(23), F.P(11), F.P(15)) + ang(F.P(24), F.P(12), F.P(16))) / 2 - 20) / 70,
    place: 'Telefonul la nivelul pieptului, cu fața spre cameră.',
    cues: ['Ganterele lângă coapse, coatele ușor îndoite', 'Ridică lateral până la nivelul umerilor', 'Nu ridica umerii spre urechi', 'Coboară încet'],
@@ -408,7 +408,61 @@ EX.push(
    track(F, st) { elbowMax(F, st); st.drift = Math.max(st.drift ?? 0, F.drift); },
    judge(st) { const e = []; if (st.drift > 25) e.push('elbowsIn'); if (st.el < 155) e.push('pressFull'); return e; } }
 );
-const KIND = { reps: 'repetări', hold: 'menținere', climb: 'ritm' };
+/* ---------- kettlebell ---------- */
+const LU = EX.find(e => e.id === 'lunge'), SW = EX.find(e => e.id === 'swing'), RW = EX.find(e => e.id === 'dbrow');
+SW.cat = 'Kettlebell';
+const armUp = (F, sh, wr) => (F.P(sh).y - F.P(wr).y) / (F.arm || 1); // 0 = mâna la umăr, 1 = braț întins sus
+EX.push(
+ { id: 'kbdeadlift', cat: 'Kettlebell', name: 'Îndreptare cu kettlebell', type: 'reps', view: 'side', need: 'body', th: [.25, .12, .55],
+   metric: F => (172 - F.hipA) / 80,
+   place: 'Telefonul la nivelul șoldului, din profil. Kettlebell-ul între tălpi.',
+   cues: ['Kettlebell-ul între tălpi, picioarele la lățimea umerilor', 'Împinge șoldul în spate, spatele drept, prinde mânerul', 'Ridică-te împingând podeaua cu tălpile', 'Coboară la fel, cu spatele drept'],
+   keys: [{ s: 90, t: 90, o: 90, a: -90, f: -90 }, { s: 70, t: 130, o: 15, a: -90, f: -90 }],
+   track(F, st) { st.hip = Math.min(st.hip ?? 180, F.hipA); }, judge(st) { return st.hip > 120 ? ['hingeDeep'] : []; } },
+ { id: 'kbsldl', cat: 'Kettlebell', name: 'Îndreptare pe un picior', type: 'reps', view: 'side', need: 'legs', th: [.3, .15, .7],
+   metric: F => F.lean / 80,
+   place: 'Telefonul la nivelul șoldului, din profil. Ține kettlebell-ul în mâna opusă piciorului de sprijin.',
+   cues: ['Stai pe un picior, genunchiul ușor îndoit', 'Apleacă trunchiul înainte, piciorul liber merge în spate', 'Spatele și piciorul liber în linie dreaptă', 'Revino strângând fesierul'],
+   keys: [{ s: 90, t: 90, o: 90, a: -90, f: -90 }, { s: 85, t: 95, o: 5, a: -90, f: -90, t2: -170, s2: -170 }],
+   track(F, st) { st.lean = Math.max(st.lean ?? 0, F.lean); }, judge(st) { return st.lean < 65 ? ['hingeDeep'] : []; } },
+ { ...SW, id: 'kbswing1', name: 'Swing cu o mână',
+   cues: ['Ca la swing, dar cu o singură mână pe mâner', 'Umerii drepți, nu te răsuci', 'Împinge șoldul în față, brațul urcă la umăr', 'Schimbă mâna la fiecare set'] },
+ { id: 'kbclean', cat: 'Kettlebell', name: 'Clean cu kettlebell', type: 'reps', view: 'side', need: 'body', th: [.45, .15, .85],
+   metric: F => Math.max(armUp(F, 11, 15), armUp(F, 12, 16)) + 1,
+   place: 'Telefonul la nivelul șoldului, din profil.',
+   cues: ['Pornește ca la swing, din șold', 'Trage kettlebell-ul aproape de corp', 'Prinde-l la piept: cotul jos, încheietura dreaptă', 'Coboară controlat, printre picioare'],
+   keys: [{ s: 80, t: 110, o: 40, a: -90, f: -90 }, { s: 90, t: 90, o: 90, a: -80, f: 85 }],
+   tempo: [.7, .3, .7, .3] },
+ { id: 'kbpress', cat: 'Kettlebell', name: 'Presă cu un braț', type: 'reps', view: 'any', need: 'arms', th: [.6, .35, .85],
+   metric: F => Math.max(armUp(F, 11, 15), armUp(F, 12, 16)),
+   place: 'Telefonul la nivelul pieptului, din profil sau din față. Să se vadă brațul întins sus.',
+   cues: ['Kettlebell-ul la umăr, cotul jos', 'Împinge drept în sus până la brațul întins', 'Abdomenul și fesierii strânși, fără să te arcuiești', 'Coboară controlat la umăr'],
+   keys: [{ s: 90, t: 90, o: 90, a: -80, f: 85, a2: -90, f2: -90 }, { s: 90, t: 90, o: 90, a: 78, f: 82, a2: -90, f2: -90 }],
+   track(F, st) { const r = armUp(F, 11, 15) > armUp(F, 12, 16); st.el = Math.max(st.el ?? 0, r ? ang(F.P(11), F.P(13), F.P(15)) : ang(F.P(12), F.P(14), F.P(16))); st.lean = Math.max(st.lean ?? 0, F.lean); },
+   judge(st) { const e = []; if (st.lean > 15) e.push('upright'); if (st.el < 158) e.push('lockout'); return e; } },
+ { ...RW, id: 'kbrow', cat: 'Kettlebell', name: 'Ramat cu kettlebell',
+   cues: ['Aplecat din șold, spatele drept', 'Kettlebell-ul atârnă sub umăr', 'Trage cotul pe lângă corp, spre șold', 'Coboară controlat'] },
+ { ...LU, id: 'kblunge', cat: 'Kettlebell', name: 'Fandări cu kettlebell la piept',
+   cues: ['Kettlebell-ul ținut la piept, de coarne', 'Pas mare înapoi', 'Coboară până când genunchiul din spate e aproape de podea', 'Trunchiul drept'],
+   keys: [{ s: 90, t: 90, o: 90, a: -70, f: 80 }, { s: 85, t: 175, o: 88, a: -70, f: 80, t2: -95, s2: -175 }] },
+ { id: 'kbfloor', cat: 'Kettlebell', name: 'Împins de la sol', type: 'reps', view: 'side', lying: true, need: 'arms', th: [.45, .25, .85],
+   metric: F => (F.elbow - 85) / 75,
+   place: 'Stai pe spate pe podea, genunchii îndoiți. Telefonul pe podea, din profil.',
+   cues: ['Pe spate, cotul pe podea, kettlebell-ul la piept', 'Împinge drept în sus până la brațul întins', 'Încheietura dreaptă', 'Coboară până când cotul atinge ușor podeaua'],
+   keys: [{ s: 115, t: -134, o: 180, a: 0, f: 90, ft: 0 }, { s: 115, t: -134, o: 180, a: 90, f: 90, ft: 0 }],
+   track(F, st) { st.el = Math.max(st.el ?? 0, F.elbow); }, judge(st) { return st.el < 155 ? ['pressFull'] : []; } },
+ { id: 'kbtwist', cat: 'Kettlebell', name: 'Russian twist', type: 'twist', view: 'front', need: 'frontArms', tempoMax: 3, praiseEvery: 10,
+   place: 'Stai jos, cu fața spre cameră. Telefonul pe podea sau pe un scaun, la 2 m.',
+   cues: ['Așezat, genunchii îndoiți, trunchiul lăsat ușor pe spate', 'Ține kettlebell-ul cu ambele mâini în fața pieptului', 'Rotește trunchiul și atinge podeaua lângă șold, alternativ', 'Fiecare parte atinsă se numără'],
+   keys: [{ s: 125, t: -160, o: 115, a: 5, f: 5, ft: 0 }] },
+ { id: 'kbhold', cat: 'Kettlebell', name: 'Menținere deasupra capului', type: 'hold', hold: 30, view: 'any', need: 'arms',
+   place: 'Telefonul la nivelul pieptului, din profil sau din față.',
+   cues: ['Kettlebell-ul sus, brațul complet întins', 'Încheietura dreaptă, cotul blocat', 'Trunchiul drept, abdomenul strâns', 'Schimbă mâna la fiecare set'],
+   keys: [{ s: 90, t: 90, o: 90, a: 78, f: 82, a2: -90, f2: -90 }],
+   inPos: F => Math.max(armUp(F, 11, 15), armUp(F, 12, 16)) > .7,
+   check: F => { const r = armUp(F, 11, 15) > armUp(F, 12, 16); const el = r ? ang(F.P(11), F.P(13), F.P(15)) : ang(F.P(12), F.P(14), F.P(16)); return el < 158 ? 'lockout' : F.lean > 12 ? 'upright' : null; } }
+);
+const KIND = { twist: 'rotații', reps: 'repetări', hold: 'menținere', climb: 'ritm' };
 const VIEW = { side: 'din profil', front: 'din față', both: 'din profil sau din față', any: 'din orice unghi' };
 
 /* =====================================================================
@@ -663,6 +717,7 @@ function onResults(r) {
 
   if (ex.type === 'hold') holdStep(F, now);
   else if (ex.type === 'climb') climbStep(F, now);
+  else if (ex.type === 'twist') twistStep(F, now);
   else repStep(F, now);
 }
 
@@ -724,6 +779,15 @@ function climbStep(F, now) {
   });
   if (ex.tempoMax && S.reps && !S.slowSaid && now - S.lastRepAt > ex.tempoMax * 1000 && now - S.lastRepAt < 8000) { S.slowSaid = true; $('cue').textContent = SAY.faster; speak(SAY.faster); }
   debug({ șold: F.sag.toFixed(2) });
+}
+
+/* ---------- russian twist: fiecare parte atinsă ---------- */
+function twistStep(F, now) {
+  const P = F.P, v = ((P(15).x + P(16).x) / 2 - (P(23).x + P(24).x) / 2) / (F.shW || 1);
+  if (v > .55 && S.side !== 1) { S.side = 1; countRep([], now); }
+  else if (v < -.55 && S.side !== -1) { S.side = -1; countRep([], now); }
+  if (ex.tempoMax && S.reps && !S.slowSaid && now - S.lastRepAt > ex.tempoMax * 1000 && now - S.lastRepAt < 8000) { S.slowSaid = true; $('cue').textContent = SAY.faster; speak(SAY.faster); }
+  debug({ rotație: v.toFixed(2) });
 }
 
 /* ---------- menținere ---------- */
@@ -798,7 +862,7 @@ const TAG = {
   hamstring: ['stretch', 'none'], quad: ['stretch', 'none'],
   pushwide: ['push', 'placa'], pushnarrow: ['arms', 'placa'], goblet: ['legs', ['gantere', 'kettlebell']],
   dbrow: ['pull', 'gantere'], lateral: ['shoulders', 'gantere'],
-  bandrow: ['pull', 'banda'], bandpress: ['push', 'banda'], pullapart: ['shoulders', 'banda'], pushdown: ['arms', 'banda']
+  bandrow: ['pull', 'banda'], kbdeadlift: ['hinge', 'kettlebell'], kbsldl: ['hinge', 'kettlebell'], kbswing1: ['cardio', 'kettlebell'], kbclean: ['pull', 'kettlebell'], kbpress: ['shoulders', 'kettlebell'], kbrow: ['pull', 'kettlebell'], kblunge: ['legs', 'kettlebell'], kbfloor: ['push', 'kettlebell'], kbtwist: ['core', 'kettlebell'], kbhold: ['core', 'kettlebell'], bandpress: ['push', 'banda'], pullapart: ['shoulders', 'banda'], pushdown: ['arms', 'banda']
 };
 const OPT = {
   goal: [['tone', 'Să mă tonifiez'], ['lose', 'Să slăbesc'], ['mass', 'Masă musculară']],
@@ -877,7 +941,7 @@ function buildPlan() {
   for (const id of ['hamstring', 'quad']) add(EX.find(e => e.id === id), 1, id === 'quad' ? 20 : 30, 10, 'Stretching');
   return items;
 }
-const amountTxt = it => it.ex.type === 'hold' ? it.amount + ' secunde' : it.amount + (it.ex.type === 'climb' ? ' genunchi' : ' repetări');
+const amountTxt = it => it.ex.type === 'hold' ? it.amount + ' secunde' : it.amount + (it.ex.type === 'climb' ? ' genunchi' : it.ex.type === 'twist' ? ' atingeri' : ' repetări');
 function minutes(items) { return Math.round(items.reduce((t, it) => t + it.sets * ((it.ex.type === 'hold' ? it.amount : it.amount * 3) + it.rest) + 40, 0) / 60); }
 function openPlan() {
   if (!prof) return drawProfile();
