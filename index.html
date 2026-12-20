@@ -63,8 +63,14 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 .catTile.open .chev{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.catPanel .ex{opacity:1}}
 .catTile{position:relative;overflow:hidden}
-.catTile::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 48%,rgba(255,255,255,.08) 55%,transparent 70%);transform:translateX(-120%)}
-.catTile.sweep::after{animation:sweep .8s cubic-bezier(.3,.6,.3,1)}
+.catTile,.hero{position:relative;overflow:hidden}
+.hero::after,.catTile::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 48%,rgba(255,255,255,.08) 55%,transparent 70%);transform:translateX(-120%)}
+.catTile.sweep::after,.hero.sweep::after{animation:sweep .8s cubic-bezier(.3,.6,.3,1)}
+.deal{animation:deal .6s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(80ms + var(--i) * 60ms);transform-origin:50% 0}
+.rise{animation:rise .55s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.chip.pop{animation:beat .4s cubic-bezier(.3,1.8,.5,1)}
+.hero .big{position:relative;z-index:1}
 @keyframes sweep{to{transform:translateX(120%)}}
 .catTile .ic{position:relative}
 .catTile.sweep .ic{animation:beat .5s cubic-bezier(.3,1.8,.5,1)}
@@ -705,6 +711,10 @@ const show = (id, fromHistory) => {
   cur = id;
 };
 history.replaceState({ s: 'menu' }, '');
+// elementele intră pe rând, ca niște cărți împărțite
+const dealIn = nodes => [...nodes].forEach((n, i) => { n.style.setProperty('--i', i); n.classList.remove('deal'); void n.offsetWidth; n.classList.add('deal'); });
+const riseIn = nodes => [...nodes].forEach(n => { n.classList.remove('rise'); void n.offsetWidth; n.classList.add('rise'); });
+const shineThen = (el, fn) => { if (!el) return fn(); el.classList.remove('sweep'); void el.offsetWidth; el.classList.add('sweep'); setTimeout(() => el.classList.remove('sweep'), 900); setTimeout(fn, 260); };
 addEventListener('popstate', e => {
   const to = (e.state && e.state.s) || 'menu';
   if (cur === 'app' || W) { W = null; $('rest').hidden = true; clearInterval(restTimer); }
@@ -1075,11 +1085,13 @@ function drawProfile() {
     box.onclick = e => {
       const b = e.target.closest('.chip'); if (!b) return;
       if (multi) b.classList.toggle('on'); else { box.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); }
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
       if (k === 'place') $('eqQ').hidden = b.dataset.v === 'gym';
     };
   });
   $('eqQ').hidden = p.place === 'gym';
   show('profile');
+  riseIn(document.querySelectorAll('#profile h1, #profile > .mut')); dealIn(document.querySelectorAll('#profile .q, #profile > .row'));
 }
 $('profBack').onclick = () => history.back();
 $('saveProfile').onclick = () => {
@@ -1092,8 +1104,9 @@ function drawCard() {
   $('planCard').innerHTML = prof
     ? '<div class="glass hero"><b>' + t('Antrenamentul tău de azi', "Today's workout") + '</b><span class="mut">' + GOAL[prof.goal] + ' · ' + t('nivel ', '') + LEVEL[prof.level] + ' · ' + WHERE() + '</span><button class="big" id="cardGo">' + t('Vezi antrenamentul', 'See workout') + '</button><button class="ghostbtn" id="cardEdit">' + t('Schimbă preferințele', 'Change preferences') + '</button></div>'
     : '<div class="glass hero"><b>' + t('Vrei un antrenament făcut pentru tine?', 'Want a workout made for you?') + '</b><span class="mut">' + t('Spune-mi ce vrei să obții, cât de antrenat ești și ce echipament ai.', 'Tell me your goal, your fitness level and what equipment you have.') + '</span><button class="big" id="cardEdit">' + t('Hai să începem', "Let's start") + '</button></div>';
-  if ($('cardGo')) $('cardGo').onclick = () => openPlan();
-  $('cardEdit').onclick = drawProfile;
+  const hero = $('planCard').querySelector('.hero');
+  if ($('cardGo')) $('cardGo').onclick = () => shineThen(hero, openPlan);
+  $('cardEdit').onclick = () => shineThen(hero, drawProfile);
 }
 
 /* ---------- generatorul de antrenament ---------- */
@@ -1149,6 +1162,7 @@ function openPlan() {
   const missing = prof.place === 'home' ? prof.eq.filter(x => ['haltera', 'bara'].includes(x)) : [];
   $('planNote').textContent = (prof.place === 'gym' ? t('La sală folosim deocamdată gantere, kettlebell și benzi. ', 'At the gym we currently use dumbbells, kettlebells and bands. ') : '') + (missing.length ? t('Exercițiile cu ', 'Exercises with ') + missing.map(x => OPT.eq.find(o => o[0] === x)[1].toLowerCase()).join(', ') + t(' vin în curând. ', ' are coming soon. ') : '') + (plan.some(it => TAG[it.ex.id][1] !== 'none' && TAG[it.ex.id][1] !== 'placa') ? t('Greutatea sau banda: alege-o astfel încât ultimele 2 repetări să fie grele, dar curate. ', 'Weight or band: pick one where the last 2 reps are hard but clean. ') : '') + t('Fiecare repetare se numără doar dacă e făcută corect.', 'A rep only counts when it is done right.');
   show('plan');
+  riseIn([$('planMeta'), $('planTitle')]); dealIn($('planList').children); riseIn([$('planNote')]);
 }
 $('planShuffle').onclick = () => { seed++; openPlan(); };
 $('planBack').onclick = () => history.back();
@@ -1202,9 +1216,11 @@ function finishWorkout() {
   const by = {}; for (const l of log) (by[l.name] = by[l.name] || []).push(l);
   $('sumList').innerHTML = Object.entries(by).map(([n, ls]) => '<li><div><b>' + n + '</b><small>' + ls.map(l => l.done).join(' · ') + '</small></div><span>' + t('formă ', 'form ') + (ls[0].score != null ? Math.round(ls.reduce((t, l) => t + (l.score || 0), 0) / ls.length) : '–') + '</span></li>').join('');
   W = null; show('summary');
+  riseIn(document.querySelectorAll('#summary h1')); dealIn([...$('sumStats').children, ...$('sumList').children]);
 }
 $('sumDone').onclick = () => show('menu');
 drawCard();
+riseIn(document.querySelectorAll('#planCard .hero'));
 
 /* =====================================================================
    PORNIRE
