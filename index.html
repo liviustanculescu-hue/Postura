@@ -199,6 +199,7 @@ function status(key, t) { // mesaje de cadru: o dată, repetate doar după 20 s
 /* ================= Camera și analiza ================= */
 const v = $('v'), c = $('c'), g = c.getContext('2d');
 const off = document.createElement('canvas'), og = off.getContext('2d');
+const red = document.createElement('canvas'), rg = red.getContext('2d');
 let facing = 'user', stream = null, running = false;
 const S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, k: null, view: null };
 
@@ -223,12 +224,12 @@ const BONES = {
 
 function onResults(r) {
   const W = c.width = v.videoWidth || 640, H = c.height = v.videoHeight || 480;
-  if (off.width !== W) { off.width = W; off.height = H; }
+  if (off.width !== W) { off.width = red.width = W; off.height = red.height = H; }
   const now = performance.now();
   g.save();
   if (facing === 'user') { g.translate(W, 0); g.scale(-1, 1); }
-  g.drawImage(r.image, 0, 0, W, H);
-  g.fillStyle = '#000000a0'; g.fillRect(0, 0, W, H);
+  g.drawImage(v, 0, 0, W, H); // imaginea direct din cameră, la rezoluția ei
+  g.fillStyle = '#00000038'; g.fillRect(0, 0, W, H);
 
   const L = r.poseLandmarks;
   if (!L) { g.restore(); status('frame', 'Intră în cadru: din profil sau din față'); return; }
@@ -259,16 +260,26 @@ function onResults(r) {
   }
 
   // --- silueta ta, cu zonele greșite în roșu ---
-  og.clearRect(0, 0, W, H);
   if (r.segmentationMask) {
+    // silueta: un văl verde discret, cu contur fin
+    og.clearRect(0, 0, W, H);
     og.globalCompositeOperation = 'source-over'; og.drawImage(r.segmentationMask, 0, 0, W, H);
     og.globalCompositeOperation = 'source-in'; og.fillStyle = '#2ee07a'; og.fillRect(0, 0, W, H);
-    if (S.flash && now < S.flash.until) {
-      og.globalCompositeOperation = 'source-atop'; og.strokeStyle = '#ff3b4e'; og.lineCap = 'round'; og.lineWidth = legLen * .3;
-      for (const [a, b] of S.flash.bones(s)) { og.beginPath(); og.moveTo(P(a).x, P(a).y); og.lineTo(P(b).x, P(b).y); og.stroke(); }
-    }
     og.globalCompositeOperation = 'source-over';
-    g.globalAlpha = .55; g.drawImage(off, 0, 0); g.globalAlpha = 1;
+    g.save(); g.globalAlpha = .9; g.filter = 'blur(1px)';
+    g.globalCompositeOperation = 'source-over';
+    g.shadowColor = '#2ee07a'; g.shadowBlur = 14;
+    g.globalAlpha = .22; g.drawImage(off, 0, 0);
+    g.restore();
+    // zonele greșite: roșu clar, doar în interiorul siluetei
+    if (S.flash && now < S.flash.until) {
+      rg.clearRect(0, 0, W, H);
+      rg.globalCompositeOperation = 'source-over'; rg.drawImage(r.segmentationMask, 0, 0, W, H);
+      rg.globalCompositeOperation = 'source-in'; rg.strokeStyle = '#ff3b4e'; rg.lineCap = 'round'; rg.lineWidth = legLen * .3;
+      for (const [a, b] of S.flash.bones(s)) { rg.beginPath(); rg.moveTo(P(a).x, P(a).y); rg.lineTo(P(b).x, P(b).y); rg.stroke(); }
+      rg.globalCompositeOperation = 'source-over';
+      g.globalAlpha = .55; g.drawImage(red, 0, 0); g.globalAlpha = 1;
+    }
   }
 
   // --- silueta-ghid peste tine ---
@@ -282,7 +293,7 @@ function onResults(r) {
     } else {
       figure(og, Pz, P(s.ank).x, P(s.ank).y, sc, Math.sign(P(s.toe).x - P(s.heel).x) || 1, '#ffffff');
     }
-    g.globalAlpha = .45; g.drawImage(off, 0, 0); g.globalAlpha = 1;
+    g.globalAlpha = .4; g.drawImage(off, 0, 0); g.globalAlpha = 1;
   }
   g.restore();
 
