@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postura – prototip genuflexiuni</title>
+<meta name="theme-color" content="#0e0e0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0e;--ink:#fff;--mut:#9a9a9a;--ok:#2ee07a;--bad:#ff3b4e;--acc:#e4002b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:600 16px Archivo,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer}
+</style>
+</head>
+<body>
+
+<style>
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:28px;max-width:560px;margin:auto}
+#start h1{font:800 44px/1.05 Archivo,sans-serif;font-stretch:112%;margin:0}
+#start p{color:var(--mut);margin:0}
+#start ol{margin:0;padding-left:20px;color:#ddd}
+#go{background:var(--acc);color:#fff;font-size:18px;min-height:56px}
+#msg{color:var(--bad);min-height:24px}
+</style>
+<section id="start">
+  <h1>Genuflexiuni, corectate live</h1>
+  <p>Prototip: camera îți urmărește corpul și îți spune ce să corectezi.</p>
+  <ol>
+    <li>Sprijină telefonul pe ceva, la nivelul șoldului.</li>
+    <li>Stai <b>din profil</b>, la 2–3 m, să se vadă tot corpul.</li>
+    <li>Dă volumul mai tare: te corectez și cu vocea.</li>
+  </ol>
+  <button id="go">Pornește camera</button>
+  <div id="msg"></div>
+</section>
+
+<style>
+#app{position:fixed;inset:0;display:none}
+#app.on{display:block}
+video{display:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;gap:12px;pointer-events:none}
+#reps{font:800 72px/1 Archivo,sans-serif;font-stretch:112%}
+#reps small{display:block;font:600 14px Archivo,sans-serif;color:var(--mut);letter-spacing:0}
+#score{text-align:right;font:600 15px Archivo,sans-serif;color:var(--mut)}
+#score b{display:block;font:800 40px/1 Archivo,sans-serif;color:#fff}
+#cue{position:absolute;left:12px;right:12px;bottom:84px;text-align:center;font:800 30px/1.15 Archivo,sans-serif;font-stretch:112%;text-shadow:0 2px 12px #000}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap}
+#bar button{background:#ffffffe6;color:#111}
+#bar button.off{background:#333;color:#aaa}
+</style>
+<section id="app">
+  <video id="v" playsinline muted></video>
+  <canvas id="c"></canvas>
+  <div id="hud">
+    <div id="reps">0<small>repetări</small></div>
+    <div id="score">formă<b id="sc">–</b></div>
+  </div>
+  <div id="cue">Intră în cadru, din profil</div>
+  <div id="bar">
+    <button id="flip">Schimbă camera</button>
+    <button id="voice">Voce: da</button>
+    <button id="full">Ecran complet</button>
+    <button id="reset">De la zero</button>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const v = $('v'), c = $('c'), g = c.getContext('2d');
+let facing = 'user', stream = null, voiceOn = true, running = false;
+
+// --- stare genuflexiune ---
+const S = { reps: 0, phase: 'sus', minKnee: 180, maxLean: 0, scores: [], lastSay: 0, lastCue: '' };
+
+const ang = (a, b, c2) => { // unghi în b, în grade
+  const ab = Math.atan2(a.y - b.y, a.x - b.x), cb = Math.atan2(c2.y - b.y, c2.x - b.x);
+  let d = Math.abs((ab - cb) * 180 / Math.PI); return d > 180 ? 360 - d : d;
+};
+const leanDeg = (sh, hip) => Math.abs(Math.atan2(sh.x - hip.x, hip.y - sh.y) * 180 / Math.PI);
+
+function say(t, force) {
+  $('cue').textContent = t;
+  const now = performance.now();
+  if (!voiceOn || !('speechSynthesis' in window)) return;
+  if (!force && (t === S.lastCue && now - S.lastSay < 6000)) return;
+  if (!force && now - S.lastSay < 2200) return;
+  S.lastSay = now; S.lastCue = t;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'ro-RO'; u.rate = 1.05;
+  speechSynthesis.speak(u);
+}
+
+// alege partea corpului mai vizibilă (stânga/dreapta)
+function side(L) {
+  const l = [11, 23, 25, 27].map(i => L[i].visibility || 0).reduce((a, b) => a + b);
+  const r = [12, 24, 26, 28].map(i => L[i].visibility || 0).reduce((a, b) => a + b);
+  return l >= r ? { sh: 11, hip: 23, knee: 25, ank: 27, vis: l / 4 } : { sh: 12, hip: 24, knee: 26, ank: 28, vis: r / 4 };
+}
+
+const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+
+function onResults(r) {
+  const W = c.width = v.videoWidth || 640, H = c.height = v.videoHeight || 480;
+  g.save();
+  if (facing === 'user') { g.translate(W, 0); g.scale(-1, 1); }
+  g.drawImage(r.image, 0, 0, W, H);
+  const L = r.poseLandmarks;
+  if (!L) { g.restore(); say('Intră în cadru, din profil'); return; }
+  const P = i => ({ x: L[i].x * W, y: L[i].y * H });
+  const s = side(L);
+  if (s.vis < 0.5) { draw(L, W, H, {}); g.restore(); say('Nu te văd tot. Dă-te mai în spate'); return; }
+
+  const knee = ang(P(s.hip), P(s.knee), P(s.ank));
+  const lean = leanDeg(P(s.sh), P(s.hip));
+  const bad = {};
+  if (S.phase === 'jos' && lean > 45) { bad[s.sh] = bad[s.hip] = 1; }
+
+  // linia țintă: până unde trebuie să coboare șoldul (paralel cu genunchiul)
+  if (knee < 165) {
+    const k = P(s.knee);
+    g.setLineDash([14, 10]); g.lineWidth = 4; g.strokeStyle = knee <= 100 ? '#2ee07a' : '#ffffffcc';
+    g.beginPath(); g.moveTo(k.x - W * 0.18, k.y); g.lineTo(k.x + W * 0.18, k.y); g.stroke(); g.setLineDash([]);
+    // silueta ideală a coapsei: de la genunchi, orizontal, cu lungimea coapsei tale
+    const hp = P(s.hip), len = Math.hypot(hp.x - k.x, hp.y - k.y), dir = hp.x < k.x ? -1 : 1;
+    g.lineWidth = 14; g.lineCap = 'round'; g.strokeStyle = '#2ee07a55';
+    g.beginPath(); g.moveTo(k.x, k.y); g.lineTo(k.x + dir * len, k.y); g.stroke();
+  }
+  if (S.phase === 'jos' && knee > 100) bad[s.knee] = 1;
+  draw(L, W, H, bad);
+  g.restore();
+
+  // logica repetărilor
+  if (S.phase === 'sus' && knee < 140) { S.phase = 'jos'; S.minKnee = knee; S.maxLean = lean; }
+  if (S.phase === 'jos') {
+    S.minKnee = Math.min(S.minKnee, knee); S.maxLean = Math.max(S.maxLean, lean);
+    if (lean > 50) say('Ține pieptul sus, spatele drept');
+    else if (knee > 105 && knee < 135) say('Coboară mai jos');
+    if (knee > 160) {
+      S.phase = 'sus'; S.reps++;
+      let sc = 100;
+      if (S.minKnee > 100) sc -= Math.min(50, (S.minKnee - 100) * 1.6);
+      if (S.maxLean > 45) sc -= Math.min(35, (S.maxLean - 45) * 1.5);
+      sc = Math.max(0, Math.round(sc)); S.scores.push(sc);
+      $('reps').firstChild.textContent = S.reps;
+      $('sc').textContent = sc;
+      if (sc >= 85) say('Bună! ' + S.reps, true);
+      else if (S.minKnee > 110) say(S.reps + '. Data viitoare, mai jos', true);
+      else say(S.reps + '. Atenție la spate', true);
+    }
+  } else if (knee > 160 && S.reps === 0) {
+    $('cue').textContent = 'Gata. Coboară când vrei';
+  }
+}
+
+function draw(L, W, H, bad) {
+  g.lineWidth = 6; g.lineCap = 'round';
+  for (const [a, b] of BONES) {
+    if ((L[a].visibility || 0) < 0.4 || (L[b].visibility || 0) < 0.4) continue;
+    g.strokeStyle = bad[a] && bad[b] ? '#ff3b4e' : '#ffffffd9';
+    g.beginPath(); g.moveTo(L[a].x * W, L[a].y * H); g.lineTo(L[b].x * W, L[b].y * H); g.stroke();
+  }
+  for (const i of [11,12,13,14,15,16,23,24,25,26,27,28]) {
+    if ((L[i].visibility || 0) < 0.4) continue;
+    g.fillStyle = bad[i] ? '#ff3b4e' : '#2ee07a';
+    g.beginPath(); g.arc(L[i].x * W, L[i].y * H, bad[i] ? 13 : 9, 0, 7); g.fill();
+  }
+}
+
+const pose = new Pose({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/' + f });
+pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+pose.onResults(onResults);
+
+async function startCam() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  v.srcObject = stream; await v.play();
+  if (!running) { running = true; loop(); }
+}
+async function loop() {
+  if (v.readyState >= 2) { try { await pose.send({ image: v }); } catch (e) {} }
+  requestAnimationFrame(loop);
+}
+let lock = null;
+async function keepAwake() { try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+$('go').onclick = async () => {
+  $('msg').textContent = 'Se încarcă modelul…';
+  try {
+    if ('speechSynthesis' in window) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance('Hai să începem'), { lang: 'ro-RO' }));
+    await startCam(); keepAwake();
+    $('start').style.display = 'none'; $('app').classList.add('on');
+  } catch (e) {
+    $('msg').textContent = 'Nu pot porni camera. Dă voie la cameră din setările browserului și reîncearcă.';
+  }
+};
+$('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCam().catch(() => {}); };
+$('voice').onclick = e => { voiceOn = !voiceOn; e.target.textContent = 'Voce: ' + (voiceOn ? 'da' : 'nu'); e.target.classList.toggle('off', !voiceOn); };
+$('full').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d)).catch?.(() => {}); };
+$('reset').onclick = () => { Object.assign(S, { reps: 0, phase: 'sus', scores: [] }); $('reps').firstChild.textContent = 0; $('sc').textContent = '–'; say('De la zero', true); };
+}
+</script>
+</body>
+</html>
