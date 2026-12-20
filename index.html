@@ -91,7 +91,7 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
   <div class="q glass"><b data-en="Where do you train?">Unde te antrenezi?</b><div class="chips" data-k="place"></div></div>
   <div class="q glass" id="eqQ"><b data-en="What equipment do you have at home?">Ce echipament ai acasă?</b><div class="chips" data-k="eq" data-multi="1"></div>
     <p class="note" data-en="Tick everything you have. With nothing ticked you get bodyweight exercises only.">Bifează tot ce ai. Dacă n-ai nimic, primești exerciții doar cu greutatea corpului.</p></div>
-  <button class="big" id="saveProfile" data-en="Done, show me my workout">Gata, arată-mi antrenamentul</button>
+  <div class="row"><button class="ghostbtn" id="profBack" data-en="Back" style="flex:0 0 auto">Înapoi</button><button class="big" id="saveProfile" data-en="Show my workout">Arată-mi antrenamentul</button></div>
 </section>
 
 <!-- Antrenamentul propus -->
@@ -650,7 +650,20 @@ const icon = c => { const [, col, path] = CAT[c] || ['', '#3cf08f', '<circle cx=
 $('list').innerHTML = cats.map(c => '<h2>' + catName(c).toUpperCase() + '</h2><div class="grid">' + EX.filter(e => e.cat === c).map(e =>
   '<button class="ex" data-id="' + e.id + '">' + icon(c) + '<div><b>' + e.name + '</b><br><span>' + (e.type === 'hold' ? e.hold + SEC : KIND[e.type]) + ' · ' + VIEW[e.view] + '</span></div></button>').join('') + '</div>').join('');
 $('list').onclick = e => { const b = e.target.closest('.ex'); if (b) openDemo(EX.find(x => x.id === b.dataset.id)); };
-const show = id => { for (const s of ['menu', 'demo', 'profile', 'plan', 'summary']) $(s).classList.toggle('on', s === id); $('app').classList.toggle('on', id === 'app'); if (id !== 'app') scrollTo(0, 0); };
+let cur = 'menu';
+const show = (id, fromHistory) => {
+  for (const s of ['menu', 'demo', 'profile', 'plan', 'summary']) $(s).classList.toggle('on', s === id);
+  $('app').classList.toggle('on', id === 'app'); if (id !== 'app') scrollTo(0, 0);
+  // butonul „înapoi” al telefonului: fiecare ecran nou intră în istoric
+  if (!fromHistory && id !== cur) { if (id === 'menu') history.replaceState({ s: 'menu' }, ''); else history.pushState({ s: id }, ''); }
+  cur = id;
+};
+history.replaceState({ s: 'menu' }, '');
+addEventListener('popstate', e => {
+  const to = (e.state && e.state.s) || 'menu';
+  if (cur === 'app' || W) { W = null; $('rest').hidden = true; clearInterval(restTimer); }
+  show(to === 'app' ? 'menu' : to, true);
+});
 
 const dc = $('demoCv'), dg = dc.getContext('2d');
 let demoOn = false, demoBox = null;
@@ -685,7 +698,7 @@ function demoLoop(ms) {
   });
   requestAnimationFrame(demoLoop);
 }
-$('back1').onclick = () => { if (W) { W = null; show('plan'); } else show('menu'); };
+$('back1').onclick = () => history.back();
 $('toMenu').onclick = () => { if (W && !confirmLeave()) return; W = null; $('rest').hidden = true; clearInterval(restTimer); show('menu'); };
 
 /* =====================================================================
@@ -1022,6 +1035,7 @@ function drawProfile() {
   $('eqQ').hidden = p.place === 'gym';
   show('profile');
 }
+$('profBack').onclick = () => history.back();
 $('saveProfile').onclick = () => {
   const val = k => [...document.querySelectorAll('#profile [data-k="' + k + '"] .chip.on')].map(b => b.dataset.v);
   prof = { goal: val('goal')[0] || 'tone', level: val('level')[0] || 'beg', place: val('place')[0] || 'home', eq: val('eq') };
@@ -1091,7 +1105,7 @@ function openPlan() {
   show('plan');
 }
 $('planShuffle').onclick = () => { seed++; openPlan(); };
-$('planBack').onclick = () => show('menu');
+$('planBack').onclick = () => history.back();
 
 /* ---------- antrenamentul ghidat: seturi, pauze, exercițiul următor ---------- */
 let W = null, restTimer = 0;
