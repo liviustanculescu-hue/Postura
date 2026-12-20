@@ -32,8 +32,59 @@ h2{font:700 15px Archivo,sans-serif;color:var(--mut);margin:18px 0 0}
 </style>
 <section class="scr on" id="menu">
   <h1>Postura</h1>
-  <p class="mut">Alege exercițiul. Camera îți urmărește corpul și te corectează live.</p>
+  <p class="mut">Camera îți urmărește corpul și te corectează live.</p>
+  <div id="planCard"></div>
+  <h2 style="font-size:20px;color:#fff;margin-top:22px">Sau alege un exercițiu</h2>
   <div id="list"></div>
+</section>
+
+<!-- Profil -->
+<style>
+.q{display:flex;flex-direction:column;gap:8px}
+.q>b{font:700 18px Archivo,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);color:#fff;border:2px solid #2a2a2a;min-height:44px;padding:0 16px;font-weight:600}
+.chip.on{background:#2ee07a22;border-color:#2ee07a;color:#2ee07a}
+.note{font-size:13px;color:var(--mut);margin:0}
+.card{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card .big{align-self:stretch}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plist li{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.plist li b{font:700 16px Archivo,sans-serif}
+.plist li span{color:var(--mut);font-size:14px;white-space:nowrap}
+.plist li small{display:block;color:var(--mut);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--card);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font:800 32px/1.1 Archivo,sans-serif;font-stretch:120%}
+.stats span{font-size:13px;color:var(--mut)}
+</style>
+<section class="scr" id="profile">
+  <h1>Despre tine</h1>
+  <p class="mut">Pe baza răspunsurilor îți propun antrenamente potrivite.</p>
+  <div class="q"><b>Ce vrei să obții?</b><div class="chips" data-k="goal"></div></div>
+  <div class="q"><b>Cât de antrenat ești?</b><div class="chips" data-k="level"></div></div>
+  <div class="q"><b>Unde te antrenezi?</b><div class="chips" data-k="place"></div></div>
+  <div class="q" id="eqQ"><b>Ce echipament ai acasă?</b><div class="chips" data-k="eq" data-multi="1"></div>
+    <p class="note">Bifează tot ce ai. Dacă n-ai nimic, primești exerciții doar cu greutatea corpului.</p></div>
+  <button class="big" id="saveProfile">Gata, arată-mi antrenamentul</button>
+</section>
+
+<!-- Antrenamentul propus -->
+<section class="scr" id="plan">
+  <p class="mut" id="planMeta"></p>
+  <h1 id="planTitle"></h1>
+  <ul class="plist" id="planList"></ul>
+  <p class="note" id="planNote"></p>
+  <div class="row"><button class="ghostbtn" id="planBack">Înapoi</button><button class="ghostbtn" id="planShuffle">Altă variantă</button></div>
+  <button class="big" id="planStart">Începe antrenamentul</button>
+</section>
+
+<!-- Rezumat -->
+<section class="scr" id="summary">
+  <h1>Antrenament terminat!</h1>
+  <div class="stats" id="sumStats"></div>
+  <ul class="plist" id="sumList"></ul>
+  <button class="big" id="sumDone">Gata</button>
 </section>
 
 <!-- 2. Demonstrație -->
@@ -69,10 +120,20 @@ video{display:none}
 #view:empty{display:none}
 #score{text-align:right;font:600 15px Archivo,sans-serif;color:var(--mut)}
 #score b{display:block;font:800 40px/1 Archivo,sans-serif;color:#fff}
-#cue{position:absolute;left:12px;right:12px;bottom:130px;text-align:center;font:800 28px/1.15 Archivo,sans-serif;font-stretch:115%;text-shadow:0 2px 12px #000}
-#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap}
+#cue{position:absolute;left:12px;right:12px;bottom:86px;text-align:center;font:800 28px/1.15 Archivo,sans-serif;font-stretch:115%;text-shadow:0 2px 12px #000}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px;overflow-x:auto;scrollbar-width:none}
+#bar::-webkit-scrollbar{display:none}
+#bar button{flex:none}
 #bar button{background:#ffffffe6;color:#111;min-height:44px;padding:0 16px;font-size:15px}
 #bar button.off{background:#333;color:#aaa}
+#rest{position:absolute;inset:0;background:#0e0e0eee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px}
+#rest[hidden]{display:none}
+#rest small{font:700 18px Archivo,sans-serif;color:var(--mut)}
+#rest b{font:800 120px/1 Archivo,sans-serif;font-stretch:120%;color:#2ee07a}
+#rest p{margin:0 0 10px;font-size:18px}
+#rest button{background:#fff;color:#111}
+#setTag{font:600 13px Archivo,sans-serif;color:#2ee07a}
+#setTag:empty{display:none}
 #dbg{position:absolute;left:12px;top:110px;margin:0;font:13px/1.4 monospace;background:#000c;padding:8px 10px;border-radius:8px}
 </style>
 <section id="app">
@@ -80,11 +141,12 @@ video{display:none}
   <canvas id="c"></canvas>
   <div id="hud">
     <div id="reps">0<small>repetări</small></div>
-    <div id="mid"><div id="exTag"></div><div id="view"></div></div>
+    <div id="mid"><div id="exTag"></div><div id="setTag"></div><div id="view"></div></div>
     <div id="score">formă<b id="sc">–</b></div>
   </div>
   <div id="cue"></div>
   <pre id="dbg" hidden></pre>
+  <div id="rest" hidden><small>Pauză</small><b id="restT">30</b><p id="restNext"></p><button id="restSkip">Sari peste pauză</button></div>
   <div id="bar">
     <button id="toMenu">Exerciții</button>
     <button id="how">Arată-mi</button>
@@ -111,7 +173,9 @@ const SAY = {
   watch: 'Urmărește silueta albă', praise: 'Foarte bine, continuă!', faster: 'Mai repede!',
   hold: 'Ține poziția!', ten: 'Încă zece secunde!', done: 'Gata! Bravo!',
   frame: 'Intră în cadru, să te văd tot', far: 'Nu te văd tot. Dă-te mai în spate', back: 'Revino în poziție',
-  turnSide: 'Întoarce-te din profil față de cameră', turnFront: 'Întoarce-te cu fața spre cameră'
+  turnSide: 'Întoarce-te din profil față de cameră', turnFront: 'Întoarce-te cu fața spre cameră',
+  setDone: 'Set terminat! Ia o pauză.', restEnd: 'Hai, următorul set!', nextEx: 'Pregătește-te pentru exercițiul următor.',
+  lastSet: 'Ultimul set! Dă tot ce ai!', workoutDone: 'Antrenament terminat! Ești senzațional!'
 };
 // greșeli: [text pe ecran, ce spune vocea, zona care se colorează în roșu]
 const ERR = {
@@ -340,12 +404,12 @@ const cats = [...new Set(EX.map(e => e.cat))];
 $('list').innerHTML = cats.map(c => '<h2>' + c + '</h2><div class="grid">' + EX.filter(e => e.cat === c).map(e =>
   '<button class="ex" data-id="' + e.id + '"><b>' + e.name + '</b><span>' + (e.type === 'hold' ? e.hold + ' secunde' : KIND[e.type]) + ' · ' + VIEW[e.view] + '</span></button>').join('') + '</div>').join('');
 $('list').onclick = e => { const b = e.target.closest('.ex'); if (b) openDemo(EX.find(x => x.id === b.dataset.id)); };
-const show = id => { for (const s of ['menu', 'demo']) $(s).classList.toggle('on', s === id); $('app').classList.toggle('on', id === 'app'); if (id !== 'app') scrollTo(0, 0); };
+const show = id => { for (const s of ['menu', 'demo', 'profile', 'plan', 'summary']) $(s).classList.toggle('on', s === id); $('app').classList.toggle('on', id === 'app'); if (id !== 'app') scrollTo(0, 0); };
 
 const dc = $('demoCv'), dg = dc.getContext('2d');
 let demoOn = false, demoBox = null;
 function openDemo(e) {
-  ex = e;
+  ex = e; $('go').textContent = 'Începe';
   $('exName').textContent = e.name;
   $('exMeta').textContent = e.cat + ' · ' + (e.type === 'hold' ? 'ții ' + e.hold + ' secunde' : KIND[e.type]);
   $('place').textContent = '📱 ' + e.place;
@@ -375,19 +439,34 @@ function demoLoop(ms) {
   });
   requestAnimationFrame(demoLoop);
 }
-$('back1').onclick = () => show('menu');
-$('toMenu').onclick = () => { show('menu'); };
+$('back1').onclick = () => { if (W) { W = null; show('plan'); } else show('menu'); };
+$('toMenu').onclick = () => { if (W && !confirmLeave()) return; W = null; $('rest').hidden = true; clearInterval(restTimer); show('menu'); };
 
 /* =====================================================================
    VOCEA — o corectare, apoi așteaptă să vadă dacă te-ai corectat
    ===================================================================== */
 let voiceOn = true;
-function speak(t) {
-  if (!voiceOn || !('speechSynthesis' in window)) return;
+// fiecare frază are un fișier audio înregistrat (voce/<cheie>.mp3); dacă lipsește, citește telefonul
+const CLIP = {};
+for (const k in SAY) CLIP[SAY[k]] = k;
+for (const k in ERR) CLIP[ERR[k][1]] = 'e_' + k;
+const audio = {}; let playing = null;
+function clip(key) { return audio[key] || (audio[key] = Object.assign(new Audio('voce/' + key + '.mp3'), { preload: 'auto' })); }
+function tts(t) {
+  if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t); u.lang = 'ro-RO'; u.rate = 1.05;
   speechSynthesis.speak(u);
 }
+function speak(t) {
+  if (!voiceOn) return;
+  const key = CLIP[t];
+  if (playing) { playing.pause(); playing.currentTime = 0; }
+  if (!key) { tts(t); return; }
+  const a = clip(key); playing = a;
+  a.currentTime = 0; a.play().catch(() => tts(t));
+}
+function preloadVoice() { for (const k of new Set(Object.values(CLIP))) clip(k); }
 let stKey = '', stAt = 0;
 function status(key, t) {
   $('cue').textContent = t;
@@ -570,6 +649,7 @@ function countRep(errs, now) {
   S.scores = (S.scores || []).concat(sc);
   $('reps').firstChild.textContent = S.reps;
   $('sc').textContent = Math.round(S.scores.reduce((a, b) => a + b) / S.scores.length);
+  if (W && S.target && S.reps >= S.target) { S.done = true; setDone(); return; }
   feedback(errs, now);
 }
 
@@ -612,8 +692,9 @@ function holdStep(F, now) {
   const sec = Math.floor(S.time / 1000);
   $('reps').firstChild.textContent = sec;
   $('sc').textContent = Math.round(100 * (1 - S.bad / Math.max(1, S.time)));
-  if (ex.hold - sec === 10 && !S.tenSaid) { S.tenSaid = true; speak(SAY.ten); }
-  if (sec >= ex.hold) { S.done = true; $('cue').textContent = SAY.done; speak(SAY.done); }
+  const goal = S.target || ex.hold;
+  if (goal - sec === 10 && !S.tenSaid) { S.tenSaid = true; speak(SAY.ten); }
+  if (sec >= goal) { S.done = true; if (W) setDone(); else { $('cue').textContent = SAY.done; speak(SAY.done); } }
   debug({ timp: sec + ' s', șold: F.sag.toFixed(2), genunchi: Math.round(F.knee), trunchi: Math.round(F.lean) });
 }
 
@@ -645,6 +726,166 @@ function debug(o) {
 }
 
 /* =====================================================================
+   PROFIL ȘI ANTRENAMENTE PROPUSE
+   ===================================================================== */
+// rolul fiecărui exercițiu în antrenament și echipamentul de care are nevoie
+const TAG = {
+  squat: ['legs', 'none'], lunge: ['legs', 'none'], pushup: ['push', 'none'], bridge: ['hinge', 'none'],
+  plank: ['core', 'none'], sideplank: ['core', 'none'], superman: ['core', 'none'],
+  jacks: ['cardio', 'none'], climbers: ['cardio', 'none'],
+  curl: ['arms', 'gantere'], press: ['push', 'gantere'], rdl: ['hinge', 'gantere'], swing: ['hinge', 'kettlebell'],
+  hamstring: ['stretch', 'none'], quad: ['stretch', 'none']
+};
+const OPT = {
+  goal: [['tone', 'Să mă tonifiez'], ['lose', 'Să slăbesc'], ['mass', 'Masă musculară']],
+  level: [['beg', 'Începător'], ['mid', 'Mediu'], ['adv', 'Avansat']],
+  place: [['home', 'Acasă'], ['gym', 'La sală']],
+  eq: [['gantere', 'Gantere'], ['kettlebell', 'Kettlebell'], ['haltera', 'Halteră'], ['banda', 'Bandă elastică'], ['bara', 'Bară de tracțiuni'], ['saltea', 'Saltea']]
+};
+const GOAL = { tone: 'Tonifiere', lose: 'Slăbire', mass: 'Masă musculară' };
+const LEVEL = { beg: 'începător', mid: 'mediu', adv: 'avansat' };
+let prof = null;
+try { prof = JSON.parse(localStorage.getItem('postura.profil')); } catch (e) {}
+const saveProf = () => { try { localStorage.setItem('postura.profil', JSON.stringify(prof)); } catch (e) {} };
+
+function drawProfile() {
+  const p = prof || { goal: 'tone', level: 'beg', place: 'home', eq: [] };
+  document.querySelectorAll('#profile .chips').forEach(box => {
+    const k = box.dataset.k, multi = !!box.dataset.multi;
+    box.innerHTML = OPT[k].map(([v, t]) => '<button class="chip' + ((multi ? p[k].includes(v) : p[k] === v) ? ' on' : '') + '" data-v="' + v + '">' + t + '</button>').join('');
+    box.onclick = e => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      if (multi) b.classList.toggle('on'); else { box.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); }
+      if (k === 'place') $('eqQ').hidden = b.dataset.v === 'gym';
+    };
+  });
+  $('eqQ').hidden = p.place === 'gym';
+  show('profile');
+}
+$('saveProfile').onclick = () => {
+  const val = k => [...document.querySelectorAll('#profile [data-k="' + k + '"] .chip.on')].map(b => b.dataset.v);
+  prof = { goal: val('goal')[0] || 'tone', level: val('level')[0] || 'beg', place: val('place')[0] || 'home', eq: val('eq') };
+  saveProf(); drawCard(); seed = 0; openPlan();
+};
+
+function drawCard() {
+  $('planCard').innerHTML = prof
+    ? '<div class="card"><b style="font:700 20px Archivo,sans-serif">Antrenamentul tău de azi</b><span class="mut">' + GOAL[prof.goal] + ' · nivel ' + LEVEL[prof.level] + ' · ' + (prof.place === 'gym' ? 'la sală' : 'acasă') + '</span><button class="big" id="cardGo">Vezi antrenamentul</button><button class="ghostbtn" id="cardEdit">Schimbă preferințele</button></div>'
+    : '<div class="card"><b style="font:700 20px Archivo,sans-serif">Vrei un antrenament făcut pentru tine?</b><span class="mut">Spune-mi ce vrei să obții, cât de antrenat ești și ce echipament ai.</span><button class="big" id="cardEdit">Hai să începem</button></div>';
+  if ($('cardGo')) $('cardGo').onclick = () => openPlan();
+  $('cardEdit').onclick = drawProfile;
+}
+
+/* ---------- generatorul de antrenament ---------- */
+let seed = 0, plan = [];
+const has = eq => eq === 'none' || prof.place === 'gym' || prof.eq.includes(eq);
+function pick(role, avoid, preferEq) {
+  let c = EX.filter(e => TAG[e.id][0] === role && has(TAG[e.id][1]) && !avoid.includes(e.id));
+  if (!c.length) return null;
+  if (preferEq) { const w = c.filter(e => TAG[e.id][1] !== 'none'); if (w.length) c = w; }
+  const day = Math.floor(Date.now() / 864e5);
+  return c[(day + seed + role.length) % c.length];
+}
+// seturi × repetări / secunde, pauză — după scop, ajustate după nivel
+const DOSE = {
+  tone: { sets: 3, reps: 12, hold: 30, cardio: 30, rest: 45 },
+  lose: { sets: 3, reps: 15, hold: 30, cardio: 40, rest: 25 },
+  mass: { sets: 4, reps: 10, hold: 40, cardio: 20, rest: 90 }
+};
+const ORDER = {
+  tone: ['legs', 'push', 'hinge', 'arms', 'core', 'cardio'],
+  lose: ['legs', 'cardio', 'push', 'hinge', 'cardio', 'core'],
+  mass: ['legs', 'push', 'hinge', 'arms', 'legs', 'core']
+};
+function buildPlan() {
+  const d = DOSE[prof.goal], lv = { beg: [-1, .75, .7], mid: [0, 1, 1], adv: [1, 1.25, 1.3] }[prof.level];
+  const items = [], used = [];
+  const add = (e, sets, amount, rest, part) => { if (!e) return; used.push(e.id); items.push({ ex: e, sets, amount: Math.max(5, Math.round(amount)), rest, part }); };
+  add(EX.find(e => e.id === 'jacks'), 1, prof.level === 'beg' ? 15 : 25, 20, 'Încălzire');
+  used.length = 0;
+  for (const role of ORDER[prof.goal]) {
+    const e = pick(role, used, prof.goal !== 'lose');
+    if (!e) continue;
+    const t = e.type === 'hold' ? d.hold * lv[2] : role === 'cardio' ? d.cardio * lv[1] : TAG[e.id][1] === 'none' && prof.goal === 'mass' ? (d.reps + 4) * lv[1] : d.reps * lv[1];
+    add(e, Math.max(2, d.sets + lv[0]), t, e.type === 'hold' ? Math.min(d.rest, 45) : d.rest, 'Antrenament');
+  }
+  for (const id of ['hamstring', 'quad']) add(EX.find(e => e.id === id), 1, id === 'quad' ? 20 : 30, 10, 'Stretching');
+  return items;
+}
+const amountTxt = it => it.ex.type === 'hold' ? it.amount + ' secunde' : it.amount + (it.ex.type === 'climb' ? ' genunchi' : ' repetări');
+function minutes(items) { return Math.round(items.reduce((t, it) => t + it.sets * ((it.ex.type === 'hold' ? it.amount : it.amount * 3) + it.rest) + 40, 0) / 60); }
+function openPlan() {
+  if (!prof) return drawProfile();
+  plan = buildPlan();
+  $('planMeta').textContent = GOAL[prof.goal] + ' · nivel ' + LEVEL[prof.level] + ' · ' + (prof.place === 'gym' ? 'la sală' : 'acasă');
+  $('planTitle').textContent = 'Antrenament de ' + minutes(plan) + ' de minute';
+  let lastPart = '';
+  $('planList').innerHTML = plan.map(it => {
+    const head = it.part !== lastPart ? '<li style="background:none;padding:6px 2px 0"><b style="color:var(--mut);font-size:14px">' + it.part + '</b></li>' : '';
+    lastPart = it.part;
+    return head + '<li><div><b>' + it.ex.name + '</b><small>pauză ' + it.rest + ' s</small></div><span>' + it.sets + ' × ' + amountTxt(it) + '</span></li>';
+  }).join('');
+  const missing = prof.place === 'home' ? prof.eq.filter(x => ['haltera', 'banda', 'bara'].includes(x)) : [];
+  $('planNote').textContent = (prof.place === 'gym' ? 'La sală folosim deocamdată ganterele și kettlebell-ul. ' : '') + (missing.length ? 'Exercițiile cu ' + missing.map(x => OPT.eq.find(o => o[0] === x)[1].toLowerCase()).join(', ') + ' vin în curând. ' : '') + 'Fiecare repetare se numără doar dacă e făcută corect.';
+  show('plan');
+}
+$('planShuffle').onclick = () => { seed++; openPlan(); };
+$('planBack').onclick = () => show('menu');
+
+/* ---------- antrenamentul ghidat: seturi, pauze, exercițiul următor ---------- */
+let W = null, restTimer = 0;
+const confirmLeave = () => { try { return window.confirm('Ieși din antrenament?'); } catch (e) { return true; } };
+$('planStart').onclick = () => { W = { i: 0, set: 1, log: [] }; openItem(); };
+function openItem() {
+  const it = plan[W.i];
+  openDemo(it.ex);
+  $('exMeta').textContent = 'Exercițiul ' + (W.i + 1) + ' din ' + plan.length + ' · ' + it.sets + ' × ' + amountTxt(it);
+  $('go').textContent = 'Începe setul 1';
+}
+function startSet() {
+  const it = plan[W.i];
+  S.target = it.amount;
+  $('setTag').textContent = 'Setul ' + W.set + ' din ' + it.sets;
+  $('reps').innerHTML = '0<small>din ' + amountTxt(it) + '</small>';
+  if (W.set === it.sets && it.sets > 1) setTimeout(() => speak(SAY.lastSet), 1200);
+}
+function setDone() {
+  const it = plan[W.i];
+  W.log.push({ id: it.ex.id, name: it.ex.name, done: it.ex.type === 'hold' ? Math.floor(S.time / 1000) : S.reps, score: it.ex.type === 'hold' ? Math.round(100 * (1 - S.bad / Math.max(1, S.time))) : S.scores && S.scores.length ? Math.round(S.scores.reduce((a, b) => a + b) / S.scores.length) : null });
+  const lastSet = W.set >= it.sets, lastEx = W.i >= plan.length - 1;
+  if (lastSet && lastEx) return finishWorkout();
+  speak(SAY.setDone);
+  const next = lastSet ? plan[W.i + 1] : it;
+  $('restNext').textContent = lastSet ? 'Urmează: ' + next.ex.name : 'Urmează setul ' + (W.set + 1) + ' din ' + it.sets;
+  let t = lastSet ? Math.max(it.rest, 20) : it.rest;
+  $('restT').textContent = t; $('rest').hidden = false;
+  clearInterval(restTimer);
+  restTimer = setInterval(() => {
+    t--; $('restT').textContent = t;
+    if (t === 3 && !lastSet) speak(SAY.restEnd);
+    if (t <= 0) endRest(lastSet);
+  }, 1000);
+  $('restSkip').onclick = () => endRest(lastSet);
+}
+function endRest(lastSet) {
+  clearInterval(restTimer); $('rest').hidden = true;
+  if (lastSet) { W.i++; W.set = 1; speak(SAY.nextEx); openItem(); }
+  else { W.set++; resetState(); startSet(); }
+}
+function finishWorkout() {
+  speak(SAY.workoutDone);
+  const log = W.log, sc = log.filter(l => l.score != null);
+  const total = log.filter(l => !EX.find(e => e.id === l.id).type.startsWith('hold')).reduce((t, l) => t + l.done, 0);
+  const avg = sc.length ? Math.round(sc.reduce((t, l) => t + l.score, 0) / sc.length) : '–';
+  $('sumStats').innerHTML = '<div><b>' + plan.length + '</b><span>exerciții</span></div><div><b>' + total + '</b><span>repetări</span></div><div><b>' + avg + '</b><span>formă medie</span></div>';
+  const by = {}; for (const l of log) (by[l.name] = by[l.name] || []).push(l);
+  $('sumList').innerHTML = Object.entries(by).map(([n, ls]) => '<li><div><b>' + n + '</b><small>' + ls.map(l => l.done).join(' · ') + '</small></div><span>formă ' + (ls[0].score != null ? Math.round(ls.reduce((t, l) => t + (l.score || 0), 0) / ls.length) : '–') + '</span></li>').join('');
+  W = null; show('summary');
+}
+$('sumDone').onclick = () => show('menu');
+drawCard();
+
+/* =====================================================================
    PORNIRE
    ===================================================================== */
 const pose = new Pose({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/' + f });
@@ -662,7 +903,8 @@ async function keepAwake() { try { await navigator.wakeLock.request('screen'); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) keepAwake(); });
 
 $('go').onclick = async () => {
-  resetState();
+  resetState(); preloadVoice();
+  if (W) startSet();
   if (stream) { show('app'); speak(SAY.start); return; }
   $('msg').textContent = 'Se încarcă…';
   speak(SAY.start);
@@ -671,7 +913,7 @@ $('go').onclick = async () => {
 };
 $('how').onclick = () => { showGhost(performance.now()); speak(SAY.watch); };
 $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCam().catch(() => {}); };
-$('voice').onclick = e => { voiceOn = !voiceOn; if (!voiceOn) speechSynthesis.cancel(); e.target.textContent = 'Voce: ' + (voiceOn ? 'da' : 'nu'); e.target.classList.toggle('off', !voiceOn); };
+$('voice').onclick = e => { voiceOn = !voiceOn; if (!voiceOn) { speechSynthesis.cancel(); if (playing) playing.pause(); } e.target.textContent = 'Voce: ' + (voiceOn ? 'da' : 'nu'); e.target.classList.toggle('off', !voiceOn); };
 $('full').onclick = () => { const d = document.documentElement; const p = document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d); p && p.catch && p.catch(() => {}); };
 $('reset').onclick = () => { resetState(); $('cue').textContent = 'De la zero'; };
 $('dbgBtn').onclick = () => { dbgOn = !dbgOn; $('dbg').hidden = !dbgOn; };
