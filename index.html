@@ -29,7 +29,7 @@ h1{font:800 40px/1.05 Archivo,sans-serif;font-stretch:120%;margin:0}
 #msg{color:var(--bad);min-height:22px}
 </style>
 <section class="scr on" id="demo">
-  <p class="mut">Exercițiul 1 · cum se face</p>
+  <p class="mut">Exercițiul 1 · cum se face · din profil și din față</p>
   <h1 id="exName">Genuflexiuni</h1>
   <canvas id="demoCv" width="640" height="480"></canvas>
   <ol id="cues"></ol>
@@ -48,6 +48,8 @@ video{display:none}
 #reps small{display:block;font:600 14px Archivo,sans-serif;color:var(--mut)}
 #score{text-align:right;font:600 15px Archivo,sans-serif;color:var(--mut)}
 #score b{display:block;font:800 40px/1 Archivo,sans-serif;color:#fff}
+#view{align-self:center;font:600 14px Archivo,sans-serif;background:#ffffff22;padding:6px 12px;border-radius:999px}
+#view:empty{display:none}
 #cue{position:absolute;left:12px;right:12px;bottom:84px;text-align:center;font:800 28px/1.15 Archivo,sans-serif;font-stretch:115%;text-shadow:0 2px 12px #000}
 #bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap}
 #bar button{background:#ffffffe6;color:#111}
@@ -58,6 +60,7 @@ video{display:none}
   <canvas id="c"></canvas>
   <div id="hud">
     <div id="reps">0<small>repetări</small></div>
+    <div id="view"></div>
     <div id="score">formă<b id="sc">–</b></div>
   </div>
   <div id="cue"></div>
@@ -78,35 +81,42 @@ const $ = id => document.getElementById(id);
 /* ================= Exerciții (date) =================
    Pozițiile sunt unghiuri în grade, văzute din profil:
    shin = gamba înclinată în față, thigh = coapsa (0 vertical, 90 orizontal),
-   torso = aplecarea trunchiului în față, arm = brațele ridicate în față. */
+   torso = aplecarea trunchiului în față, arm = brațele ridicate în față.
+   Aceleași poziții desenează silueta și din față. */
 const EX = {
   squat: {
     name: 'Genuflexiuni',
-    view: 'din profil',
     cues: ['Picioarele la lățimea umerilor, tălpile lipite de podea',
            'Împinge șoldul în spate și coboară până când coapsa e paralelă cu podeaua',
-           'Pieptul sus, spatele drept',
-           'Urcă împingând prin călcâie'],
+           'Genunchii pe direcția vârfurilor, nu spre interior',
+           'Pieptul sus, spatele drept, urcă împingând prin călcâie'],
     keys: [{ shin: 0, thigh: 0, torso: 0, arm: 6 }, { shin: 28, thigh: 90, torso: 40, arm: 85 }],
+    // ordinea = prioritatea (prima greșeală găsită e cea spusă)
     errors: {
-      shallow: { say: 'Coboară mai jos, până la linia de paralel', show: 'Coboară mai jos' },
-      lean:    { say: 'Ține pieptul sus, spatele drept', show: 'Pieptul sus' }
-    }
+      knees:   { say: 'Împinge genunchii în afară, pe direcția vârfurilor', show: 'Genunchii în afară' },
+      narrow:  { say: 'Depărtează picioarele, la lățimea umerilor', show: 'Picioarele mai depărtate' },
+      wide:    { say: 'Apropie puțin picioarele, la lățimea umerilor', show: 'Picioarele mai apropiate' },
+      lean:    { say: 'Ține pieptul sus, spatele drept', show: 'Pieptul sus' },
+      shallow: { say: 'Coboară mai jos, până când coapsa e paralelă cu podeaua', show: 'Coboară mai jos' },
+      asym:    { say: 'Lasă greutatea egal pe ambele picioare', show: 'Șoldurile drepte' }
+    },
+    cost: { knees: 30, narrow: 15, wide: 15, lean: 30, shallow: 35, asym: 20 }
   }
 };
 const ex = EX.squat;
 
-/* ================= Silueta ideală (desenată din unghiuri) ================= */
+/* ================= Silueta ideală ================= */
 const SEG = { shin: .26, thigh: .26, torso: .30, neck: .05, head: .07, up: .17, fore: .16, foot: .11 };
 const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 const lerpPose = (a, b, t) => Object.fromEntries(Object.keys(a).map(k => [k, a[k] + (b[k] - a[k]) * t]));
-// faza animației: coboară 1.4s, stă 0.3s, urcă 1.2s, stă 0.5s
-function demoT(ms) {
+function demoT(ms) { // coboară 1.4s, stă 0.3s, urcă 1.2s, stă 0.5s
   const p = (ms % 3400) / 1000;
   return p < 1.4 ? ease(p / 1.4) : p < 1.7 ? 1 : p < 2.9 ? 1 - ease((p - 1.7) / 1.2) : 0;
 }
 const rad = d => d * Math.PI / 180;
-// figura: gleznă în (ax,ay), scară = înălțimea în px, dir = 1 privește spre dreapta, -1 spre stânga
+const capper = (ctx, sc) => (a, b, w) => { ctx.lineWidth = w * sc; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+
+// din profil: gleznă în (ax,ay), sc = înălțimea în px, dir = 1 privește spre dreapta
 function figure(ctx, P, ax, ay, sc, dir, color) {
   const A = { x: ax, y: ay };
   const K = { x: A.x + dir * SEG.shin * sc * Math.sin(rad(P.shin)), y: A.y - SEG.shin * sc * Math.cos(rad(P.shin)) };
@@ -115,14 +125,34 @@ function figure(ctx, P, ax, ay, sc, dir, color) {
   const N = { x: S.x + dir * SEG.neck * sc * Math.sin(rad(P.torso)), y: S.y - SEG.neck * sc * Math.cos(rad(P.torso)) };
   const E = { x: S.x + dir * SEG.up * sc * Math.sin(rad(P.arm)), y: S.y + SEG.up * sc * Math.cos(rad(P.arm)) };
   const W = { x: E.x + dir * SEG.fore * sc * Math.sin(rad(P.arm)), y: E.y + SEG.fore * sc * Math.cos(rad(P.arm)) };
-  const T = { x: A.x + dir * SEG.foot * sc, y: A.y };
   ctx.save(); ctx.strokeStyle = ctx.fillStyle = color; ctx.lineCap = ctx.lineJoin = 'round';
-  const cap = (a, b, w) => { ctx.lineWidth = w * sc; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
-  cap({ x: A.x - dir * .03 * sc, y: A.y }, T, .05);
+  const cap = capper(ctx, sc);
+  cap({ x: A.x - dir * .03 * sc, y: A.y }, { x: A.x + dir * SEG.foot * sc, y: A.y }, .05);
   cap(A, K, .075); cap(K, H, .1); cap(H, S, .14); cap(S, N, .06); cap(S, E, .055); cap(E, W, .045);
   ctx.beginPath(); ctx.arc(N.x + dir * .02 * sc, N.y - SEG.head * sc * .8, SEG.head * sc, 0, 7); ctx.fill();
   ctx.restore();
-  return { A, K, H, S };
+  return { K };
+}
+// din față: gleznele la cx ± half (px), genunchii exact deasupra vârfurilor
+function figureFront(ctx, P, cx, ay, sc, half, color) {
+  const kneeY = ay - SEG.shin * sc * Math.cos(rad(P.shin));
+  const hipY = kneeY - SEG.thigh * sc * Math.max(.12, Math.cos(rad(P.thigh)));
+  const shY = hipY - SEG.torso * sc * Math.cos(rad(P.torso));
+  const out = .02 * sc * Math.sin(rad(P.thigh)); // genunchii ușor în afară la coborâre
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = color; ctx.lineCap = ctx.lineJoin = 'round';
+  const cap = capper(ctx, sc);
+  for (const s of [-1, 1]) {
+    const A = { x: cx + s * half, y: ay }, K = { x: cx + s * (half + out), y: kneeY }, H = { x: cx + s * .085 * sc, y: hipY };
+    const Sh = { x: cx + s * .125 * sc, y: shY };
+    const Wr = { x: cx + s * (.1 + .07 * Math.cos(rad(P.arm))) * sc, y: shY + (SEG.up + SEG.fore) * sc * Math.cos(rad(P.arm)) + .02 * sc };
+    cap({ x: A.x, y: A.y }, { x: A.x + s * .03 * sc, y: A.y }, .06);
+    cap(A, K, .075); cap(K, H, .1); cap(Sh, Wr, .055);
+  }
+  cap({ x: cx - .08 * sc, y: hipY }, { x: cx + .08 * sc, y: hipY }, .12);
+  cap({ x: cx, y: hipY }, { x: cx, y: shY + .02 * sc }, .22);
+  cap({ x: cx - .11 * sc, y: shY }, { x: cx + .11 * sc, y: shY }, .07);
+  ctx.beginPath(); ctx.arc(cx, shY - (SEG.neck + SEG.head * .8) * sc, SEG.head * sc, 0, 7); ctx.fill();
+  ctx.restore();
 }
 
 /* ================= Ecranul de demonstrație ================= */
@@ -132,15 +162,17 @@ const dc = $('demoCv'), dg = dc.getContext('2d');
 let demoOn = true;
 function demoLoop(ms) {
   if (!demoOn) return;
-  const W = dc.width, H = dc.height, t = demoT(ms), P = lerpPose(ex.keys[0], ex.keys[1], t);
+  const W = dc.width, H = dc.height, t = demoT(ms), P = lerpPose(ex.keys[0], ex.keys[1], t), fl = H * .84, sc = H * .7;
   dg.clearRect(0, 0, W, H);
-  dg.fillStyle = '#2a2a2a'; dg.fillRect(0, H * .86, W, 3);
-  const f = figure(dg, P, W * .5, H * .86, H * .78, 1, '#2ee07a');
-  // linia de paralel: arată unde trebuie să ajungă șoldul
-  dg.setLineDash([10, 8]); dg.lineWidth = 3; dg.strokeStyle = t > .9 ? '#2ee07a' : '#ffffff66';
-  dg.beginPath(); dg.moveTo(f.K.x - W * .3, f.K.y); dg.lineTo(f.K.x + W * .15, f.K.y); dg.stroke(); dg.setLineDash([]);
-  dg.font = '600 20px Archivo, sans-serif'; dg.fillStyle = '#9a9a9a';
-  dg.fillText(t > .9 ? 'coapsa paralelă cu podeaua' : 'stai ' + ex.view + ' față de cameră', 20, 34);
+  dg.fillStyle = '#2a2a2a'; dg.fillRect(0, fl, W, 3);
+  const f = figure(dg, P, W * .3, fl, sc, 1, '#2ee07a');
+  dg.setLineDash([10, 8]); dg.lineWidth = 3; dg.strokeStyle = t > .9 ? '#2ee07a' : '#ffffff55';
+  dg.beginPath(); dg.moveTo(f.K.x - W * .22, f.K.y); dg.lineTo(f.K.x + W * .08, f.K.y); dg.stroke(); dg.setLineDash([]);
+  figureFront(dg, P, W * .74, fl, sc, sc * .1, '#2ee07a');
+  dg.font = '600 20px Archivo, sans-serif'; dg.fillStyle = '#9a9a9a'; dg.textAlign = 'center';
+  dg.fillText('din profil', W * .3, H * .95); dg.fillText('din față', W * .74, H * .95);
+  dg.textAlign = 'left';
+  dg.fillText(t > .9 ? 'coapsa paralelă cu podeaua' : '', 20, 34);
   requestAnimationFrame(demoLoop);
 }
 requestAnimationFrame(demoLoop);
@@ -153,9 +185,8 @@ function speak(t) {
   const u = new SpeechSynthesisUtterance(t); u.lang = 'ro-RO'; u.rate = 1.05;
   speechSynthesis.speak(u);
 }
-// mesaje de stare (cadru etc.): spuse o dată, repetate doar după 20 s dacă problema rămâne
 let stKey = '', stAt = 0;
-function status(key, t) {
+function status(key, t) { // mesaje de cadru: o dată, repetate doar după 20 s
   $('cue').textContent = t;
   const now = performance.now();
   if (key !== stKey || now - stAt > 20000) { stKey = key; stAt = now; if (key) speak(t); }
@@ -165,16 +196,25 @@ function status(key, t) {
 const v = $('v'), c = $('c'), g = c.getContext('2d');
 const off = document.createElement('canvas'), og = off.getContext('2d');
 let facing = 'user', stream = null, running = false;
+const S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, k: null, view: null };
 
-const S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, k: null };
-
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const ang = (a, b, c2) => { const ab = Math.atan2(a.y - b.y, a.x - b.x), cb = Math.atan2(c2.y - b.y, c2.x - b.x); let d = Math.abs((ab - cb) * 180 / Math.PI); return d > 180 ? 360 - d : d; };
 const leanDeg = (sh, hip) => Math.abs(Math.atan2(sh.x - hip.x, hip.y - sh.y) * 180 / Math.PI);
 function side(L) {
   const l = [11, 23, 25, 27].map(i => L[i].visibility || 0).reduce((a, b) => a + b);
   const r = [12, 24, 26, 28].map(i => L[i].visibility || 0).reduce((a, b) => a + b);
-  return l >= r ? { sh: 11, hip: 23, knee: 25, ank: 27, heel: 29, toe: 31, vis: l / 4 } : { sh: 12, hip: 24, knee: 26, ank: 28, heel: 30, toe: 32, vis: r / 4 };
+  return l >= r ? { sh: 11, hip: 23, knee: 25, ank: 27, heel: 29, toe: 31 } : { sh: 12, hip: 24, knee: 26, ank: 28, heel: 30, toe: 32 };
 }
+const BONES = {
+  knees:   s => [[23, 25], [25, 27], [24, 26], [26, 28]],
+  narrow:  s => [[25, 27], [26, 28]],
+  wide:    s => [[25, 27], [26, 28]],
+  asym:    s => [[23, 24], [11, 23], [12, 24]],
+  lean:    s => [[s.sh, s.hip]],
+  shallow: s => S.view === 'front' ? [[23, 25], [24, 26]] : [[s.hip, s.knee], [s.knee, s.ank]]
+};
 
 function onResults(r) {
   const W = c.width = v.videoWidth || 640, H = c.height = v.videoHeight || 480;
@@ -183,82 +223,122 @@ function onResults(r) {
   g.save();
   if (facing === 'user') { g.translate(W, 0); g.scale(-1, 1); }
   g.drawImage(r.image, 0, 0, W, H);
-  g.fillStyle = '#000000a0'; g.fillRect(0, 0, W, H); // întunecă fundalul ca să iasă silueta
+  g.fillStyle = '#000000a0'; g.fillRect(0, 0, W, H);
 
   const L = r.poseLandmarks;
-  if (!L) { g.restore(); status('frame', 'Intră în cadru, ' + ex.view); return; }
+  if (!L) { g.restore(); status('frame', 'Intră în cadru: din profil sau din față'); return; }
   const P = i => ({ x: L[i].x * W, y: L[i].y * H });
   const s = side(L);
-  const hp = P(s.hip), kn = P(s.knee), an = P(s.ank);
-  const legLen = Math.hypot(hp.x - kn.x, hp.y - kn.y) + Math.hypot(kn.x - an.x, kn.y - an.y);
-  const dir = Math.sign(P(s.toe).x - P(s.heel).x) || 1;
 
-  // --- silueta utilizatorului (din masca de segmentare), cu zonele greșite în roșu ---
+  // --- din ce unghi te vede: profil sau față/spate ---
+  const shW = Math.abs(P(11).x - P(12).x), torso = dist(mid(P(11), P(12)), mid(P(23), P(24)));
+  const ratio = shW / (torso || 1);
+  if (S.phase === 'sus') { // nu schimbă vederea în mijlocul unei repetări
+    if (!S.view) S.view = ratio > .42 ? 'front' : 'side';
+    else if (S.view === 'side' && ratio > .5) S.view = 'front';
+    else if (S.view === 'front' && ratio < .35) S.view = 'side';
+  }
+  const front = S.view === 'front';
+  $('view').textContent = front ? 'te văd din față' : 'te văd din profil';
+
+  // mărimi comune: înălțimea șoldului, lungimea piciorului, poziția tălpilor
+  let hipY, legLen, footX, knee;
+  if (front) {
+    hipY = mid(P(23), P(24)).y; footX = mid(P(27), P(28)).x;
+    legLen = (dist(P(23), P(25)) + dist(P(25), P(27)) + dist(P(24), P(26)) + dist(P(26), P(28))) / 2;
+    knee = (ang(P(23), P(25), P(27)) + ang(P(24), P(26), P(28))) / 2;
+  } else {
+    hipY = P(s.hip).y; footX = P(s.ank).x;
+    legLen = dist(P(s.hip), P(s.knee)) + dist(P(s.knee), P(s.ank));
+    knee = ang(P(s.hip), P(s.knee), P(s.ank));
+  }
+
+  // --- silueta ta, cu zonele greșite în roșu ---
   og.clearRect(0, 0, W, H);
   if (r.segmentationMask) {
     og.globalCompositeOperation = 'source-over'; og.drawImage(r.segmentationMask, 0, 0, W, H);
     og.globalCompositeOperation = 'source-in'; og.fillStyle = '#2ee07a'; og.fillRect(0, 0, W, H);
     if (S.flash && now < S.flash.until) {
-      og.globalCompositeOperation = 'source-atop'; og.strokeStyle = '#ff3b4e'; og.lineCap = 'round'; og.lineWidth = legLen * .35;
+      og.globalCompositeOperation = 'source-atop'; og.strokeStyle = '#ff3b4e'; og.lineCap = 'round'; og.lineWidth = legLen * .3;
       for (const [a, b] of S.flash.bones(s)) { og.beginPath(); og.moveTo(P(a).x, P(a).y); og.lineTo(P(b).x, P(b).y); og.stroke(); }
     }
     og.globalCompositeOperation = 'source-over';
     g.globalAlpha = .55; g.drawImage(off, 0, 0); g.globalAlpha = 1;
   }
 
-  // --- silueta-ghid peste utilizator, după a doua greșeală la fel ---
+  // --- silueta-ghid peste tine ---
   if (now < S.ghostUntil) {
-    const t = demoT(now - S.ghostStart);
+    const t = demoT(now - S.ghostStart), Pz = lerpPose(ex.keys[0], ex.keys[1], t);
+    const sc = (S.leg || legLen) / (SEG.shin + SEG.thigh);
     og.clearRect(0, 0, W, H);
-    figure(og, lerpPose(ex.keys[0], ex.keys[1], t), an.x, an.y, (S.leg || legLen) / (SEG.shin + SEG.thigh), dir, '#ffffff');
+    if (front) {
+      const half = Math.min(Math.max(Math.abs(P(27).x - P(28).x) / 2, shW * .5), shW * .8);
+      figureFront(og, Pz, footX, (P(27).y + P(28).y) / 2, sc, half, '#ffffff');
+    } else {
+      figure(og, Pz, P(s.ank).x, P(s.ank).y, sc, Math.sign(P(s.toe).x - P(s.heel).x) || 1, '#ffffff');
+    }
     g.globalAlpha = .45; g.drawImage(off, 0, 0); g.globalAlpha = 1;
   }
   g.restore();
 
-  // --- verificări de cadru ---
-  const allSeen = [s.sh, s.hip, s.knee, s.ank].every(i => (L[i].visibility || 0) > 0.65);
-  if (!allSeen) { if (S.phase === 'jos') S.phase = 'sus'; S.standSince = 0; status('far', 'Nu te văd tot. Dă-te mai în spate'); return; }
-  if (now < S.ghostUntil) { $('cue').textContent = 'Uite cum: urmărește silueta albă'; }
+  // --- e tot corpul în cadru? ---
+  const need = front ? [11, 12, 23, 24, 25, 26, 27, 28] : [s.sh, s.hip, s.knee, s.ank];
+  if (!need.every(i => (L[i].visibility || 0) > .6)) { if (S.phase === 'jos') S.phase = 'sus'; S.standSince = 0; status('far', 'Nu te văd tot. Dă-te mai în spate'); return; }
+  if (now < S.ghostUntil) $('cue').textContent = 'Uite cum: urmărește silueta albă';
   else if (stKey === 'frame' || stKey === 'far') status('', S.reps ? '' : 'Gata. Coboară când vrei');
 
-  // --- numărarea (doar genuflexiuni reale) ---
-  const knee = ang(hp, kn, an), lean = leanDeg(P(s.sh), hp);
-  S.k = S.k == null ? knee : S.k * .6 + knee * .4; const K = S.k;
+  // --- numărarea: după cât coboară șoldul (merge din orice unghi) ---
+  S.k = S.k == null ? knee : S.k * .6 + knee * .4;
   if (S.phase === 'sus') {
-    if (K > 160) { if (!S.standSince) S.standSince = now; S.baseHipY = hp.y; S.baseAnkX = an.x; S.leg = legLen; }
-    else if (K < 135 && S.standSince && now - S.standSince > 400) { S.phase = 'jos'; S.t0 = now; S.minKnee = K; S.maxLean = lean; S.maxDrop = 0; S.moved = false; }
-    else if (K < 135) S.standSince = 0;
+    if (S.k > 158) {
+      if (!S.standSince) S.standSince = now;
+      S.baseHipY = hipY; S.baseFootX = footX; S.leg = legLen;
+      S.thigh0 = front ? (Math.abs(P(25).y - P(23).y) + Math.abs(P(26).y - P(24).y)) / 2 : 0;
+      S.stance = front ? Math.abs(P(27).x - P(28).x) / (shW || 1) : 1;
+    }
+    const d = S.leg ? (hipY - S.baseHipY) / S.leg : 0;
+    if (d > .12 && S.standSince && now - S.standSince > 400) {
+      Object.assign(S, { phase: 'jos', t0: now, maxDrop: d, moved: false, minKnee: S.k, maxLean: 0, minKneeRatio: 9, maxAsym: 0, minHipKnee: 9 });
+    } else if (d > .12) S.standSince = 0;
     return;
   }
-  S.minKnee = Math.min(S.minKnee, K); S.maxLean = Math.max(S.maxLean, lean);
-  S.maxDrop = Math.max(S.maxDrop, (hp.y - S.baseHipY) / S.leg);
-  if (Math.abs(an.x - S.baseAnkX) > .25 * S.leg) S.moved = true;
+  const d = (hipY - S.baseHipY) / S.leg;
+  S.maxDrop = Math.max(S.maxDrop, d);
+  if (Math.abs(footX - S.baseFootX) > .25 * S.leg) S.moved = true;
+  if (front) {
+    if (d > .15) S.minKneeRatio = Math.min(S.minKneeRatio, Math.abs(P(25).x - P(26).x) / (Math.abs(P(27).x - P(28).x) || 1));
+    S.maxAsym = Math.max(S.maxAsym, Math.abs(P(23).y - P(24).y) / S.leg);
+    if (S.thigh0) S.minHipKnee = Math.min(S.minHipKnee, ((P(25).y + P(26).y) / 2 - hipY) / S.thigh0);
+  } else {
+    S.minKnee = Math.min(S.minKnee, S.k); S.maxLean = Math.max(S.maxLean, leanDeg(P(s.sh), P(s.hip)));
+  }
   if (now - S.t0 > 10000) { S.phase = 'sus'; S.standSince = 0; return; }
-  if (K <= 160) return;
+  if (d > .04) return;
 
   // --- s-a terminat o repetare ---
   S.phase = 'sus'; S.standSince = now;
-  if (S.minKnee > 125 || S.maxDrop < .18 || S.moved || now - S.t0 < 700) return; // nu a fost genuflexiune
+  if (S.maxDrop < .2 || S.moved || now - S.t0 < 700) return; // nu a fost genuflexiune
   S.reps++;
   const errs = [];
-  if (S.maxLean > 50) errs.push('lean');
-  if (S.minKnee > 108) errs.push('shallow');
-  let sc = 100;
-  if (S.minKnee > 100) sc -= Math.min(50, (S.minKnee - 100) * 1.6);
-  if (S.maxLean > 45) sc -= Math.min(35, (S.maxLean - 45) * 1.5);
-  sc = Math.max(0, Math.round(sc));
+  if (front) {
+    if (S.minKneeRatio < .8) errs.push('knees');
+    if (S.stance < .8) errs.push('narrow'); else if (S.stance > 2) errs.push('wide');
+    if (S.minHipKnee > .45) errs.push('shallow');
+    if (S.maxAsym > .07) errs.push('asym');
+  } else {
+    if (S.maxLean > 50) errs.push('lean');
+    if (S.minKnee > 108) errs.push('shallow');
+  }
+  const order = Object.keys(ex.errors); errs.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const sc = Math.max(0, 100 - errs.reduce((t, e) => t + ex.cost[e], 0));
   $('reps').firstChild.textContent = S.reps; $('sc').textContent = sc;
   feedback(errs, now);
 }
 
-const BONES = {
-  lean: s => [[s.sh, s.hip]],
-  shallow: s => [[s.hip, s.knee], [s.knee, s.ank]]
-};
 function feedback(errs, now) {
   const e = errs[0]; // cea mai importantă greșeală
   for (const k of Object.keys(S.errRun)) if (!errs.includes(k)) S.errRun[k] = 0;
-  if (S.lastErr && !errs.includes(S.lastErr)) { // s-a corectat după ce l-am atenționat
+  if (S.lastErr && !errs.includes(S.lastErr)) { // s-a corectat după atenționare
     S.lastErr = null;
     if (!e) { $('cue').textContent = 'Acum e bine!'; speak('Acum e bine!'); return; }
   }
@@ -267,7 +347,7 @@ function feedback(errs, now) {
   S.flash = { bones: BONES[e], until: now + 1800 };
   if (S.errRun[e] === 1) { $('cue').textContent = ex.errors[e].show; speak(ex.errors[e].say); }
   else if (S.errRun[e] === 2) { showGhost(now); speak('Uite cum trebuie. Urmărește silueta albă'); S.errRun[e] = 0; }
-  else $('cue').textContent = ex.errors[e].show; // nu repetă vocea; așteaptă să vadă dacă te corectezi
+  else $('cue').textContent = ex.errors[e].show;
 }
 function showGhost(now) { S.ghostStart = now; S.ghostUntil = now + 6800; }
 
@@ -292,7 +372,7 @@ $('go').onclick = async () => {
   try {
     await startCam(); keepAwake();
     demoOn = false; $('demo').classList.remove('on'); $('app').classList.add('on');
-    status('frame', 'Intră în cadru, ' + ex.view);
+    status('frame', 'Intră în cadru: din profil sau din față');
   } catch (e) { $('msg').textContent = 'Nu pot porni camera. Dă voie la cameră din setările browserului și reîncearcă.'; }
 };
 $('how').onclick = () => { showGhost(performance.now()); speak('Urmărește silueta albă'); };
