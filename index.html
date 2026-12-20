@@ -61,12 +61,23 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 .catTile .chev{width:22px;height:22px;flex:none;transition:transform .3s;opacity:.7}
 .catTile.open{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 40px color-mix(in srgb,var(--c) 30%,transparent)}
 .catTile.open .chev{transform:rotate(90deg)}
-.catTile.sink{transform:scale(.96)}
-.catPanel{display:none;padding:2px 0 8px}
-.catPanel.show{display:block}
-.catPanel .ex{animation:pop .55s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i) * 55ms)}
-@keyframes pop{from{opacity:0;transform:translateY(-34px) scale(.55)}to{opacity:1;transform:none}}
-#arm{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:reduce){.catPanel .ex{opacity:1}}
+.catTile{position:relative;overflow:hidden}
+.catTile::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 48%,rgba(255,255,255,.08) 55%,transparent 70%);transform:translateX(-120%)}
+.catTile.sweep::after{animation:sweep .8s cubic-bezier(.3,.6,.3,1)}
+@keyframes sweep{to{transform:translateX(120%)}}
+.catTile .ic{position:relative}
+.catTile.sweep .ic{animation:beat .5s cubic-bezier(.3,1.8,.5,1)}
+.catTile.sweep .ic::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--c);animation:ripple .8s ease-out forwards}
+@keyframes beat{40%{transform:scale(1.18)}}
+@keyframes ripple{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.4)}}
+.catPanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.3,.7,.3,1)}
+.catPanel>div{overflow:hidden;padding:0 2px}
+.catPanel.show{grid-template-rows:1fr}
+.catPanel.show>div{padding:2px 2px 8px}
+.catPanel .ex{opacity:0}
+.catPanel.show .ex{animation:deal .6s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(120ms + var(--i) * 60ms);transform-origin:50% 0}
+@keyframes deal{from{opacity:0;transform:perspective(700px) translateY(-22px) rotateX(-60deg) scale(.92);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 </style>
 <section class="scr on" id="menu">
   <div class="top">
@@ -77,7 +88,6 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
   <div id="planCard"></div>
   <h2 data-en="OR PICK AN EXERCISE">SAU ALEGE UN EXERCIȚIU</h2>
   <div id="list" class="cats"></div>
-  <canvas id="arm" hidden></canvas>
 </section>
 
 <!-- Profil -->
@@ -671,121 +681,21 @@ $('list').innerHTML = cats.map((c, ci) => {
     '<div class="catPanel" id="cp' + ci + '"><div class="grid">' + list.map((e, i) =>
     '<button class="ex" style="--i:' + i + '" data-id="' + e.id + '">' + icon(c) + '<div><b>' + e.name + '</b><br><span>' + (e.type === 'hold' ? e.hold + SEC : KIND[e.type]) + ' · ' + VIEW[e.view] + '</span></div></button>').join('') + '</div></div>';
 }).join('');
-let armBusy = false;
 $('list').onclick = e => {
   const b = e.target.closest('.ex'); if (b) return openDemo(EX.find(x => x.id === b.dataset.id));
-  const tile = e.target.closest('.catTile'); if (!tile || armBusy) return;
+  const tile = e.target.closest('.catTile'); if (!tile) return;
   const panel = $('cp' + tile.dataset.ci), open = tile.classList.contains('open');
   document.querySelectorAll('.catTile.open').forEach(x => x.classList.remove('open'));
   document.querySelectorAll('.catPanel.show').forEach(x => x.classList.remove('show'));
   if (open) return;
   tile.classList.add('open');
-  const reveal = () => { panel.classList.add('show'); };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
-  armReach(tile, reveal);
+  // lumina trece peste sticlă, iconița pulsează, apoi cutia se deschide și exercițiile cad pe rând
+  tile.classList.remove('sweep'); void tile.offsetWidth; tile.classList.add('sweep');
+  setTimeout(() => tile.classList.remove('sweep'), 900);
+  setTimeout(() => { panel.classList.add('show'); setTimeout(() => tile.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); }, 160);
 };
 
-/* ---------- brațul: intră grăsuț în categorie, iese tonifiat ---------- */
-const armCv = $('arm'), ag = armCv.getContext('2d');
-const lerp = (a, b, k) => a + (b - a) * k, clamp01 = k => Math.max(0, Math.min(1, k));
-const easeIO = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2, easeOut = k => 1 - (1 - k) ** 3;
-function ik(S, H, L) { // cot, cu îndoirea mereu pe aceeași parte
-  const dx = H.x - S.x, dy = H.y - S.y, d = Math.min(Math.hypot(dx, dy), 2 * L - .01);
-  const ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy), h = Math.sqrt(Math.max(0, L * L - d * d / 4));
-  const mx = S.x + ux * d / 2, my = S.y + uy * d / 2;
-  const E1 = { x: mx - uy * h, y: my + ux * h }, E2 = { x: mx + uy * h, y: my - ux * h };
-  return (dx * (E1.y - S.y) - dy * (E1.x - S.x)) < 0 ? E1 : E2;
-}
-// desenează brațul: fit 0 = grăsuț, 1 = tonifiat
-function drawArm(S, E, H, L, fit) {
-  const ux = E.x - S.x, uy = E.y - S.y, fx = H.x - E.x, fy = H.y - E.y;
-  const lu = Math.hypot(ux, uy), lf = Math.hypot(fx, fy);
-  const turn = Math.sign(ux * fy - uy * fx) || 1;
-  const bend = Math.acos(Math.max(-1, Math.min(1, (ux * fx + uy * fy) / (lu * lf)))) / (Math.PI / 2); // 0 drept, 1 = 90°
-  const flex = clamp01(bend) * fit;
-  const nu = { x: -uy / lu * turn, y: ux / lu * turn }, nf = { x: -fy / lf * turn, y: fx / lf * turn };
-  const W = L * .2, top = [], bot = [], N = 14;
-  for (let i = 0; i <= N; i++) { // brațul de sus: biceps pe partea îndoirii, „flaușcă” pe cealaltă
-    const u = i / N, x = S.x + ux * u, y = S.y + uy * u, bump = Math.sin(Math.PI * Math.min(1, u * 1.1));
-    const wt = W * lerp(1.2, .95, fit) + W * .85 * flex * bump + W * .35 * (1 - fit) * bump;
-    const wb = W * lerp(1.2, .9, fit) + W * .75 * (1 - fit) * Math.sin(Math.PI * u) ** 1.5 + W * .12 * fit * bump;
-    top.push([x + nu.x * wt, y + nu.y * wt]); bot.push([x - nu.x * wb, y - nu.y * wb]);
-  }
-  for (let i = 1; i <= N; i++) { // antebrațul: gros → subțiat spre încheietură
-    const u = i / N, x = E.x + fx * u, y = E.y + fy * u;
-    const w = W * lerp(lerp(1.15, 1.05, fit), lerp(1.05, .62, fit), u) + W * .25 * fit * Math.sin(Math.PI * u * .8);
-    top.push([x + nf.x * w, y + nf.y * w]); bot.push([x - nf.x * w * .92, y - nf.y * w * .92]);
-  }
-  const skin = ag.createLinearGradient(S.x, S.y - W, H.x, H.y + W);
-  skin.addColorStop(0, fit > .5 ? '#d9935f' : '#f6c39d'); skin.addColorStop(1, fit > .5 ? '#c97f4d' : '#efb48c');
-  ag.save();
-  ag.shadowColor = 'rgba(0,0,0,.45)'; ag.shadowBlur = 24; ag.shadowOffsetY = 10;
-  ag.fillStyle = skin; ag.beginPath();
-  ag.moveTo(...top[0]); for (const p of top) ag.lineTo(...p);
-  for (let i = bot.length - 1; i >= 0; i--) ag.lineTo(...bot[i]);
-  ag.closePath(); ag.fill();
-  ag.beginPath(); ag.arc(E.x, E.y, W * lerp(1.15, 1, fit), 0, 7); ag.fill(); // cotul
-  ag.shadowColor = 'transparent';
-  // pumnul
-  const fr = W * lerp(1.25, 1.05, fit);
-  ag.fillStyle = fit > .5 ? '#cf8755' : '#f3bb93';
-  ag.beginPath(); ag.ellipse(H.x + fx / lf * fr * .5, H.y + fy / lf * fr * .5, fr * 1.05, fr * .9, Math.atan2(fy, fx), 0, 7); ag.fill();
-  ag.strokeStyle = 'rgba(120,60,30,.35)'; ag.lineWidth = 2;
-  for (let k = -1; k <= 1; k++) { const cx = H.x + fx / lf * fr * 1.1, cy = H.y + fy / lf * fr * 1.1; ag.beginPath(); ag.arc(cx + nf.x * k * fr * .45, cy + nf.y * k * fr * .45, fr * .28, 0, 7); ag.stroke(); }
-  // definiția mușchilor apare odată cu tonifierea
-  if (fit > .05) {
-    ag.globalAlpha = fit * .9; ag.strokeStyle = 'rgba(110,50,20,.55)'; ag.lineWidth = 2.5; ag.lineCap = 'round';
-    const at = (u, s, k) => [S.x + ux * u + nu.x * W * k * s, S.y + uy * u + nu.y * W * k * s];
-    ag.beginPath(); ag.moveTo(...at(.3, 1, .2)); ag.quadraticCurveTo(...at(.55, 1, .9 + flex * .6), ...at(.85, 1, .25)); ag.stroke(); // conturul bicepsului
-    ag.beginPath(); ag.moveTo(...at(.08, 1, -.6)); ag.quadraticCurveTo(...at(.18, 1, .2), ...at(.12, 1, 1)); ag.stroke(); // deltoid
-    ag.beginPath(); ag.moveTo(E.x + fx * .15 + nf.x * W * .3, E.y + fy * .15 + nf.y * W * .3); ag.quadraticCurveTo(E.x + fx * .45, E.y + fy * .45, E.x + fx * .75 - nf.x * W * .1, E.y + fy * .75 - nf.y * W * .1); ag.stroke(); // antebraț
-    // luciu
-    ag.strokeStyle = 'rgba(255,240,220,.55)'; ag.lineWidth = 3;
-    ag.beginPath(); ag.moveTo(...at(.35, 1, .55 + flex * .5)); ag.quadraticCurveTo(...at(.5, 1, .75 + flex * .7), ...at(.65, 1, .55 + flex * .5)); ag.stroke();
-    ag.globalAlpha = 1;
-  }
-  // mâneca sport, în culoarea aplicației
-  ag.fillStyle = '#18c7c0'; ag.beginPath();
-  ag.moveTo(top[0][0], top[0][1]); ag.lineTo(top[2][0], top[2][1]); ag.lineTo(bot[2][0], bot[2][1]); ag.lineTo(bot[0][0], bot[0][1]); ag.closePath(); ag.fill();
-  ag.restore();
-}
-function armReach(tile, reveal) {
-  armBusy = true;
-  const dpr = devicePixelRatio || 1, vw = innerWidth, vh = innerHeight;
-  armCv.width = vw * dpr; armCv.height = vh * dpr; armCv.hidden = false;
-  const R = tile.getBoundingClientRect(), L = Math.max(110, Math.min(190, vw * .3));
-  const inside = { x: R.left + R.width * .42, y: R.top + R.height * .6 };
-  const hover = { x: R.left + R.width * .5, y: R.top - L * .35 };
-  const Sreach = { x: vw - L * .05, y: R.top - L * .85 };
-  const Sflex = { x: vw + L * .1, y: Math.max(L * 1.2, R.top - L * .1) };
-  const Hflex = { x: Sflex.x - L, y: Sflex.y - L };
-  const Soff = { x: vw + L * 2.4, y: R.top - L * 1.6 };
-  const SL = window.__armSlow || 1;
-  // intră și plutește grăsuț deasupra · se scufundă în categorie · scoate exercițiile și se tonifiază · încordează · pleacă
-  const T = [0, 420, 700, 900, 1080, 1550, 1900, 2200].map(x => x * SL); let revealed = false;
-  const t0 = performance.now();
-  const frame = now => {
-    const ms = now - t0; let S, H, fit = 0, sink = false;
-    const seg = i => clamp01((ms - T[i]) / (T[i + 1] - T[i]));
-    if (ms < T[1]) { const k = easeOut(seg(0)); S = { x: lerp(Soff.x, Sreach.x, k), y: lerp(Soff.y, Sreach.y, k) }; H = { x: lerp(Soff.x - L * 1.3, hover.x, k), y: lerp(Soff.y + L * .3, hover.y, k) }; }
-    else if (ms < T[2]) { const k = seg(1); S = Sreach; H = { x: hover.x + Math.sin(k * Math.PI * 3) * 8, y: hover.y + Math.sin(k * Math.PI * 2) * 5 }; } // se leagănă: se vede că e grăsuț
-    else if (ms < T[3]) { const k = easeIO(seg(2)); S = Sreach; H = { x: lerp(hover.x, inside.x, k), y: lerp(hover.y, inside.y, k) }; }
-    else if (ms < T[4]) { const k = seg(3); S = Sreach; H = { x: inside.x + Math.sin(k * 18) * 4, y: inside.y + Math.sin(k * 9) * 3 }; sink = true; }
-    else if (ms < T[5]) { const k = easeIO(seg(4)); S = { x: lerp(Sreach.x, Sflex.x, k), y: lerp(Sreach.y, Sflex.y, k) }; H = { x: lerp(inside.x, Hflex.x, k), y: lerp(inside.y, Hflex.y, k) }; fit = k; if (!revealed && k > .12) { revealed = true; reveal(); } }
-    else if (ms < T[6]) { const k = seg(5); S = Sflex; H = { x: Hflex.x - Math.sin(k * Math.PI * 2) * 6, y: Hflex.y + Math.sin(k * Math.PI * 2) * 10 }; fit = 1; } // pompează bicepsul
-    else if (ms < T[7]) { const k = easeIO(seg(6)); S = { x: lerp(Sflex.x, Soff.x, k), y: lerp(Sflex.y, Soff.y - L, k) }; H = { x: lerp(Hflex.x, Soff.x - L, k), y: lerp(Hflex.y, Soff.y - L * 2, k) }; fit = 1; }
-    else { ag.setTransform(1, 0, 0, 1, 0, 0); ag.clearRect(0, 0, armCv.width, armCv.height); armCv.hidden = true; armBusy = false; tile.classList.remove('sink'); if (!revealed) reveal(); return; }
-    tile.classList.toggle('sink', sink);
-    ag.setTransform(dpr, 0, 0, dpr, 0, 0); ag.clearRect(0, 0, vw, vh);
-    // mâna intră „în” categorie: partea din dreptul cutiei nu se desenează cât timp e înăuntru
-    ag.save();
-    if (ms < T[4] + 250 * SL) { const r = tile.getBoundingClientRect(); ag.beginPath(); ag.rect(0, 0, vw, vh); ag.rect(r.left, r.top + 6, r.width, r.height); ag.clip('evenodd'); }
-    drawArm(S, ik(S, H, L), H, L, fit);
-    ag.restore();
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-}
+
 let cur = 'menu';
 const show = (id, fromHistory) => {
   for (const s of ['menu', 'demo', 'profile', 'plan', 'summary']) $(s).classList.toggle('on', s === id);
