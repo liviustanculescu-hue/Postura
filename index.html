@@ -320,7 +320,16 @@ const ERR = {
   rowBack:   ['Cotul mai în spate', 'Trage cotul mai mult spre spate.', 'arms'],
   noHigher:  ['Doar până la umeri', 'Ridică doar până la nivelul umerilor.', 'bothArms'],
   pullApart: ['Brațele mai larg', 'Desfă brațele mai larg, până când banda atinge pieptul.', 'bothArms'],
-  pressFull: ['Brațele întinse', 'Împinge până la brațele întinse.', 'arms']
+  pressFull: ['Brațele întinse', 'Împinge până la brațele întinse.', 'arms'],
+  sinkHips:  ['Șoldul înainte și în jos', 'Împinge șoldul înainte și în jos, până simți întinderea.', 'core'],
+  kneesDown: ['Genunchii spre podea', 'Lasă genunchii să coboare spre podea, relaxat.', 'bothLegs'],
+  hipsHeels: ['Șoldul spre călcâie', 'Lasă șoldul pe spate, spre călcâie.', 'legs'],
+  hipsFloor: ['Șoldul pe podea', 'Ține șoldul pe podea, ridică doar pieptul.', 'core'],
+  armShoulder: ['Brațul la nivelul umărului', 'Ține brațul întins la nivelul umărului.', 'bothArms'],
+  tricepsDeep: ['Coboară mai jos', 'Coboară gantera mai jos, în spatele capului.', 'arms'],
+  elbowsUp:  ['Coatele sus', 'Ține coatele sus.', 'arms'],
+  calfHigh:  ['Mai sus pe vârfuri', 'Urcă cât mai sus pe vârfuri.', 'legs'],
+  pikeHips:  ['Șoldul mai sus', 'Ridică șoldul mai sus, ca un V întors.', 'core']
 };
 
 /* =====================================================================
@@ -573,6 +582,112 @@ EX.push(
    inPos: F => Math.max(armUp(F, 11, 15), armUp(F, 12, 16)) > .7,
    check: F => { const r = armUp(F, 11, 15) > armUp(F, 12, 16); const el = r ? ang(F.P(11), F.P(13), F.P(15)) : ang(F.P(12), F.P(14), F.P(16)); return el < 158 ? 'lockout' : F.lean > 12 ? 'upright' : null; } }
 );
+/* ---------- stretching și mobilitate ---------- */
+const tilt = F => { const a = mid(F.P(11), F.P(12)), b = mid(F.P(23), F.P(24)); return Math.atan2(a.x - b.x, b.y - a.y) * 180 / Math.PI; };
+// cât trece încheietura peste linia de mijloc, spre umărul opus (0 = la mijloc, 1 = la umărul opus)
+const crossArm = (F, wr, sh) => { const mx = (F.P(11).x + F.P(12).x) / 2; return (F.P(wr).x - mx) * Math.sign(mx - F.P(sh).x) / ((F.shW || 1) / 2); };
+const crossSide = F => crossArm(F, 15, 11) > crossArm(F, 16, 12) ? [11, 13, 15] : [12, 14, 16];
+const backHip = F => Math.max(F.hipA, ang(F.P(F.o.sh), F.P(F.o.hip), F.P(F.o.knee)));
+EX.push(
+ { id: 'hipflexor', cat: 'Stretching', name: 'Întinderea flexorilor șoldului', type: 'hold', hold: 30, view: 'side', lying: true, need: 'legs',
+   place: 'Telefonul pe podea, din profil, la 2 m. Pune o saltea sub genunchi.',
+   cues: ['Un genunchi pe podea, celălalt picior în față, la 90°', 'Trunchiul drept, mâinile pe genunchiul din față', 'Împinge ușor șoldul înainte și în jos', 'Simți întinderea în fața coapsei din spate'],
+   keys: [{ s: 90, t: 178, o: 90, a: -80, f: -10, t2: -105, s2: -178, ft: 0 }],
+   inPos: F => Math.max(F.knee, F.kneeO) < 150 && Math.min(F.knee, F.kneeO) < 125 && F.lean < 40,
+   check: F => F.lean > 22 ? 'upright' : backHip(F) < 155 ? 'sinkHips' : null },
+ { id: 'butterfly', cat: 'Stretching', name: 'Fluturele', type: 'hold', hold: 30, view: 'front', need: 'legs',
+   place: 'Stai jos pe podea, cu fața spre cameră. Telefonul pe podea sau pe un scaun, la 2 m.',
+   cues: ['Așezat, tălpile lipite una de alta', 'Trage călcâiele cât mai aproape de corp', 'Lasă genunchii să coboare spre podea', 'Spatele drept, respiră adânc'],
+   fkeys: [{ st: .03, hh: .03, kh: .1, ko: .2, ua: 25, fa: 15, th: .3 }],
+   inPos: F => F.ankW < .8 * F.shW && F.kneeW > 1.4 * F.shW && Math.abs(F.hipY - mid(F.P(27), F.P(28)).y) < .35 * F.leg,
+   check: F => F.kneeW < 1.9 * F.shW ? 'kneesDown' : null },
+ { id: 'catcow', cat: 'Stretching', name: 'Pisica–cămila', type: 'reps', view: 'side', lying: true, need: 'body', th: [.55, .25, .7], minDur: 800, praiseEvery: 5,
+   metric: F => ((F.P(0).y - F.P(F.s.sh).y) / F.leg + .05) / .3,
+   place: 'Telefonul pe podea, din profil, la 2 m. Stai în patru labe.',
+   cues: ['În patru labe: palmele sub umeri, genunchii sub șold', 'Inspiră: lasă burta în jos și privește în sus', 'Expiră: rotunjește spatele și privește spre buric', 'Mișcare lentă, legată de respirație'],
+   keys: [{ s: 0, t: 90, o: 8, a: -90, f: -90, ft: 180 }, { s: 0, t: 90, o: -8, a: -88, f: -92, ft: 180 }],
+   tempo: [1.6, .4, 1.6, .4] },
+ { id: 'childpose', cat: 'Stretching', name: 'Poziția copilului', type: 'hold', hold: 30, view: 'side', lying: true, need: 'legs',
+   place: 'Telefonul pe podea, din profil, la 2 m.',
+   cues: ['Îngenunchează, cu degetele mari de la picioare lipite', 'Lasă șoldul pe spate, spre călcâie', 'Întinde brațele înainte pe podea, fruntea jos', 'Relaxează umerii și respiră'],
+   keys: [{ s: 0, t: 150, o: -20, a: -5, f: 0, ft: 180 }],
+   inPos: F => F.knee < 80 && F.lean > 55,
+   check: F => F.knee > 55 ? 'hipsHeels' : null },
+ { id: 'cobra', cat: 'Stretching', name: 'Cobra', type: 'hold', hold: 20, view: 'side', lying: true, need: 'body',
+   place: 'Telefonul pe podea, din profil. Stai pe burtă.',
+   cues: ['Pe burtă, palmele sub umeri', 'Împinge în palme și ridică pieptul', 'Șoldul rămâne pe podea', 'Umerii jos, departe de urechi'],
+   keys: [{ s: 0, t: 0, o: 40, a: -150, f: -25, ft: 180 }],
+   inPos: F => F.knee > 150 && F.lean > 20 && F.lean < 78 && Math.abs(F.P(F.s.hip).y - F.P(F.s.ank).y) < .35 * F.leg,
+   check: F => (F.P(F.s.ank).y - F.P(F.s.hip).y) > .18 * F.leg ? 'hipsFloor' : null },
+ { id: 'sidebend', cat: 'Stretching', name: 'Înclinări laterale', type: 'reps', view: 'front', need: 'legs', th: [.5, .2, .8], minDur: 700, praiseEvery: 6,
+   metric: F => Math.abs(tilt(F)) / 25,
+   place: 'Telefonul la nivelul pieptului, cu fața spre cameră, la 2–3 m.',
+   cues: ['Picioarele la lățimea umerilor', 'Un braț sus, peste cap', 'Înclină-te lateral, fără să te apleci în față', 'Revino la mijloc și schimbă partea'],
+   fkeys: [{ st: .1, hh: .52, kh: .26, ko: 0, ua: 165, fa: 172, th: .3 }] },
+ { id: 'shoulder', cat: 'Stretching', name: 'Întinderea umărului', type: 'hold', hold: 20, view: 'front', need: 'frontArms',
+   place: 'Telefonul la nivelul pieptului, cu fața spre cameră.',
+   cues: ['Adu un braț întins peste piept', 'Cu cealaltă mână, trage-l ușor de deasupra cotului', 'Brațul la nivelul umărului, umerii jos', 'Schimbă brațul la jumătate'],
+   fkeys: [{ st: .1, hh: .52, kh: .26, ko: 0, ua: 8, fa: 8, th: .3 }],
+   inPos: F => Math.max(crossArm(F, 15, 11), crossArm(F, 16, 12)) > .3,
+   check: F => { const [sh, el] = crossSide(F); return (F.P(el).y - F.P(sh).y) > .3 * (F.arm || 1) ? 'armShoulder' : null; } }
+);
+/* ---------- mai multe cu echipamentul de acasă ---------- */
+const CU = EX.find(e => e.id === 'curl'), LA = EX.find(e => e.id === 'lateral'), PL = EX.find(e => e.id === 'plank');
+EX.push(
+ { ...CU, id: 'hammer', name: 'Flexii ciocan',
+   cues: ['Ganterele ținute vertical, ca un ciocan', 'Coatele lipite de corp', 'Ridică până la umăr', 'Coboară controlat, fără să legeni trunchiul'] },
+ { id: 'dbtri', cat: 'Gantere', name: 'Extensii triceps deasupra capului', type: 'reps', view: 'side', need: 'arms', th: [.4, .2, .7],
+   metric: F => (165 - F.elbow) / 90,
+   place: 'Telefonul la nivelul pieptului, din profil. Să se vadă brațele întinse sus.',
+   cues: ['Ține o gantera cu ambele mâini, deasupra capului', 'Coatele îndreptate în sus, aproape de cap', 'Coboară gantera în spatele capului', 'Întinde brațele complet; doar antebrațele se mișcă'],
+   keys: [{ s: 90, t: 90, o: 90, a: 95, f: 92 }, { s: 90, t: 90, o: 90, a: 100, f: -105 }],
+   track(F, st) { st.min = Math.min(st.min ?? 180, F.elbow); st.up = Math.min(st.up ?? 9, (F.P(F.s.sh).y - F.P(F.s.el).y) / (F.arm || 1)); },
+   judge(st) { const e = []; if (st.up < .15) e.push('elbowsUp'); if (st.min > 95) e.push('tricepsDeep'); return e; } },
+ { id: 'frontraise', cat: 'Gantere', name: 'Ridicări frontale', type: 'reps', view: 'side', need: 'arms', th: [.4, .2, .8],
+   metric: F => (ang(F.P(F.s.hip), F.P(F.s.sh), F.P(F.s.wr)) - 20) / 70,
+   place: 'Telefonul la nivelul pieptului, din profil.',
+   cues: ['Ganterele în fața coapselor', 'Ridică brațele întinse în față, până la nivelul umerilor', 'Fără să legeni trunchiul', 'Coboară încet'],
+   keys: [{ s: 90, t: 90, o: 90, a: -85, f: -85 }, { s: 90, t: 90, o: 90, a: 0, f: 2 }],
+   track(F, st) { st.max = Math.max(st.max ?? 0, ang(F.P(F.s.hip), F.P(F.s.sh), F.P(F.s.wr))); st.lean = Math.max(st.lean ?? 0, F.lean); },
+   judge(st) { const e = []; if (st.lean > 18) e.push('upright'); if (st.max > 115) e.push('noHigher'); return e; } },
+ { id: 'calf', cat: 'Gantere', name: 'Ridicări pe vârfuri', type: 'reps', view: 'side', need: 'legs', th: [.45, .2, .7], minDur: 350,
+   metric: F => (F.P(F.s.toe).y - F.P(F.s.heel).y) / (.08 * F.leg),
+   place: 'Telefonul pe podea sau la nivelul genunchilor, din profil. Să se vadă bine tălpile.',
+   cues: ['Câte o gantera în fiecare mână, brațele pe lângă corp', 'Urcă pe vârfuri cât poți de sus', 'Ține o secundă sus', 'Coboară controlat, genunchii întinși'],
+   keys: [{ s: 90, t: 90, o: 90, a: -90, f: -90, ft: 0 }, { s: 90, t: 90, o: 90, a: -90, f: -90, ft: -40 }],
+   track(F, st, m) { st.m = Math.max(st.m ?? 0, m); st.knee = Math.min(st.knee ?? 180, F.knee); },
+   judge(st) { const e = []; if (st.knee < 150) e.push('kneesStraight'); if (st.m < .95) e.push('calfHigh'); return e; } },
+ { ...LU, id: 'dblunge', cat: 'Gantere', name: 'Fandări cu gantere',
+   cues: ['Câte o gantera în fiecare mână, pe lângă corp', 'Pas mare înapoi', 'Coboară până când genunchiul din spate e aproape de podea', 'Trunchiul drept, revino prin piciorul din față'] },
+ { ...CU, id: 'bandcurl', cat: 'Benzi elastice', name: 'Flexii biceps cu banda',
+   place: 'Calcă pe mijlocul benzii. Telefonul la nivelul pieptului, din profil sau din față.',
+   cues: ['Calcă pe bandă, mânerele în mâini', 'Coatele lipite de corp', 'Trage mânerele până la umeri', 'Coboară controlat, banda rămâne întinsă'] },
+ { ...SQ, id: 'bandsquat', cat: 'Benzi elastice', name: 'Genuflexiuni cu banda',
+   place: 'Calcă pe bandă. Telefonul la nivelul șoldului, la 2–3 m, din profil sau din față.',
+   cues: ['Calcă pe bandă cu ambele tălpi, mânerele la umeri', 'Împinge șoldul în spate, coboară până la paralel', 'Genunchii pe direcția vârfurilor', 'Urcă prin călcâie, pieptul sus'],
+   keys: [{ s: 90, t: 90, o: 90, a: -70, f: 80 }, { s: 62, t: 178, o: 55, a: -60, f: 85 }] },
+ { id: 'facepull', cat: 'Benzi elastice', name: 'Face pull cu banda', type: 'reps', view: 'side', need: 'arms', th: [.3, .15, .6],
+   metric: F => (165 - F.elbow) / 90,
+   place: 'Banda prinsă de ușă la nivelul feței. Telefonul din profil, la nivelul pieptului.',
+   cues: ['Cu fața spre ușă, brațele întinse înainte, la nivelul feței', 'Trage mânerele spre frunte, coatele larg și sus', 'Strânge omoplații la final', 'Revino controlat'],
+   keys: [{ s: 90, t: 90, o: 90, a: 5, f: 5 }, { s: 90, t: 90, o: 90, a: 175, f: 35 }],
+   track(F, st) { st.min = Math.min(st.min ?? 180, F.elbow); st.low = Math.max(st.low ?? -9, (F.P(F.s.el).y - F.P(F.s.sh).y) / (F.arm || 1)); st.lean = Math.max(st.lean ?? 0, F.lean); },
+   judge(st) { const e = []; if (st.lean > 20) e.push('upright'); if (st.low > .25) e.push('elbowsUp'); if (st.min > 100) e.push('rowBack'); return e; } },
+ { ...LA, id: 'bandlateral', cat: 'Benzi elastice', name: 'Ridicări laterale cu banda',
+   place: 'Calcă pe mijlocul benzii. Telefonul la nivelul pieptului, cu fața spre cameră.',
+   cues: ['Calcă pe bandă, mânerele lângă coapse', 'Ridică lateral până la nivelul umerilor', 'Nu ridica umerii spre urechi', 'Coboară încet, controlând banda'] },
+ { id: 'pushpike', cat: 'Placă de flotări', name: 'Flotări pike pe placă – umeri', type: 'reps', view: 'side', lying: true, need: 'body', th: [.25, .1, .45],
+   metric: F => (165 - F.elbow) / 90,
+   place: 'Placa pe podea, telefonul pe podea din profil, la 2 m.',
+   cues: ['Mânerele pe pozițiile pentru umeri', 'Ridică șoldul sus: corpul ca un V întors', 'Coboară capul între mâini, coatele spre spate', 'Împinge până la brațele întinse'],
+   keys: [{ s: 50, t: 50, o: -50, a: -90, f: -90, ft: -20 }, { s: 50, t: 50, o: -58, a: -145, f: -60, ft: -20 }],
+   track(F, st) { st.el = Math.min(st.el ?? 180, F.elbow); st.hip = Math.max(st.hip ?? 0, F.hipA); },
+   judge(st) { const e = []; if (st.hip > 125) e.push('pikeHips'); if (st.el > 110) e.push('pushDeep'); return e; } },
+ { ...PL, id: 'handplank', cat: 'Placă de flotări', name: 'Plank pe mânere',
+   place: 'Placa pe podea, telefonul pe podea din profil, la 2 m.',
+   cues: ['Mâinile pe mânere, sub umeri, brațele întinse', 'Corpul drept de la cap la călcâie', 'Strânge abdomenul și fesierii', 'Respiră normal'],
+   keys: [{ s: 24, t: 24, o: 24, a: -90, f: -90, ft: -60 }] }
+);
 /* =====================================================================
    ENGLISH — exercises, voice phrases and corrections
    ===================================================================== */
@@ -610,6 +725,24 @@ const EN_EX = {
   kblunge: { name: 'Goblet reverse lunges', place: 'Phone at hip height, side-on, with room behind you to step back.', cues: ['Hold the kettlebell at your chest by the horns', 'Big step back', 'Lower until your back knee nearly touches the floor', 'Torso upright'] },
   kbfloor: { name: 'Kettlebell floor press', place: 'Lie on your back, knees bent. Phone on the floor, side-on.', cues: ['On your back, elbow on the floor, kettlebell at your chest', 'Press straight up until your arm is locked', 'Wrist straight', 'Lower until your elbow lightly touches the floor'] },
   kbtwist: { name: 'Russian twist', place: 'Sit facing the camera. Phone on the floor or a chair, 2 m away.', cues: ['Seated, knees bent, lean back slightly', 'Hold the kettlebell with both hands in front of your chest', 'Rotate and touch the floor beside your hip, alternating', 'Every side you touch counts'] },
+  hipflexor: { name: 'Hip flexor stretch', place: 'Phone on the floor, side-on, 2 m away. Put a mat under your knee.', cues: ['One knee down, the other foot in front at 90°', 'Torso upright, hands on your front knee', 'Gently push your hips forward and down', 'Feel the stretch in the front of your back thigh'] },
+  butterfly: { name: 'Butterfly stretch', place: 'Sit on the floor facing the camera. Phone on the floor or a chair, 2 m away.', cues: ['Seated, soles of your feet together', 'Pull your heels close to your body', 'Let your knees sink toward the floor', 'Back straight, breathe deeply'] },
+  catcow: { name: 'Cat–cow', place: 'Phone on the floor, side-on, 2 m away. Get on all fours.', cues: ['On all fours: hands under shoulders, knees under hips', 'Inhale: drop your belly and look up', 'Exhale: round your back and look at your belly button', 'Slow movement, linked to your breath'] },
+  childpose: { name: "Child's pose", place: 'Phone on the floor, side-on, 2 m away.', cues: ['Kneel with your big toes touching', 'Sink your hips back toward your heels', 'Reach your arms forward on the floor, forehead down', 'Relax your shoulders and breathe'] },
+  cobra: { name: 'Cobra', place: 'Phone on the floor, side-on. Lie on your stomach.', cues: ['On your stomach, hands under your shoulders', 'Press into your hands and lift your chest', 'Your hips stay on the floor', 'Shoulders down, away from your ears'] },
+  sidebend: { name: 'Side bends', place: 'Phone at chest height, facing the camera, 2–3 m away.', cues: ['Feet shoulder-width apart', 'One arm up, over your head', "Bend to the side without leaning forward", 'Come back to center and switch sides'] },
+  shoulder: { name: 'Shoulder stretch', place: 'Phone at chest height, facing the camera.', cues: ['Bring one straight arm across your chest', 'With the other hand, gently pull it just above the elbow', 'Arm at shoulder height, shoulders down', 'Switch arms halfway'] },
+  hammer: { name: 'Hammer curls', cues: ['Hold the dumbbells vertically, like a hammer', 'Elbows tucked to your sides', 'Curl up to your shoulder', "Lower with control, don't swing"] },
+  dbtri: { name: 'Overhead triceps extension', place: 'Phone at chest height, side-on. Your arms must be visible fully overhead.', cues: ['Hold one dumbbell with both hands overhead', 'Elbows pointing up, close to your head', 'Lower the dumbbell behind your head', 'Straighten your arms fully; only your forearms move'] },
+  frontraise: { name: 'Front raises', place: 'Phone at chest height, side-on.', cues: ['Dumbbells in front of your thighs', 'Raise your straight arms forward to shoulder height', "Don't swing your body", 'Lower slowly'] },
+  calf: { name: 'Calf raises', place: 'Phone on the floor or at knee height, side-on. Your feet must be clearly visible.', cues: ['A dumbbell in each hand, arms by your sides', 'Rise onto your toes as high as you can', 'Hold for a second at the top', 'Lower with control, knees straight'] },
+  dblunge: { name: 'Dumbbell reverse lunges', cues: ['A dumbbell in each hand, by your sides', 'Big step back', 'Lower until your back knee nearly touches the floor', 'Torso upright, drive back up through your front leg'] },
+  bandcurl: { name: 'Band biceps curls', place: 'Stand on the middle of the band. Phone at chest height, side-on or facing the camera.', cues: ['Stand on the band, handles in your hands', 'Elbows tucked to your sides', 'Curl the handles up to your shoulders', 'Lower with control, keep tension on the band'] },
+  bandsquat: { name: 'Band squats', place: 'Stand on the band. Phone at hip height, 2–3 m away, side-on or facing the camera.', cues: ['Stand on the band with both feet, handles at your shoulders', 'Push your hips back and lower to parallel', 'Knees in line with your toes', 'Drive up through your heels, chest up'] },
+  facepull: { name: 'Band face pulls', place: 'Band anchored to the door at face height. Phone side-on, at chest height.', cues: ['Face the door, arms straight in front at face height', 'Pull the handles toward your forehead, elbows wide and high', 'Squeeze your shoulder blades at the end', 'Return with control'] },
+  bandlateral: { name: 'Band lateral raises', place: 'Stand on the middle of the band. Phone at chest height, facing the camera.', cues: ['Stand on the band, handles by your thighs', 'Raise out to the side to shoulder height', "Don't shrug your shoulders", 'Lower slowly, controlling the band'] },
+  pushpike: { name: 'Push-up board pike – shoulders', place: 'Board on the floor, phone on the floor side-on, 2 m away.', cues: ['Handles on the shoulder positions', 'Lift your hips high: body like an upside-down V', 'Lower your head between your hands, elbows back', 'Push up until your arms are straight'] },
+  handplank: { name: 'Plank on handles', place: 'Board on the floor, phone on the floor side-on, 2 m away.', cues: ['Hands on the handles, under your shoulders, arms straight', 'Body straight from head to heels', 'Brace your abs and glutes', 'Breathe normally'] },
   kbhold: { name: 'Overhead hold', place: 'Phone at chest height, side-on or facing the camera.', cues: ['Kettlebell up, arm fully straight', 'Wrist straight, elbow locked', 'Torso upright, abs tight', 'Switch hands every set'] }
 };
 const EN_SAY = {
@@ -652,7 +785,16 @@ const EN_ERR = {
   rowBack: ['Elbow further back', 'Pull your elbow further back.'],
   noHigher: ['Shoulder height only', 'Only raise to shoulder height.'],
   pullApart: ['Arms wider', 'Spread your arms wider, until the band touches your chest.'],
-  pressFull: ['Arms straight', 'Push until your arms are straight.']
+  pressFull: ['Arms straight', 'Push until your arms are straight.'],
+  sinkHips: ['Hips forward and down', 'Push your hips forward and down until you feel the stretch.'],
+  kneesDown: ['Knees toward the floor', 'Let your knees relax down toward the floor.'],
+  hipsHeels: ['Hips to heels', 'Sink your hips back toward your heels.'],
+  hipsFloor: ['Hips on the floor', 'Keep your hips on the floor, lift only your chest.'],
+  armShoulder: ['Arm at shoulder height', 'Keep your arm straight at shoulder height.'],
+  tricepsDeep: ['Go lower', 'Lower the dumbbell further behind your head.'],
+  elbowsUp: ['Elbows up', 'Keep your elbows up.'],
+  calfHigh: ['Higher on your toes', 'Rise as high as you can onto your toes.'],
+  pikeHips: ['Hips higher', 'Lift your hips higher, like an upside-down V.']
 };
 const CAT = {
   'Corp liber': ['Bodyweight', '#3cf08f', '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M12 13l-4 7M12 13l4 7M6 10h12"/>'],
@@ -1121,7 +1263,11 @@ const TAG = {
   hamstring: ['stretch', 'none'], quad: ['stretch', 'none'],
   pushwide: ['push', 'placa'], pushnarrow: ['arms', 'placa'], goblet: ['legs', ['gantere', 'kettlebell']],
   dbrow: ['pull', 'gantere'], lateral: ['shoulders', 'gantere'],
-  bandrow: ['pull', 'banda'], kbdeadlift: ['hinge', 'kettlebell'], kbsldl: ['hinge', 'kettlebell'], kbswing1: ['cardio', 'kettlebell'], kbclean: ['pull', 'kettlebell'], kbpress: ['shoulders', 'kettlebell'], kbrow: ['pull', 'kettlebell'], kblunge: ['legs', 'kettlebell'], kbfloor: ['push', 'kettlebell'], kbtwist: ['core', 'kettlebell'], kbhold: ['core', 'kettlebell'], bandpress: ['push', 'banda'], pullapart: ['shoulders', 'banda'], pushdown: ['arms', 'banda']
+  bandrow: ['pull', 'banda'], kbdeadlift: ['hinge', 'kettlebell'], kbsldl: ['hinge', 'kettlebell'], kbswing1: ['cardio', 'kettlebell'], kbclean: ['pull', 'kettlebell'], kbpress: ['shoulders', 'kettlebell'], kbrow: ['pull', 'kettlebell'], kblunge: ['legs', 'kettlebell'], kbfloor: ['push', 'kettlebell'], kbtwist: ['core', 'kettlebell'], kbhold: ['core', 'kettlebell'], bandpress: ['push', 'banda'], pullapart: ['shoulders', 'banda'], pushdown: ['arms', 'banda'],
+  hipflexor: ['stretch', 'none'], butterfly: ['stretch', 'none'], catcow: ['stretch', 'none'], childpose: ['stretch', 'none'], cobra: ['stretch', 'none'], sidebend: ['stretch', 'none'], shoulder: ['stretch', 'none'],
+  hammer: ['arms', 'gantere'], dbtri: ['arms', 'gantere'], frontraise: ['shoulders', 'gantere'], calf: ['calves', 'gantere'], dblunge: ['legs', 'gantere'],
+  bandcurl: ['arms', 'banda'], bandsquat: ['legs', 'banda'], facepull: ['pull', 'banda'], bandlateral: ['shoulders', 'banda'],
+  pushpike: ['shoulders', 'placa'], handplank: ['core', 'placa']
 };
 const OPT = {
   goal: [['tone', t('Să mă tonifiez', 'Tone up')], ['lose', t('Să slăbesc', 'Lose weight')], ['mass', t('Masă musculară', 'Build muscle')]],
@@ -1285,7 +1431,8 @@ function buildPlan() {
     add(ce, 2, ce.type === 'hold' ? 20 : 10, 30, t('Corectiv', 'Corrective'), t('pentru forma ta', 'for your form'));
     notes.push(t('„' + ERR[rec.key][0] + '” a apărut de ' + rec.n + ' ori în ultimele două săptămâni. Am adăugat ' + ce.name.toLowerCase() + ', care întărește exact mușchii de care ai nevoie acolo.', '“' + ERR[rec.key][0] + '” came up ' + rec.n + ' times in the last two weeks. I added ' + ce.name.toLowerCase() + ' to strengthen exactly what you need there.'));
   }
-  for (const id of ['hamstring', 'quad']) add(EX.find(e => e.id === id), 1, id === 'quad' ? 20 : 30, 10, 'Stretching');
+  const str = EX.filter(e => TAG[e.id][0] === 'stretch').sort((a, b) => lastDone(a.id) - lastDone(b.id));
+  for (const e of new Set([str[seed % str.length], str[(seed + 1) % str.length]])) add(e, 1, e.type === 'hold' ? e.hold : 10, 10, 'Stretching');
   const wk = workouts(), st = streak();
   if (!wk.length) notes.unshift(t('Primul antrenament: pornim de la nivelul ales de tine și ajustez după fiecare sesiune.', 'First workout: we start from the level you picked and I adjust after every session.'));
   else if (st >= 2) notes.unshift(t('Ești la ' + st + ' zile la rând. Ține-o tot așa!', "You're on a " + st + '-day streak. Keep it going!'));
