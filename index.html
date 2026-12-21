@@ -264,8 +264,6 @@ video{display:none}
 #unwellBox{position:absolute;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:20}
 #unwellBox>div{padding:20px;border-radius:24px;max-width:440px;font-size:15px;line-height:1.45}
 #unwellBox h2{margin:0 0 8px;font:800 22px Archivo,sans-serif;color:#ffb3b3}
-#unwellBox ul{margin:0 0 10px;padding-left:20px}
-#unwellBox a.big{display:grid;place-items:center;text-decoration:none;border-radius:999px;flex:1;min-height:52px;font-weight:800;background:linear-gradient(135deg,#ff5d6c,#ff8a5b);color:#fff}
 #app.calm #dock{opacity:0;transform:translate(-50%,24px);pointer-events:none}
 #app.calm #hud>#mid{opacity:.75}
 #tapHint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 14px Archivo,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s}
@@ -291,11 +289,9 @@ video{display:none}
   <div id="hrPill" class="glass" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><b id="hrBpm">–</b><span id="hrZone"></span></div>
   <div id="unwellBox" hidden><div class="glass">
     <h2 data-en="Stop and sit down">Oprește-te și stai jos</h2>
-    <p data-en="Breathe calmly. Don't continue the workout today.">Respiră liniștit. Nu mai continua antrenamentul azi.</p>
-    <p><b data-en="Call 112 right away if you have:">Sună imediat la 112 dacă ai:</b></p>
-    <ul><li data-en="chest pain or pressure">durere sau apăsare în piept</li><li data-en="pain spreading to the arm, neck or jaw">durere care se întinde spre braț, gât sau maxilar</li><li data-en="severe shortness of breath">lipsă severă de aer</li><li data-en="you feel you're about to faint">senzația că leșini</li></ul>
-    <p data-en="If dizziness or palpitations pass after a few minutes, rest anyway and talk to a doctor before your next workout.">Dacă amețeala sau palpitațiile trec după câteva minute, odihnește-te oricum și vorbește cu un medic înainte de următorul antrenament.</p>
-    <div class="row"><a class="big" id="call112" href="tel:112" data-en="Call 112">Sună la 112</a><button class="ghostbtn" id="unwellClose" data-en="Close">Închide</button></div>
+    <p data-en="Breathe calmly and rest. Don't continue the workout today.">Respiră liniștit și odihnește-te. Nu mai continua antrenamentul azi.</p>
+    <p data-en="If you have chest pain, severe shortness of breath or feel you're about to faint, get medical help right away. If it passes after a few minutes, talk to a doctor before your next workout.">Dacă ai durere în piept, lipsă severă de aer sau simți că leșini, cere imediat ajutor medical. Dacă trece după câteva minute, vorbește cu un medic înainte de următorul antrenament.</p>
+    <div class="row"><button class="big" id="unwellClose" data-en="OK">Am înțeles</button></div>
   </div></div>
   <div id="calBox" class="glass" hidden><span id="calTxt"></span><div class="row"><button class="ghostbtn" id="calKeep" data-en="Keep it">Păstrează</button><button class="big" id="calMute" data-en="Turn it off">Oprește-o</button></div></div>
   <pre id="dbg" class="glass" hidden></pre>
