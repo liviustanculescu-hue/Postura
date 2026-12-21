@@ -101,6 +101,7 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
   <div id="planCard"></div>
   <h2 data-en="OR PICK AN EXERCISE">SAU ALEGE UN EXERCIȚIU</h2>
   <div id="list" class="cats"></div>
+  <button class="srclink" id="srcOpen" data-en="What it's based on · sources">Pe ce se bazează · surse</button>
 </section>
 
 <!-- Profil -->
@@ -169,6 +170,22 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
   <h2 data-en="WHAT THE COACH NOTICED">CE A OBSERVAT ANTRENORUL</h2>
   <div class="coach glass" id="stCoach"></div>
   <div class="row"><button class="ghostbtn" id="stBack" data-en="Back">Înapoi</button><button class="ghostbtn" id="stClear" data-en="Clear history">Șterge istoricul</button></div>
+  <button class="srclink" id="srcOpen2" data-en="What it's based on · sources">Pe ce se bazează · surse</button>
+</section>
+
+<!-- Surse -->
+<style>
+.src{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.src h3{margin:0;font:700 15px Archivo,sans-serif;color:#b6ffd6}
+.src p{margin:0;font-size:14px;line-height:1.5}
+.src small{display:block;color:var(--mut);font-size:12px;line-height:1.45;margin-top:4px}
+.srclink{background:none;border:0;color:var(--mut);font:600 13px Archivo,sans-serif;text-decoration:underline;padding:18px 0 6px;display:block;margin:0 auto;min-height:0}
+</style>
+<section class="scr" id="sources">
+  <h1 data-en="What it's based on">Pe ce se bazează</h1>
+  <p class="mut" data-en="Doses, stretching and form checks follow official guidelines and published studies.">Dozele, stretchingul și corecturile urmează ghiduri oficiale și studii publicate.</p>
+  <div class="src glass" id="srcList"></div>
+  <div class="row"><button class="ghostbtn" id="srcBack" data-en="Back">Înapoi</button></div>
 </section>
 
 <!-- Rezumat -->
@@ -353,7 +370,12 @@ const EX = [
        if (m > .1) { const kr = F.kneeW / (F.ankW || 1); st.kmin = Math.min(st.kmin ?? 9, kr); st.kmax = Math.max(st.kmax ?? 0, kr); }
        st.asym = Math.max(st.asym ?? 0, Math.abs(F.P(23).y - F.P(24).y) / F.leg);
        if (st.thigh0) st.hk = Math.min(st.hk ?? 9, ((F.P(25).y + F.P(26).y) / 2 - F.hipY) / st.thigh0);
-     } else { st.knee = Math.min(st.knee ?? 180, F.knee); st.lean = Math.max(st.lean ?? 0, F.lean); }
+     } else {
+       st.knee = Math.min(st.knee ?? 180, F.knee);
+       // trunchiul ar trebui să fie cam paralel cu gamba (Myer 2014); măsurăm cât de mult îl depășește
+       const P = F.P, k = P(F.s.knee), a = P(F.s.ank), tib = Math.abs(Math.atan2(k.x - a.x, a.y - k.y) * 180 / Math.PI);
+       if (m > .1) st.lean = Math.max(st.lean ?? 0, F.lean - tib);
+     }
    },
    judge(st, F) {
      const e = [];
@@ -361,7 +383,7 @@ const EX = [
        if (st.kmin < .8) e.push('knees'); else if (st.kmax > 1.35) e.push('kneesOut');
        if (st.stance < .8) e.push('narrow'); else if (st.stance > 1.8) e.push('wide');
        if (st.hk > .45) e.push('shallow'); if (st.asym > .07) e.push('asym');
-     } else { if (st.lean > 50) e.push('lean'); if (st.knee > 108) e.push('shallow'); }
+     } else { if (st.lean > 25) e.push('lean'); if (st.knee > 108) e.push('shallow'); }
      return e;
    } },
 
@@ -469,7 +491,7 @@ const EX = [
    cues: ['Stai pe un picior', 'Prinde glezna celuilalt picior', 'Trage călcâiul spre fesier, genunchii apropiați', 'Trunchiul drept'],
    keys: [{ s: 90, t: 90, o: 90, a: -102, f: -102, t2: -100, s2: 95 }],
    inPos: F => F.lean < 30 && Math.min(F.knee, F.kneeO) < 90,
-   check: F => Math.min(F.knee, F.kneeO) > 55 ? 'heelGlute' : F.lean > 15 ? 'upright' : null }
+   check: F => Math.min(F.knee, F.kneeO) > 65 ? 'heelGlute' : F.lean > 20 ? 'upright' : null }
 ];
 /* ---------- exerciții cu echipament de acasă ---------- */
 const SQ = EX.find(e => e.id === 'squat'), PU = EX.find(e => e.id === 'pushup');
@@ -544,7 +566,7 @@ EX.push(
    place: 'Telefonul la nivelul șoldului, din profil. Ține kettlebell-ul în mâna opusă piciorului de sprijin.',
    cues: ['Stai pe un picior, genunchiul ușor îndoit', 'Apleacă trunchiul înainte, piciorul liber merge în spate', 'Spatele și piciorul liber în linie dreaptă', 'Revino strângând fesierul'],
    keys: [{ s: 90, t: 90, o: 90, a: -90, f: -90 }, { s: 85, t: 95, o: 5, a: -90, f: -90, t2: -170, s2: -170 }],
-   track(F, st) { st.lean = Math.max(st.lean ?? 0, F.lean); }, judge(st) { return st.lean < 65 ? ['hingeDeep'] : []; } },
+   track(F, st) { st.lean = Math.max(st.lean ?? 0, F.lean); }, judge(st) { return st.lean < 58 ? ['hingeDeep'] : []; } },
  { ...SW, id: 'kbswing1', name: 'Swing cu o mână',
    cues: ['Ca la swing, dar cu o singură mână pe mâner', 'Umerii drepți, nu te răsuci', 'Împinge șoldul în față, brațul urcă la umăr', 'Schimbă mâna la fiecare set'] },
  { id: 'kbclean', cat: 'Kettlebell', name: 'Clean cu kettlebell', type: 'reps', view: 'side', need: 'body', th: [.45, .15, .85],
@@ -892,7 +914,7 @@ $('list').onclick = e => {
 
 let cur = 'menu';
 const show = (id, fromHistory) => {
-  for (const s of ['menu', 'demo', 'profile', 'plan', 'summary', 'stats']) $(s).classList.toggle('on', s === id);
+  for (const s of ['menu', 'demo', 'profile', 'plan', 'summary', 'stats', 'sources']) $(s).classList.toggle('on', s === id);
   $('app').classList.toggle('on', id === 'app'); if (id !== 'app') scrollTo(0, 0);
   // butonul „înapoi” al telefonului: fiecare ecran nou intră în istoric
   if (!fromHistory && id !== cur) { if (id === 'menu') history.replaceState({ s: 'menu' }, ''); else history.pushState({ s: id }, ''); }
@@ -1432,8 +1454,18 @@ function buildPlan() {
     notes.push(t('„' + ERR[rec.key][0] + '” a apărut de ' + rec.n + ' ori în ultimele două săptămâni. Am adăugat ' + ce.name.toLowerCase() + ', care întărește exact mușchii de care ai nevoie acolo.', '“' + ERR[rec.key][0] + '” came up ' + rec.n + ' times in the last two weeks. I added ' + ce.name.toLowerCase() + ' to strengthen exactly what you need there.'));
   }
   const str = EX.filter(e => TAG[e.id][0] === 'stretch').sort((a, b) => lastDone(a.id) - lastDone(b.id));
-  for (const e of new Set([str[seed % str.length], str[(seed + 1) % str.length]])) add(e, 1, e.type === 'hold' ? e.hold : 10, 10, 'Stretching');
+  // ACSM: 10–30 s pe întindere, repetată 2–4 ori, ~60 s în total pe exercițiu
+  for (const e of new Set([str[seed % str.length], str[(seed + 1) % str.length]])) add(e, e.type === 'hold' ? Math.max(2, Math.ceil(60 / e.hold)) : 1, e.type === 'hold' ? e.hold : 10, 10, 'Stretching');
   const wk = workouts(), st = streak();
+  // ACSM 2026: fiecare grupă ≥2 ori pe săptămână; pentru masă musculară ~10 seturi pe grupă pe săptămână
+  const wk7 = new Set(hist.filter(h => h.w && h.t > Date.now() - 7 * DAY).map(h => h.w)).size;
+  if (wk.length && wk7 === 0) notes.push(t('N-ai mai făcut un antrenament de peste o săptămână. Ghidurile ACSM recomandă fiecare grupă de mușchi de cel puțin 2 ori pe săptămână, așa că încearcă să mai pui unul în zilele următoare.', "It's been over a week since your last workout. ACSM guidelines recommend training every muscle group at least twice a week, so try to fit in another one in the next few days."));
+  else if (wk7 === 1) notes.push(t('Cu antrenamentul de azi ajungi la 2 pe săptămână, minimul recomandat de ACSM pentru fiecare grupă de mușchi.', "With today's workout you reach 2 this week, the minimum ACSM recommends for every muscle group."));
+  if (prof.goal === 'mass' && wk.length) {
+    const vol = recentSetsByRole(168), RN = { legs: t('picioare', 'legs'), push: t('piept', 'chest'), pull: t('spate', 'back'), hinge: t('fesieri', 'glutes'), shoulders: t('umeri', 'shoulders'), arms: t('brațe', 'arms') };
+    const low = Object.keys(RN).filter(r => (vol[r] || 0) < 10).map(r => RN[r] + ' ' + (vol[r] || 0) + '/10');
+    if (low.length) notes.push(t('Pentru masă musculară, ținta e cam 10 seturi pe grupă pe săptămână. În ultimele 7 zile: ', 'For muscle growth, aim for about 10 sets per muscle group per week. Last 7 days: ') + low.join(', ') + '.');
+  }
   if (!wk.length) notes.unshift(t('Primul antrenament: pornim de la nivelul ales de tine și ajustez după fiecare sesiune.', 'First workout: we start from the level you picked and I adjust after every session.'));
   else if (st >= 2) notes.unshift(t('Ești la ' + st + ' zile la rând. Ține-o tot așa!', "You're on a " + st + '-day streak. Keep it going!'));
   if (seed === 0 && wk.length) notes.push(t('Am ales întâi exercițiile pe care nu le-ai mai făcut de mai mult timp, ca să lucrezi variat.', "I picked exercises you haven't done in a while first, so you train evenly."));
@@ -1485,6 +1517,39 @@ function openStats() {
   riseIn([document.querySelector('#stats h1')]); dealIn([...$('stNums').children, $('stBars'), $('stCoach')]);
 }
 $('stBack').onclick = () => history.back();
+/* =====================================================================
+   SURSE — pe ce se bazează dozele și corecturile
+   ===================================================================== */
+const SOURCES = [
+  [t('Forță și masă musculară', 'Strength and muscle'),
+   t('Fiecare grupă mare de mușchi de cel puțin 2 ori pe săptămână; 2–3 seturi pe exercițiu pentru forță; pentru masă musculară, cam 10 seturi pe grupă pe săptămână. Antrenamentul până la epuizare nu e necesar, iar benzile elastice și greutatea corpului dau rezultate reale.',
+     'Every major muscle group at least twice a week; 2–3 sets per exercise for strength; for muscle size, about 10 sets per muscle group per week. Training to failure isn\u2019t required, and bands and bodyweight work produce real results.'),
+   'American College of Sports Medicine (2026). Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews. Medicine & Science in Sports & Exercise.'],
+  [t('Stretching', 'Stretching'),
+   t('Fiecare întindere ținută 10–30 de secunde, repetată de 2–4 ori, ca să aduni în total cam 60 de secunde pe exercițiu; de cel puțin 2 ori pe săptămână, ideal după antrenament.',
+     'Hold each stretch 10–30 seconds and repeat it 2–4 times, for about 60 seconds in total per exercise; at least twice a week, ideally after training.'),
+   'Garber C.E. et al. (2011). ACSM Position Stand: Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc 43(7):1334–59.'],
+  [t('Tehnica la genuflexiuni', 'Squat technique'),
+   t('Tălpile la lățimea umerilor sau puțin mai larg, pe podea; trunchiul aproximativ paralel cu gamba; genunchii pe direcția vârfurilor.',
+     'Feet shoulder-width or a little wider, flat on the floor; torso roughly parallel to the shin; knees in line with the toes.'),
+   'Myer G.D. et al. (2014). The Back Squat: A Proposed Assessment of Functional Deficits and Technical Factors. Strength Cond J. · Lorenzetti S. et al. (2018). How to squat? BMC Sports Sci Med Rehabil 10:14. · Straub R.K., Powers C.M. (2024). A Biomechanical Review of the Squat Exercise. Int J Sports Phys Ther.'],
+  [t('Tehnica la flotări', 'Push-up technique'),
+   t('Coatele îndoite cel puțin la 90°, pieptul aproape de podea, corpul drept de la cap la călcâie, fără șoldul lăsat.',
+     'Elbows bent to at least 90°, chest close to the floor, body straight from head to heels, no sagging hips.'),
+   'NASM Exercise Library: Push-Up · NASM Guide to Push-Ups: Form and Technique.'],
+  [t('Cât de precisă e camera', 'How accurate the camera is'),
+   t('Studiile arată că detecția din imagine (MediaPipe) măsoară unghiul genunchiului din profil cu o eroare medie de aproximativ 7°, mai mare pe un singur picior. De aceea aplicația lasă o marjă de toleranță și te corectează doar dacă greșeala se vede clar și se repetă. Corecturile sunt un ghid de antrenament, nu o evaluare medicală.',
+     'Studies show camera-based detection (MediaPipe) measures the knee angle from the side with an average error of about 7°, more when standing on one leg. So the app leaves a margin of tolerance and only corrects you when a mistake is clear and repeated. The feedback is training guidance, not a medical assessment.'),
+   'Yue X.A., Gu Y., Yu B. (2026). Validation of Single-Camera MediaPipe BlazePose for Knee Joint Angle Measurement. JMIR Rehabil Assist Technol 13:e102399 (preprint). · Dill S. et al. (2024). Accuracy Evaluation of 3D Pose Reconstruction … with MediaPipe Pose. Sensors 24:7772.']
+];
+function openSources() {
+  $('srcList').innerHTML = SOURCES.map(([h, p, ref]) => '<div><h3>' + h + '</h3><p>' + p + '</p><small>' + ref + '</small></div>').join('');
+  show('sources');
+  riseIn([document.querySelector('#sources h1')]); dealIn([...$('srcList').children]);
+}
+$('srcOpen').onclick = openSources; $('srcOpen2').onclick = openSources;
+$('srcBack').onclick = () => history.back();
+
 $('stClear').onclick = () => { let ok = true; try { ok = window.confirm(t('Ștergi tot istoricul? Antrenorul o ia de la capăt.', 'Clear all history? Your coach starts over.')); } catch (e) {} if (!ok) return; hist = []; saveHist(); drawCard(); openStats(); };
 $('planBack').onclick = () => history.back();
 
