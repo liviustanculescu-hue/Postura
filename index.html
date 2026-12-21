@@ -813,7 +813,13 @@ const CLIP = {};
 for (const k in SAY) CLIP[SAY[k]] = k;
 for (const k in ERR) CLIP[ERR[k][1]] = 'e_' + k;
 const audio = {}; let playing = null;
-function clip(key) { return audio[key] || (audio[key] = Object.assign(new Audio('voce/' + (EN ? 'en/' : '') + key + '.mp3'), { preload: 'auto' })); }
+const broken = new Set();   // clipuri care chiar nu s-au putut încărca
+function clip(key) {
+  if (audio[key]) return audio[key];
+  const a = Object.assign(new Audio('voce/' + (EN ? 'en/' : '') + key + '.mp3'), { preload: 'auto' });
+  a.addEventListener('error', () => broken.add(key));
+  return audio[key] = a;
+}
 function tts(t) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
@@ -824,9 +830,12 @@ function speak(t) {
   if (!voiceOn) return;
   const key = CLIP[t];
   if (playing) { playing.pause(); playing.currentTime = 0; }
-  if (!key) { tts(t); return; }
+  if (!key || broken.has(key)) { tts(t); return; }
+  speechSynthesis.cancel();
   const a = clip(key); playing = a;
-  a.currentTime = 0; a.play().catch(() => tts(t));
+  a.currentTime = 0;
+  // dacă redarea e doar întreruptă de fraza următoare (AbortError), tăcem; vocea telefonului doar dacă fișierul lipsește
+  a.play().catch(e => { if (e && e.name !== 'AbortError' && (a.error || broken.has(key))) tts(t); });
 }
 function preloadVoice() { for (const k of new Set(Object.values(CLIP))) clip(k); }
 let stKey = '', stAt = 0;
@@ -890,7 +899,9 @@ function features(L, W, H) {
    BUCLA PRINCIPALĂ
    ===================================================================== */
 function onResults(r) {
-  const W = c.width = v.videoWidth || 640, H = c.height = v.videoHeight || 480;
+  lastRes = performance.now();
+  const W = v.videoWidth || 640, H = v.videoHeight || 480;
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   if (off.width !== W) { off.width = red.width = W; off.height = red.height = H; }
   const now = performance.now();
   g.save();
@@ -1389,19 +1400,50 @@ riseIn(document.querySelectorAll('#planCard .hero'));
 /* =====================================================================
    PORNIRE
    ===================================================================== */
-const pose = new Pose({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/' + f });
-pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, enableSegmentation: true, smoothSegmentation: true, minDetectionConfidence: .5, minTrackingConfidence: .5 });
-pose.onResults(onResults);
+let pose, lastRes = 0;
+function makePose() {
+  const p = new Pose({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/' + f });
+  p.setOptions({ modelComplexity: 1, smoothLandmarks: true, enableSegmentation: true, smoothSegmentation: true, minDetectionConfidence: .5, minTrackingConfidence: .5 });
+  p.onResults(onResults);
+  return p;
+}
+pose = makePose();
 
 async function startCam() {
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
   v.srcObject = stream; await v.play();
-  if (!running) { running = true; loop(); }
+  if (!running) { running = true; requestAnimationFrame(loop); }
 }
-async function loop() { if (v.readyState >= 2) { try { await pose.send({ image: v }); } catch (e) {} } requestAnimationFrame(loop); }
+// bucla: un cadru la analiză odată; dacă analiza se blochează, o repornim, iar imaginea merge mai departe oricum
+let busy = false, busySince = 0, stalls = 0, lastVT = -1, vtSince = 0;
+function rawFrame() {          // imaginea simplă, fără siluetă, cât timp analiza întârzie
+  const W = v.videoWidth || 640, H = v.videoHeight || 480;
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  g.save(); if (facing === 'user') { g.translate(W, 0); g.scale(-1, 1); }
+  g.drawImage(v, 0, 0, W, H); g.restore();
+}
+function loop() {
+  requestAnimationFrame(loop);
+  const now = performance.now();
+  if (v.readyState < 2) return;
+  if (now - lastRes > 350) rawFrame();
+  // camera a înghețat? (același cadru de 3 secunde)
+  if (v.currentTime !== lastVT) { lastVT = v.currentTime; vtSince = now; }
+  else if (now - vtSince > 3000 && $('app').classList.contains('on')) { vtSince = now; startCam().catch(() => {}); }
+  if (busy) {
+    if (now - busySince > 2500) {           // analiza s-a blocat: o luăm de la capăt
+      busy = false; stalls++;
+      const old = pose; pose = makePose(); try { old.close(); } catch (e) {}
+    }
+    return;
+  }
+  busy = true; busySince = now;
+  const p = pose;
+  p.send({ image: v }).catch(() => {}).finally(() => { if (p === pose) busy = false; });
+}
 async function keepAwake() { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) keepAwake(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) { keepAwake(); v.play().catch(() => {}); vtSince = performance.now(); } });
 
 $('go').onclick = async () => {
   logFree(); resetState(); preloadVoice();
