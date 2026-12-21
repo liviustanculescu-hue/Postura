@@ -212,6 +212,7 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
   <div class="glass demoCard"><canvas id="demoCv" width="640" height="480"></canvas></div>
   <p id="place" class="glass"></p>
   <ol id="cues" class="glass"></ol>
+  <p id="calNote" hidden></p>
   <div class="row"><button class="ghostbtn" id="back1" data-en="Back">Înapoi</button><button class="big" id="go" data-en="Start">Începe</button></div>
   <div id="msg"></div>
 </section>
@@ -236,6 +237,10 @@ video{display:none}
 #cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));transition:bottom .35s cubic-bezier(.3,.7,.3,1);max-width:calc(100% - 24px);text-align:center;font:800 24px/1.15 Archivo,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
 #cue:empty{display:none}
 #app.calm #cue{bottom:calc(28px + env(safe-area-inset-bottom))}
+#calBox{position:absolute;left:12px;right:12px;top:calc(118px + env(safe-area-inset-top));padding:14px 16px;border-radius:22px;font:600 15px/1.4 Archivo,sans-serif;z-index:5}
+#calBox .row{margin-top:10px}#calBox button{min-height:42px;font-size:14px}
+#calNote{font-size:13.5px;color:var(--mut);display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 4px 0}
+#calNote button{background:none;border:0;color:var(--ok);font:600 13.5px Archivo,sans-serif;text-decoration:underline;padding:0;min-height:0}
 #dock{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:0;padding:6px;border-radius:28px;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none;transition:opacity .35s,transform .35s cubic-bezier(.3,.7,.3,1)}
 #dock::-webkit-scrollbar{display:none}
 #dock button{flex:none;min-height:0;width:50px;padding:6px 0 4px;border-radius:20px;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink)}
@@ -267,6 +272,7 @@ video{display:none}
     <div class="glass" id="score"><span data-en="form">formă</span><b id="sc">–</b></div>
   </div>
   <div id="cue" class="glass"></div>
+  <div id="calBox" class="glass" hidden><span id="calTxt"></span><div class="row"><button class="ghostbtn" id="calKeep" data-en="Keep it">Păstrează</button><button class="big" id="calMute" data-en="Turn it off">Oprește-o</button></div></div>
   <pre id="dbg" class="glass" hidden></pre>
   <div id="rest" hidden><div class="glass"><small data-en="Rest">Pauză</small><b id="restT">30</b><p id="restNext"></p><button class="ghostbtn" id="restSkip" data-en="Skip rest">Sari peste pauză</button></div></div>
   <div id="dock" class="glass">
@@ -303,7 +309,8 @@ const SAY = {
   frame: 'Intră în cadru, să te văd tot', far: 'Nu te văd tot. Dă-te mai în spate', back: 'Revino în poziție',
   turnSide: 'Întoarce-te din profil față de cameră', turnFront: 'Întoarce-te cu fața spre cameră',
   setDone: 'Set terminat! Ia o pauză.', restEnd: 'Hai, următorul set!', nextEx: 'Pregătește-te pentru exercițiul următor.',
-  lastSet: 'Ultimul set! Dă tot ce ai!', workoutDone: 'Antrenament terminat! Ești senzațional!'
+  lastSet: 'Ultimul set! Dă tot ce ai!', workoutDone: 'Antrenament terminat! Ești senzațional!',
+  calStart: 'Primele trei repetări fă-le atent, ca să te cunosc.', calDone: 'Gata, te-am cunoscut! De acum te corectez după corpul tău.'
 };
 // greșeli: [text pe ecran, ce spune vocea, zona care se colorează în roșu]
 const ERR = {
@@ -774,7 +781,8 @@ const EN_SAY = {
   frame: 'Step into the frame so I can see all of you.', far: "I can't see all of you. Step back a little.", back: 'Get back into position.',
   turnSide: 'Turn sideways to the camera.', turnFront: 'Turn to face the camera.',
   setDone: 'Set complete! Take a break.', restEnd: "Let's go, next set!", nextEx: 'Get ready for the next exercise.',
-  lastSet: 'Last set! Give it everything!', workoutDone: 'Workout complete! You crushed it!'
+  lastSet: 'Last set! Give it everything!', workoutDone: 'Workout complete! You crushed it!',
+  calStart: 'Do your first three reps carefully, so I can get to know you.', calDone: "Got it, I know you now! From here on I'll coach you to your own body."
 };
 const EN_ERR = {
   shallow: ['Go lower', 'Go lower, until your thighs are parallel to the floor.'],
@@ -940,6 +948,7 @@ function openDemo(e) {
   $('exMeta').textContent = catName(e.cat) + ' · ' + (e.type === 'hold' ? t('ții ', 'hold ') + e.hold + SEC : KIND[e.type]);
   $('place').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3cf08f" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span>'; $('place').lastChild.textContent = e.place;
   $('cues').innerHTML = e.cues.map(t => '<li>' + t + '</li>').join('');
+  drawCalNote(e);
   $('msg').textContent = '';
   const figs = [];
   if (e.keys) for (const k of e.keys) figs.push(sideFig(full(k)));
@@ -1021,6 +1030,7 @@ function resetState() {
   S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, win: [], view: null, time: 0, bad: 0, holdOn: false, done: false, errSince: {}, errCount: {}, errActive: null, legs: [0, 0], lastRepAt: 0, tally: {} };
   $('reps').innerHTML = '0<small>' + (ex.type === 'hold' ? t('din ', 'of ') + ex.hold + SEC : KIND.reps) + '</small>';
   $('sc').textContent = '–'; $('cue').textContent = ''; $('exTag').textContent = ex.name;
+  if (typeof calBegin === 'function') calBegin();
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -1135,7 +1145,7 @@ function onResults(r) {
     if (ex.view === 'front' && S.view === 'side') { status('turnFront', SAY.turnFront); return; }
   }
   if (now < S.ghostUntil) $('cue').textContent = t('Uite cum: urmărește silueta albă', 'Watch: follow the white silhouette');
-  else if (['frame', 'far', 'turnSide', 'turnFront'].includes(stKey)) status('', S.reps || S.time ? '' : (ex.type === 'hold' ? t('Intră în poziție', 'Get into position') : t('Gata. Începe când vrei', 'Ready. Start when you like')));
+  else if (['frame', 'far', 'turnSide', 'turnFront'].includes(stKey)) (S.cal && !S.reps) ? status('calStart', SAY.calStart) : status('', S.reps || S.time ? '' : (ex.type === 'hold' ? t('Intră în poziție', 'Get into position') : t('Gata. Începe când vrei', 'Ready. Start when you like')));
 
   if (ex.type === 'hold') holdStep(F, now);
   else if (ex.type === 'climb') climbStep(F, now);
@@ -1145,7 +1155,7 @@ function onResults(r) {
 
 /* ---------- repetări ---------- */
 function repStep(F, now) {
-  const th = ex.th;
+  const th = thOf();
   let m;
   if (ex.metric === 'drop') {
     if (S.phase === 'sus') {
@@ -1181,6 +1191,7 @@ function startRep(now, F0, base) {
   ex.begin && ex.begin(F0, S.st);
 }
 function countRep(errs, now) {
+  const mut = mutedOf(); errs = errs.filter(k => !mut.includes(k));
   S.reps++; S.lastRepAt = now; S.slowSaid = false;
   const order = Object.keys(ERR); errs.sort((a, b) => order.indexOf(a) - order.indexOf(b));
   const sc = Math.max(0, 100 - errs.length * 25);
@@ -1188,6 +1199,7 @@ function countRep(errs, now) {
   $('reps').firstChild.textContent = S.reps;
   $('sc').textContent = Math.round(S.scores.reduce((a, b) => a + b) / S.scores.length);
   if (W && S.target && S.reps >= S.target) { S.done = true; setDone(); return; }
+  if (S.cal && ex.type === 'reps') { calRep(errs); return; }
   feedback(errs, now);
 }
 
@@ -1246,6 +1258,60 @@ function holdStep(F, now) {
 }
 
 /* ---------- reacția la greșeli: o dată, apoi așteaptă; a doua oară silueta-ghid ---------- */
+/* =====================================================================
+   CALIBRARE — primele 3 repetări învață corpul tău
+   (amplitudinea ta; greșelile care apar la fiecare repetare atentă le poți opri tu)
+   ===================================================================== */
+const CKEY = 'postura.calib';
+let CAL = {}; try { CAL = JSON.parse(localStorage.getItem(CKEY)) || {}; } catch (e) {}
+const saveCal = () => { try { localStorage.setItem(CKEY, JSON.stringify(CAL)); } catch (e) {} };
+const CAL_N = 3;
+// pragurile de numărare: generale, mai îngăduitoare în timpul calibrării, apoi pe măsura ta
+function thOf() {
+  const th = ex.th;
+  if (S.cal) return [th[0] * .75, th[1], th[2] * .6];
+  const c = CAL[ex.id];
+  if (!c || !c.max) return th;
+  const p = c.max;
+  return [Math.min(th[0], .5 * p), Math.min(th[1], .3 * p), Math.max(.5 * th[2], Math.min(th[2], .85 * p))];
+}
+const mutedOf = () => (CAL[ex.id] && CAL[ex.id].muted) || [];
+function calBegin() {
+  S.cal = ex.type === 'reps' && !CAL[ex.id] ? { n: 0, max: [], errs: {} } : null;
+}
+function calRep(errs) {
+  const c = S.cal; c.n++; c.max.push(S.maxM);
+  for (const k of errs) c.errs[k] = (c.errs[k] || 0) + 1;
+  $('cue').textContent = t('Calibrez: ', 'Calibrating: ') + c.n + '/' + CAL_N;
+  if (c.n < CAL_N) return;
+  const mx = c.max.slice().sort((a, b) => a - b)[1];
+  CAL[ex.id] = { max: mx, muted: [], at: Date.now() }; saveCal();
+  S.cal = null;
+  $('cue').textContent = SAY.calDone; speak(SAY.calDone);
+  // o greșeală văzută la toate repetările atente poate fi felul corpului tău — tu decizi
+  const always = Object.keys(c.errs).filter(k => c.errs[k] >= CAL_N);
+  if (always.length) setTimeout(() => askMute(always[0]), 3500);
+}
+function askMute(k) {
+  $('calTxt').textContent = t('La toate cele 3 repetări atente am văzut „' + ERR[k][0] + '”. Dacă așa e corpul tău sau așa ți-a spus un antrenor, poți opri corectura asta la exercițiul ăsta.',
+    'On all 3 careful reps I saw “' + ERR[k][0] + '”. If that\u2019s how your body moves, or a coach told you so, you can turn this correction off for this exercise.');
+  $('calBox').hidden = false; $('calBox').dataset.k = k;
+  clearTimeout(askMute.tm); askMute.tm = setTimeout(() => { $('calBox').hidden = true; }, 15000);
+}
+$('calKeep').onclick = () => { $('calBox').hidden = true; };
+$('calMute').onclick = () => { const k = $('calBox').dataset.k; if (CAL[ex.id] && k) { CAL[ex.id].muted = [...new Set([...(CAL[ex.id].muted || []), k])]; saveCal(); } $('calBox').hidden = true; };
+function drawCalNote(e) {
+  const n = $('calNote');
+  if (e.type !== 'reps') { n.hidden = true; return; }
+  const c = CAL[e.id];
+  if (!c) { n.hidden = false; n.textContent = t('Primele 3 repetări calibrează aplicația pe corpul tău.', 'Your first 3 reps calibrate the app to your body.'); return; }
+  const off = (c.muted || []).map(k => t('„', '“') + ERR[k][0] + '”').join(', ');
+  n.hidden = false;
+  n.innerHTML = '<span></span><button id="calRedo"></button>';
+  n.firstChild.textContent = t('Calibrat pe corpul tău', 'Calibrated to your body') + (off ? t(' · corecturi oprite: ', ' · corrections off: ') + off : '') + '.';
+  $('calRedo').textContent = t('Recalibrează', 'Recalibrate');
+  $('calRedo').onclick = () => { delete CAL[e.id]; saveCal(); drawCalNote(e); };
+}
 function feedback(errs, now) {
   for (const k of errs) S.tally[k] = (S.tally[k] || 0) + 1;
   const e = errs[0];
@@ -1658,7 +1724,7 @@ async function keepAwake() { try { await navigator.wakeLock.request('screen'); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) { keepAwake(); v.play().catch(() => {}); vtSince = performance.now(); } });
 
 $('go').onclick = async () => {
-  logFree(); resetState(); preloadVoice();
+  logFree(); resetState(); preloadVoice(); $('calBox').hidden = true;
   if (W) startSet();
   if (stream) { show('app'); speak(SAY.start); return; }
   $('msg').textContent = t('Se încarcă…', 'Loading…');
@@ -1677,7 +1743,7 @@ document.title = t('Postura Fit: Antrenor AI', 'Postura Fit: AI Coach');
 // meniul de jos se ascunde singur și reapare când atingi ecranul
 let calmTimer = 0, hinted = false;
 const wake = (ms = 3500) => { $('app').classList.remove('calm'); clearTimeout(calmTimer); calmTimer = setTimeout(() => { if ($('rest').hidden && $('dbg').hidden) $('app').classList.add('calm'); }, ms); };
-$('app').addEventListener('pointerdown', e => { if (e.target.closest('#dock, #rest')) { wake(); return; } if ($('app').classList.contains('calm')) wake(); else { clearTimeout(calmTimer); $('app').classList.add('calm'); } });
+$('app').addEventListener('pointerdown', e => { if (e.target.closest('#dock, #rest, #calBox')) { wake(); return; } if ($('app').classList.contains('calm')) wake(); else { clearTimeout(calmTimer); $('app').classList.add('calm'); } });
 let appWasOn = false;
 new MutationObserver(() => { const on = $('app').classList.contains('on'); if (on === appWasOn) return; appWasOn = on; if (on) { wake(4000); if (!hinted) { hinted = true; setTimeout(() => { $('tapHint').classList.add('show'); setTimeout(() => $('tapHint').classList.remove('show'), 2200); }, 4300); } } }).observe($('app'), { attributes: true, attributeFilter: ['class'] });
 $('langRo').classList.toggle('on', !EN); $('langEn').classList.toggle('on', EN);
