@@ -107,6 +107,7 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 <!-- Profil -->
 <style>
 .q{display:flex;flex-direction:column;gap:10px;padding:18px}
+#ageIn{background:var(--glass);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:600 17px Archivo,sans-serif;padding:12px 14px;width:120px}
 .q>b{font:700 18px Archivo,sans-serif}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--glass);border:1px solid var(--line);min-height:44px;padding:0 16px;font-weight:600}
@@ -132,6 +133,8 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
   <div class="q glass"><b data-en="Where do you train?">Unde te antrenezi?</b><div class="chips" data-k="place"></div></div>
   <div class="q glass" id="eqQ"><b data-en="What equipment do you have at home?">Ce echipament ai acasă?</b><div class="chips" data-k="eq" data-multi="1"></div>
     <p class="note" data-en="Tick everything you have. With nothing ticked you get bodyweight exercises only.">Bifează tot ce ai. Dacă n-ai nimic, primești exerciții doar cu greutatea corpului.</p></div>
+  <div class="q glass"><b data-en="Your age">Vârsta ta</b><input type="number" id="ageIn" inputmode="numeric" min="10" max="100" placeholder="ex. 39">
+    <p class="note" data-en="Optional. Only used for heart-rate zones, if you connect a sensor.">Opțional. Folosită doar pentru zonele de puls, dacă conectezi un senzor.</p></div>
   <div class="row"><button class="ghostbtn" id="profBack" data-en="Back" style="flex:0 0 auto">Înapoi</button><button class="big" id="saveProfile" data-en="Show my workout">Arată-mi antrenamentul</button></div>
 </section>
 
@@ -193,6 +196,7 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
   <h1 data-en="Workout complete!">Antrenament terminat!</h1>
   <div class="stats" id="sumStats"></div>
   <ul class="plist" id="sumList"></ul>
+  <p class="glass" id="sumHr" hidden style="padding:14px 16px;border-radius:18px;font-size:14.5px;line-height:1.45"></p>
   <button class="big" id="sumDone" data-en="Done">Gata</button>
 </section>
 
@@ -237,7 +241,7 @@ video{display:none}
 #cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));transition:bottom .35s cubic-bezier(.3,.7,.3,1);max-width:calc(100% - 24px);text-align:center;font:800 24px/1.15 Archivo,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
 #cue:empty{display:none}
 #app.calm #cue{bottom:calc(28px + env(safe-area-inset-bottom))}
-#calBox{position:absolute;left:12px;right:12px;top:calc(118px + env(safe-area-inset-top));padding:14px 16px;border-radius:22px;font:600 15px/1.4 Archivo,sans-serif;z-index:5}
+#calBox{position:absolute;left:12px;right:12px;top:calc(140px + env(safe-area-inset-top));padding:14px 16px;border-radius:22px;font:600 15px/1.4 Archivo,sans-serif;z-index:5}
 #calBox .row{margin-top:10px}#calBox button{min-height:42px;font-size:14px}
 #calNote{font-size:13.5px;color:var(--mut);display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 4px 0}
 #calNote button{background:none;border:0;color:var(--ok);font:600 13.5px Archivo,sans-serif;text-decoration:underline;padding:0;min-height:0}
@@ -249,7 +253,18 @@ video{display:none}
 #dock span{font:600 10.5px Archivo,sans-serif;color:var(--mut);white-space:nowrap}
 #dock i{display:contents}
 #voice .mute,#voice.off .on{display:none}#voice.off .mute{display:contents}
-#voice.off,#dbgBtn.on{color:var(--ok)}
+#voice.off,#dbgBtn.on,#hrBtn.on{color:var(--ok)}
+#unwell{color:#ff8a8a !important}
+#hrPill{position:absolute;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;font:700 15px Archivo,sans-serif;transition:color .4s}
+#hrPill svg{width:18px;height:18px;fill:currentColor;stroke:none;animation:beatHr 1s ease-in-out infinite}
+#hrPill span{font-size:12px;color:var(--mut);font-weight:600}
+@keyframes beatHr{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}}
+#restHr{margin:2px 0 0;font:700 15px Archivo,sans-serif}
+#unwellBox{position:absolute;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:20}
+#unwellBox>div{padding:20px;border-radius:24px;max-width:440px;font-size:15px;line-height:1.45}
+#unwellBox h2{margin:0 0 8px;font:800 22px Archivo,sans-serif;color:#ffb3b3}
+#unwellBox ul{margin:0 0 10px;padding-left:20px}
+#unwellBox a.big{display:grid;place-items:center;text-decoration:none;border-radius:999px;flex:1;min-height:52px;font-weight:800;background:linear-gradient(135deg,#ff5d6c,#ff8a5b);color:#fff}
 #app.calm #dock{opacity:0;transform:translate(-50%,24px);pointer-events:none}
 #app.calm #hud>#mid{opacity:.75}
 #tapHint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 14px Archivo,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s}
@@ -272,14 +287,25 @@ video{display:none}
     <div class="glass" id="score"><span data-en="form">formă</span><b id="sc">–</b></div>
   </div>
   <div id="cue" class="glass"></div>
+  <div id="hrPill" class="glass" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><b id="hrBpm">–</b><span id="hrZone"></span></div>
+  <div id="unwellBox" hidden><div class="glass">
+    <h2 data-en="Stop and sit down">Oprește-te și stai jos</h2>
+    <p data-en="Breathe calmly. Don't continue the workout today.">Respiră liniștit. Nu mai continua antrenamentul azi.</p>
+    <p><b data-en="Call 112 right away if you have:">Sună imediat la 112 dacă ai:</b></p>
+    <ul><li data-en="chest pain or pressure">durere sau apăsare în piept</li><li data-en="pain spreading to the arm, neck or jaw">durere care se întinde spre braț, gât sau maxilar</li><li data-en="severe shortness of breath">lipsă severă de aer</li><li data-en="you feel you're about to faint">senzația că leșini</li></ul>
+    <p data-en="If dizziness or palpitations pass after a few minutes, rest anyway and talk to a doctor before your next workout.">Dacă amețeala sau palpitațiile trec după câteva minute, odihnește-te oricum și vorbește cu un medic înainte de următorul antrenament.</p>
+    <div class="row"><a class="big" id="call112" href="tel:112" data-en="Call 112">Sună la 112</a><button class="ghostbtn" id="unwellClose" data-en="Close">Închide</button></div>
+  </div></div>
   <div id="calBox" class="glass" hidden><span id="calTxt"></span><div class="row"><button class="ghostbtn" id="calKeep" data-en="Keep it">Păstrează</button><button class="big" id="calMute" data-en="Turn it off">Oprește-o</button></div></div>
   <pre id="dbg" class="glass" hidden></pre>
-  <div id="rest" hidden><div class="glass"><small data-en="Rest">Pauză</small><b id="restT">30</b><p id="restNext"></p><button class="ghostbtn" id="restSkip" data-en="Skip rest">Sari peste pauză</button></div></div>
+  <div id="rest" hidden><div class="glass"><small data-en="Rest">Pauză</small><b id="restT">30</b><p id="restNext"></p><p id="restHr"></p><button class="ghostbtn" id="restSkip" data-en="Skip rest">Sari peste pauză</button></div></div>
   <div id="dock" class="glass">
     <button id="toMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-en="Exit">Ieșire</span></button>
     <button id="how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v7M12 14l-3.5 6M12 14l3.5 6M7 10.5h10"/></svg><span data-en="Show me">Arată-mi</span></button>
     <button id="flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 4.8-1.9M14.5 13.5a2.8 2.8 0 0 1-4.8 1.9"/></svg><span data-en="Camera">Cameră</span></button>
     <button id="voice"><i class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></i><i class="mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></i><span></span></button>
+    <button id="hrBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M3 12h4l1.5-3 3 6 1.5-3H21"/></svg><span data-en="Pulse">Puls</span></button>
+    <button id="unwell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span data-en="Feel unwell">Mă simt rău</span></button>
     <button id="full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-en="Full">Ecran</span></button>
     <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span data-en="Reset">Reset</span></button>
     <button id="dbgBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-en="Details">Detalii</span></button>
@@ -310,6 +336,7 @@ const SAY = {
   turnSide: 'Întoarce-te din profil față de cameră', turnFront: 'Întoarce-te cu fața spre cameră',
   setDone: 'Set terminat! Ia o pauză.', restEnd: 'Hai, următorul set!', nextEx: 'Pregătește-te pentru exercițiul următor.',
   lastSet: 'Ultimul set! Dă tot ce ai!', workoutDone: 'Antrenament terminat! Ești senzațional!',
+  hrHigh: 'Pulsul e foarte sus. Încetinește și respiră adânc.', hrRest: 'Mai stai puțin, pulsul încă e sus.',
   calStart: 'Primele trei repetări fă-le atent, ca să te cunosc.', calDone: 'Gata, te-am cunoscut! De acum te corectez după corpul tău.'
 };
 // greșeli: [text pe ecran, ce spune vocea, zona care se colorează în roșu]
@@ -782,6 +809,7 @@ const EN_SAY = {
   turnSide: 'Turn sideways to the camera.', turnFront: 'Turn to face the camera.',
   setDone: 'Set complete! Take a break.', restEnd: "Let's go, next set!", nextEx: 'Get ready for the next exercise.',
   lastSet: 'Last set! Give it everything!', workoutDone: 'Workout complete! You crushed it!',
+  hrHigh: 'Your heart rate is very high. Slow down and breathe deeply.', hrRest: 'Rest a little longer, your heart rate is still high.',
   calStart: 'Do your first three reps carefully, so I can get to know you.', calDone: "Got it, I know you now! From here on I'll coach you to your own body."
 };
 const EN_ERR = {
@@ -1259,6 +1287,116 @@ function holdStep(F, now) {
 
 /* ---------- reacția la greșeli: o dată, apoi așteaptă; a doua oară silueta-ghid ---------- */
 /* =====================================================================
+   PULS — senzori Bluetooth (centură de piept, ceasuri care transmit pulsul)
+   Sugestii de antrenament, nu diagnostic: nu detectăm aritmii.
+   HRmax estimat: Tanaka 2001 (208 − 0,7 × vârsta); zone ACSM (% din HRmax).
+   ===================================================================== */
+const AKEY = 'postura.varsta';
+let AGE = 0; try { AGE = parseInt(localStorage.getItem(AKEY)) || 0; } catch (e) {}
+const setAge = a => { if (a >= 10 && a <= 100) { AGE = a; try { localStorage.setItem(AKEY, a); } catch (e) {} } };
+const HR = { dev: null, bpm: 0, at: 0, hist: [], highSince: 0, highSaid: -1e9, glitch: 0 };
+const hrMax = () => AGE ? Math.round(208 - .7 * AGE) : 0;
+function hrZone(b) {
+  const m = hrMax(); if (!m || !b) return null;
+  const p = b / m;
+  return p < .57 ? [t('repaus', 'rest'), '#9aa4b2'] : p < .64 ? [t('ușor', 'light'), '#4cc9f0'] : p < .77 ? [t('moderat', 'moderate'), '#3cf08f'] : p < .96 ? [t('intens', 'vigorous'), '#ffd166'] : [t('maxim', 'maximal'), '#ff5d6c'];
+}
+const hrOn = () => !!(HR.dev && HR.dev.gatt && HR.dev.gatt.connected && HR.bpm && performance.now() - HR.at < 5000);
+const hrTxt = () => { const z = hrZone(HR.bpm); return '♥ ' + HR.bpm + (z ? ' · ' + z[0] : ''); };
+function hrShow() {
+  const on = hrOn();
+  $('hrPill').hidden = !on;
+  if (!on) return;
+  const z = hrZone(HR.bpm);
+  $('hrBpm').textContent = HR.bpm; $('hrZone').textContent = z ? z[0] : 'bpm';
+  $('hrPill').style.color = z ? z[1] : '#fff';
+  if (!$('rest').hidden) $('restHr').textContent = hrTxt();
+}
+async function hrConnect() {
+  if (!navigator.bluetooth) { $('cue').textContent = t('Telefonul sau browserul nu permite Bluetooth. Pe Android, deschide aplicația în Chrome.', "This phone or browser doesn't allow Bluetooth. On Android, open the app in Chrome."); return; }
+  if (HR.dev && HR.dev.gatt.connected) { const d = HR.dev; HR.dev = null; d.gatt.disconnect(); $('hrBtn').classList.remove('on'); HR.bpm = 0; hrShow(); $('cue').textContent = t('Senzor deconectat', 'Sensor disconnected'); return; }
+  try {
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+    HR.dev = dev; dev.addEventListener('gattserverdisconnected', hrLost);
+    $('cue').textContent = t('Mă conectez la ', 'Connecting to ') + (dev.name || t('senzor', 'sensor')) + '…';
+    await hrAttach();
+    $('cue').textContent = t('Puls conectat: ', 'Heart rate connected: ') + (dev.name || '');
+    if (!AGE) setTimeout(() => { try { setAge(parseInt(window.prompt(t('Câți ani ai? Îți calculez zonele de puls.', 'How old are you? I\u2019ll work out your heart-rate zones.'), ''))); } catch (e) {} hrShow(); }, 400);
+  } catch (e) {
+    if (e && e.name !== 'NotFoundError') $('cue').textContent = t('Nu m-am putut conecta la senzor. Verifică dacă e pornit și transmite pulsul.', "Couldn't connect to the sensor. Check it's on and broadcasting heart rate.");
+  }
+}
+async function hrAttach() {
+  const srv = await HR.dev.gatt.connect();
+  const ch = await (await srv.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+  ch.addEventListener('characteristicvaluechanged', e => hrData(e.target.value));
+  await ch.startNotifications();
+  $('hrBtn').classList.add('on');
+}
+function hrLost() {
+  $('hrBtn').classList.remove('on'); hrShow();
+  let tries = 0;
+  const again = () => { if (!HR.dev || tries++ > 5) return; hrAttach().catch(() => setTimeout(again, 3000)); };
+  setTimeout(again, 1500);
+}
+function hrData(dv) {
+  const flags = dv.getUint8(0), bpm = flags & 1 ? dv.getUint16(1, true) : dv.getUint8(1), now = performance.now();
+  if (!bpm || bpm < 30 || bpm > 230) return;
+  // salt brusc, imposibil fiziologic → semnal prost (centura udă sau mișcată), nu îl luăm în calcul
+  if (HR.bpm && Math.abs(bpm - HR.bpm) > 40 && now - HR.at < 3000) {
+    if (++HR.glitch === 4 && $('app').classList.contains('on')) $('cue').textContent = t('Semnal de puls instabil. Umezește sau potrivește centura.', 'Unstable heart-rate signal. Moisten or adjust the strap.');
+    return;
+  }
+  HR.glitch = 0; HR.bpm = bpm; HR.at = now;
+  HR.hist.push([Date.now(), bpm]); if (HR.hist.length > 900) HR.hist.shift();
+  hrShow(); hrCheck(now);
+}
+// sugestie: peste 95% din pulsul maxim estimat, mai mult de 15 secunde, în timpul exercițiului
+function hrCheck(now) {
+  const m = hrMax(); if (!m || !$('app').classList.contains('on') || !$('rest').hidden) { HR.highSince = 0; return; }
+  if (HR.bpm >= .95 * m) {
+    HR.highSince = HR.highSince || now;
+    if (now - HR.highSince > 15000 && now - HR.highSaid > 120000) { HR.highSaid = now; $('cue').textContent = SAY.hrHigh; speak(SAY.hrHigh); }
+  } else HR.highSince = 0;
+}
+// pauza dintre seturi: dacă pulsul e încă sus (peste 75% din maxim), mai adăugăm 20 s, de cel mult 2 ori
+function hrExtendRest() {
+  const m = hrMax();
+  if (!hrOn() || !m || HR.bpm <= .75 * m || (HR.ext || 0) >= 2) return false;
+  HR.ext = (HR.ext || 0) + 1; speak(SAY.hrRest); return true;
+}
+// revenirea pulsului în primul minut după antrenament (Cole et al., 1999)
+function hrRecovery() {
+  const box = $('sumHr');
+  if (!hrOn()) { box.hidden = true; return; }
+  const since = Date.now() - 60000, recent = HR.hist.filter(h => h[0] > since).map(h => h[1]);
+  const peak = Math.max(HR.bpm, ...recent), m = hrMax();
+  box.hidden = false; let left = 60;
+  box.textContent = t('Măsor cum îți revine pulsul… ', 'Measuring your heart-rate recovery… ') + left + ' s';
+  clearInterval(hrRecovery.tm);
+  hrRecovery.tm = setInterval(() => {
+    left--;
+    if (left > 0) { box.textContent = t('Măsor cum îți revine pulsul… ', 'Measuring your heart-rate recovery… ') + left + ' s'; return; }
+    clearInterval(hrRecovery.tm);
+    if (!hrOn()) { box.hidden = true; return; }
+    const drop = peak - HR.bpm;
+    let txt = t('Pulsul a coborât cu ' + drop + ' bătăi în primul minut (de la ' + peak + ' la ' + HR.bpm + ').', 'Your heart rate dropped ' + drop + ' beats in the first minute (from ' + peak + ' to ' + HR.bpm + ').');
+    if (m && peak >= .85 * m) txt += drop > 12
+      ? t(' O revenire bună.', ' A good recovery.')
+      : t(' În studii, după un efort aproape maxim, o scădere de peste 12 bătăi e considerată normală. O singură măsurătoare nu înseamnă nimic, dar dacă vezi des valori mai mici, merită să vorbești cu un medic.', ' In studies, after near-maximal effort a drop of more than 12 beats is considered normal. One reading means nothing on its own, but if you often see lower values, it\u2019s worth talking to a doctor.');
+    box.textContent = txt;
+  }, 1000);
+}
+$('hrBtn').onclick = hrConnect;
+$('unwell').onclick = () => {
+  clearInterval(restTimer); $('rest').hidden = true;
+  if (W) { W = null; }
+  S.done = true; speechSynthesis.cancel(); if (playing) playing.pause();
+  $('unwellBox').hidden = false;
+};
+$('unwellClose').onclick = () => { $('unwellBox').hidden = true; };
+setInterval(hrShow, 2000);
+/* =====================================================================
    CALIBRARE — primele 3 repetări învață corpul tău
    (amplitudinea ta; greșelile care apar la fiecare repetare atentă le poți opri tu)
    ===================================================================== */
@@ -1383,12 +1521,14 @@ function drawProfile() {
     };
   });
   $('eqQ').hidden = p.place === 'gym';
+  $('ageIn').value = AGE || '';
   show('profile');
   riseIn(document.querySelectorAll('#profile h1, #profile > .mut')); dealIn(document.querySelectorAll('#profile .q, #profile > .row'));
 }
 $('profBack').onclick = () => history.back();
 $('saveProfile').onclick = () => {
   const val = k => [...document.querySelectorAll('#profile [data-k="' + k + '"] .chip.on')].map(b => b.dataset.v);
+  setAge(parseInt($('ageIn').value));
   prof = { goal: val('goal')[0] || 'tone', level: val('level')[0] || 'beg', place: val('place')[0] || 'home', eq: val('eq') };
   saveProf(); drawCard(); seed = 0; openPlan();
 };
@@ -1603,6 +1743,10 @@ const SOURCES = [
    t('Coatele îndoite cel puțin la 90°, pieptul aproape de podea, corpul drept de la cap la călcâie, fără șoldul lăsat.',
      'Elbows bent to at least 90°, chest close to the floor, body straight from head to heels, no sagging hips.'),
    'NASM Exercise Library: Push-Up · NASM Guide to Push-Ups: Form and Technique.'],
+  [t('Pulsul', 'Heart rate'),
+   t('Pulsul maxim e estimat cu formula Tanaka (208 − 0,7 × vârsta). Zonele urmează clasificarea ACSM a intensității după procentul din pulsul maxim. Aplicația îți sugerează să încetinești peste 95% din maxim, prelungește pauza dacă pulsul e încă sus și îți arată cât coboară pulsul în primul minut după antrenament. Nu detectează aritmii și nu pune diagnostice: asta ar face-o dispozitiv medical. Dacă ai durere în piept, amețeală, palpitații sau lipsă de aer, oprește-te și cere ajutor medical.',
+     'Maximum heart rate is estimated with the Tanaka formula (208 − 0.7 × age). Zones follow the ACSM intensity categories by percentage of maximum. The app suggests slowing down above 95% of max, extends your rest if your heart rate is still high, and shows how much it drops in the first minute after a workout. It does not detect arrhythmias or make diagnoses: that would make it a medical device. If you have chest pain, dizziness, palpitations or shortness of breath, stop and seek medical help.'),
+   'Tanaka H., Monahan K.D., Seals D.R. (2001). Age-predicted maximal heart rate revisited. J Am Coll Cardiol 37(1):153–6. · ACSM’s Guidelines for Exercise Testing and Prescription. · Cole C.R. et al. (1999). Heart-rate recovery immediately after exercise as a predictor of mortality. N Engl J Med 341:1351–7. · MDCG 2019-11, Guidance on Qualification and Classification of Software, Regulation (EU) 2017/745.'],
   [t('Cât de precisă e camera', 'How accurate the camera is'),
    t('Studiile arată că detecția din imagine (MediaPipe) măsoară unghiul genunchiului din profil cu o eroare medie de aproximativ 7°, mai mare pe un singur picior. De aceea aplicația lasă o marjă de toleranță și te corectează doar dacă greșeala se vede clar și se repetă. Corecturile sunt un ghid de antrenament, nu o evaluare medicală.',
      'Studies show camera-based detection (MediaPipe) measures the knee angle from the side with an average error of about 7°, more when standing on one leg. So the app leaves a margin of tolerance and only corrects you when a mistake is clear and repeated. The feedback is training guidance, not a medical assessment.'),
@@ -1646,12 +1790,13 @@ function setDone() {
   const next = lastSet ? plan[W.i + 1] : it;
   $('restNext').textContent = lastSet ? t('Urmează: ', 'Next: ') + next.ex.name : t('Urmează setul ', 'Next: set ') + (W.set + 1) + t(' din ', ' of ') + it.sets;
   let left = lastSet ? Math.max(it.rest, 20) : it.rest;
-  $('restT').textContent = left; $('rest').hidden = false;
+  $('restT').textContent = left; $('rest').hidden = false; HR.ext = 0;
+  $('restHr').textContent = hrOn() ? hrTxt() : '';
   clearInterval(restTimer);
   restTimer = setInterval(() => {
     left--; $('restT').textContent = left;
     if (left === 3 && !lastSet) speak(SAY.restEnd);
-    if (left <= 0) endRest(lastSet);
+    if (left <= 0) { if (hrExtendRest()) { left = 20; $('restT').textContent = left; return; } endRest(lastSet); }
   }, 1000);
   $('restSkip').onclick = () => endRest(lastSet);
 }
@@ -1668,7 +1813,7 @@ function finishWorkout() {
   $('sumStats').innerHTML = '<div class="glass"><b>' + plan.length + '</b><span>' + t('exerciții', 'exercises') + '</span></div><div class="glass"><b>' + total + '</b><span>' + t('repetări', 'reps') + '</span></div><div class="glass"><b>' + avg + '</b><span>' + t('formă medie', 'avg form') + '</span></div>';
   const by = {}; for (const l of log) (by[l.name] = by[l.name] || []).push(l);
   $('sumList').innerHTML = Object.entries(by).map(([n, ls]) => '<li><div><b>' + n + '</b><small>' + ls.map(l => l.done).join(' · ') + '</small></div><span>' + t('formă ', 'form ') + (ls[0].score != null ? Math.round(ls.reduce((t, l) => t + (l.score || 0), 0) / ls.length) : '–') + '</span></li>').join('');
-  W = null; show('summary');
+  W = null; show('summary'); hrRecovery();
   riseIn(document.querySelectorAll('#summary h1')); dealIn([...$('sumStats').children, ...$('sumList').children]);
 }
 $('sumDone').onclick = () => { drawCard(); show('menu'); };
