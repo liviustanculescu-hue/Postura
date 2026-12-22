@@ -8,9 +8,10 @@
 <meta name="apple-mobile-web-app-title" content="Postura Fit">
 <meta name="description" content="Antrenor AI care îți corectează live forma la exerciții, prin camera telefonului.">
 <meta name="theme-color" content="#170f3a">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..800&display=swap" rel="stylesheet">
 <script defer src="3d/body3d.js"></script>
 <style>
+@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(font/outfit-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(font/outfit.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--bg:#170f3a;--ink:#fff;--mut:#c3b9e8;--ok:#ffc145;--ok2:#ffc145;--bad:#ff7d8a;
   --glass:#241858;--glass2:#352770;--line:#3f3080;--blur:none}
 *{box-sizing:border-box;min-width:0}
@@ -111,6 +112,7 @@ h2{font:700 20px Outfit,sans-serif;color:var(--ink);margin:18px 2px 0}
   <div id="planCard"></div>
   <h2 data-en="All exercises">Toate exercițiile</h2>
   <div id="list" class="cats"></div>
+  <p id="offline" hidden></p>
   <button class="srclink" id="srcOpen" data-en="What it's based on · sources">Pe ce se bazează · surse</button>
 </section>
 
@@ -253,6 +255,7 @@ video{display:none}
 #score b{display:block;font:800 34px/1 Outfit,sans-serif;color:#fff;margin-top:2px}
 #cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));transition:bottom .35s cubic-bezier(.3,.7,.3,1);width:max-content;max-width:calc(100% - 24px);text-wrap:balance;text-align:center;font:800 24px/1.15 Outfit,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
 #cue:empty{display:none}
+#offline{margin:18px 0 0;text-align:center;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
 #setup{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(290px,calc(100% - 40px));padding:20px 22px;border-radius:26px;pointer-events:none}
 #setup[hidden]{display:none}
 #setup ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -348,7 +351,7 @@ video{display:none}
   <div id="tapHint" data-en="Tap the screen for the menu">Atinge ecranul pentru meniu</div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<script src="pose/pose.js"></script>
 <script>
 {
 /* ---------- limba: română sau engleză ---------- */
@@ -1133,7 +1136,7 @@ function features(L, W, H) {
    ===================================================================== */
 let paused = false;
 function onResults(r) {
-  lastRes = performance.now();
+  lastRes = performance.now(); poseReady = true;
   const W = v.videoWidth || 640, H = v.videoHeight || 480;
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   if (off.width !== W) { off.width = red.width = W; off.height = red.height = H; }
@@ -1975,9 +1978,10 @@ riseIn(document.querySelectorAll('#planCard .hero'));
 /* =====================================================================
    PORNIRE
    ===================================================================== */
-let pose, lastRes = 0;
+let pose, lastRes = 0, poseReady = false;
 function makePose() {
-  const p = new Pose({ locateFile: f => 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/' + f });
+  poseReady = false;
+  const p = new Pose({ locateFile: f => 'pose/' + f });
   p.setOptions({ modelComplexity: 1, smoothLandmarks: true, enableSegmentation: true, smoothSegmentation: true, minDetectionConfidence: .5, minTrackingConfidence: .5 });
   p.onResults(onResults);
   return p;
@@ -2007,7 +2011,7 @@ function loop() {
   if (v.currentTime !== lastVT) { lastVT = v.currentTime; vtSince = now; }
   else if (now - vtSince > 3000 && $('app').classList.contains('on')) { vtSince = now; startCam().catch(() => {}); }
   if (busy) {
-    if (now - busySince > 2500) {           // analiza s-a blocat: o luăm de la capăt
+    if (now - busySince > (poseReady ? 2500 : 45000)) {   // analiza s-a blocat: o luăm de la capăt (la pornire are nevoie de timp să se încarce)
       busy = false; stalls++;
       const old = pose; pose = makePose(); try { old.close(); } catch (e) {}
     }
@@ -2057,6 +2061,20 @@ new MutationObserver(() => { const on = $('app').classList.contains('on'); if (o
 $('langRo').classList.toggle('on', !EN); $('langEn').classList.toggle('on', EN);
 for (const [id, l] of [['langRo', 'ro'], ['langEn', 'en']]) $(id).onclick = () => { if (l === LANG) return; try { localStorage.setItem('postura.lang', l); } catch (e) {} location.reload(); };
 $('dbgBtn').onclick = () => { dbgOn = !dbgOn; $('dbg').hidden = !dbgOn; $('dbgBtn').classList.toggle('on', dbgOn); };
+
+/* ---------- fără internet: totul se păstrează pe telefon după prima deschidere ---------- */
+if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
+  const sw = navigator.serviceWorker, had = !!sw.controller; let stale = false;
+  const say = x => { $('offline').hidden = false; $('offline').textContent = x >= 1 ? t('Merge și fără internet', 'Works offline') : x < 0 ? t('Pentru folosire fără internet, redeschide aplicația cu o conexiune bună', 'To use it offline, reopen the app on a good connection')
+    : (had ? t('Se descarcă actualizarea: ', 'Downloading update: ') : t('Se pregătește pentru folosire fără internet: ', 'Getting ready for offline use: ')) + Math.floor(x * 100) + '%'; };
+  if (had) say(1);
+  sw.addEventListener('message', e => { if (e.data && 'offline' in e.data) say(e.data.offline); });
+  // versiune nouă: se aplică singură, dar niciodată în timpul unui antrenament
+  const apply = () => { if (stale && cur === 'menu' && !W) { stale = false; location.reload(); } };
+  sw.addEventListener('controllerchange', () => { say(1); if (had) { stale = true; apply(); } });
+  new MutationObserver(apply).observe($('menu'), { attributes: true, attributeFilter: ['class'] });
+  addEventListener('load', () => { sw.register('sw.js').catch(() => {}); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); });
+}
 }
 </script>
 </body>
