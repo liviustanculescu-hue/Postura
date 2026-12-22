@@ -1050,22 +1050,45 @@ EX.push(
    cues: ['Banda în jurul gleznelor, abdomenul strâns', 'Du piciorul dinspre cameră în spate, întins', 'Strânge fesierul sus, fără să arcuiești spatele', 'Coboară încet. La jumătate, întoarce-te pe partea cealaltă'] },
  { ...by('bridge'), id: 'bandbridge', as: 'bridge', gear: 'knee', cat: 'Benzi elastice', name: 'Pod fesier cu banda',
    cues: ['Banda deasupra genunchilor, tălpile pe podea', 'Împinge ușor genunchii în afară, contra benzii', 'Ridică șoldul și strânge fesierii o secundă', 'Coboară controlat'] },
- { ...by('squat'), id: 'bbsquat', gear: 'barback', cat: 'Halteră și bară', name: 'Genuflexiuni cu haltera', hard: true,
+ { ...by('squat'), id: 'bbsquat', gear: 'barback', cat: 'Halteră', name: 'Genuflexiuni cu haltera', hard: true,
    cues: ['Bara pe partea de sus a spatelui, nu pe gât', 'Picioarele la lățimea umerilor, abdomenul strâns', 'Coboară până la paralel, pieptul sus', 'Urcă prin toată talpa. Folosește un suport cu siguranțe'],
    keys: [{ s: 90, t: 90, o: 90, a: -120, f: 70 }, { s: 62, t: 178, o: 50, a: -150, f: 40 }], fkeys: by('squat').fkeys.map(k => ({ ...k, ua: 42, fa: 168 })) },
- { ...by('rdl'), id: 'bbrdl', gear: 'bar', cat: 'Halteră și bară', name: 'Îndreptări românești cu haltera',
+ { ...by('rdl'), id: 'bbrdl', gear: 'bar', cat: 'Halteră', name: 'Îndreptări românești cu haltera',
    cues: ['Bara lângă coapse, genunchii ușor îndoiți', 'Împinge șoldul în spate, cu spatele drept', 'Bara alunecă aproape de picioare', 'Urcă strângând fesierii'] },
- { ...by('dbrow'), id: 'bbrow', as: 'dbrow', gear: 'bar', cat: 'Halteră și bară', name: 'Ramat cu haltera',
+ { ...by('dbrow'), id: 'bbrow', as: 'dbrow', gear: 'bar', cat: 'Halteră', name: 'Ramat cu haltera',
    cues: ['Aplecat din șold, spatele drept', 'Bara atârnă sub umeri, prinsă mai larg decât umerii', 'Trage bara spre buric, coatele pe lângă corp', 'Coboară controlat'] },
- { ...by('press'), id: 'bbpress', gear: 'bar', cat: 'Halteră și bară', name: 'Presă cu haltera', hard: true,
+ { ...by('press'), id: 'bbpress', gear: 'bar', cat: 'Halteră', name: 'Presă cu haltera', hard: true,
    cues: ['Bara la nivelul claviculelor', 'Împinge drept în sus până la brațele întinse', 'Abdomenul și fesierii strânși', 'Coboară controlat la piept'],
    fkeys: [{ st: .1, hh: .52, kh: .26, ko: 0, ua: 48, fa: 172, th: .3 }, { st: .1, hh: .52, kh: .26, ko: 0, ua: 166, fa: 176, th: .3 }] },
- { id: 'pullup', cat: 'Halteră și bară', name: 'Tracțiuni la bară', type: 'reps', view: 'any', need: 'arms', gear: 'bar', hard: true, th: [.4, .2, .65],
+ { id: 'pullup', cat: 'Bară și paralele', name: 'Tracțiuni la bară', type: 'reps', view: 'any', need: 'arms', gear: 'bar', hard: true, th: [.4, .2, .65],
    metric: F => F.P(F.s.wr).y > F.P(F.s.sh).y ? -1 : (150 - F.elbow) / 85,
    place: 'Telefonul la nivelul pieptului, la 2–3 m. Să se vadă bara și șoldul.',
    cues: ['Prinde bara puțin mai larg decât umerii', 'Trage coatele în jos, spre coaste', 'Urcă până când bărbia trece de bară', 'Coboară controlat, până la brațele întinse'],
    fkeys: [{ st: .06, hh: .52, kh: .26, ko: 0, ua: 166, fa: 176, th: .3 }, { st: .06, hh: .52, kh: .26, ko: 0, ua: 40, fa: 172, th: .3 }],
    track(F, st) { st.up = Math.max(st.up ?? -9, (F.P(F.s.wr).y - F.P(0).y) / (F.arm || 1)); }, judge(st) { return st.up < -.12 ? ['pullHigh'] : []; } },
+ // parc: bară și paralele
+ { id: 'dips', cat: 'Bară și paralele', name: 'Flotări la paralele', type: 'reps', view: 'side', need: 'arms', hard: true, th: [.35, .15, .6], minDur: 700,
+   metric: F => F.P(F.s.wr).y <= F.P(F.s.el).y ? -1 : (165 - F.elbow) / 75,
+   place: 'Telefonul la nivelul pieptului, din profil, la 2–3 m. Să te vadă de la cap la genunchi.',
+   cues: ['Sprijin pe brațe întinse, umerii departe de urechi', 'Coboară încet, trunchiul ușor aplecat înainte', 'Oprește-te când coatele ajung la unghi drept', 'Împinge până la brațele întinse'],
+   keys: [{ s: 38, t: 95, o: 86, a: -90, f: -90, ft: -50 }, { s: 30, t: 100, o: 68, a: -178, f: -90, ft: -50 }],
+   track(F, st) { st.el = Math.min(st.el ?? 180, F.elbow); }, judge(st) { return st.el > 112 ? ['hingeDeep'] : []; } },
+ { id: 'dipsup', cat: 'Bară și paralele', name: 'Sprijin la paralele', type: 'hold', hold: 15, view: 'side', need: 'arms', easy: true,
+   place: 'Telefonul la nivelul pieptului, din profil, la 2–3 m.',
+   cues: ['Urcă în sprijin, cu brațele întinse', 'Împinge umerii în jos, departe de urechi', 'Genunchii îndoiți, corpul nemișcat', 'Respiră și coboară controlat'],
+   keys: [{ s: 38, t: 95, o: 86, a: -90, f: -90, ft: -50 }],
+   inPos: F => F.elbow > 145 && F.P(F.s.wr).y > F.P(F.s.el).y && F.knee < 155 && F.lean < 35, check: () => null },
+ { id: 'kneeraise', cat: 'Bară și paralele', name: 'Ridicări de genunchi la bară', type: 'reps', view: 'side', need: 'body', th: [.35, .15, .65], minDur: 700,
+   metric: F => F.P(F.s.wr).y > F.P(F.s.sh).y ? -1 : (170 - F.hipA) / 75,
+   place: 'Telefonul la nivelul șoldului, din profil, la 3 m. Să se vadă bara și picioarele.',
+   cues: ['Atârnă de bară, cu brațele întinse', 'Ridică genunchii până la nivelul șoldului', 'Fără să te legeni', 'Coboară picioarele încet'],
+   keys: [{ s: 86, t: 90, o: 90, a: 90, f: 90, ft: -60 }, { s: 92, t: 184, o: 98, a: 88, f: 90, ft: -50 }],
+   track(F, st, m) { st.m = Math.max(st.m ?? 0, m); }, judge(st) { return st.m < .85 ? ['kneeHigh'] : []; } },
+ { id: 'deadhang', cat: 'Bară și paralele', name: 'Atârnat la bară', type: 'hold', hold: 20, view: 'any', need: 'arms', easy: true,
+   place: 'Telefonul la nivelul pieptului, la 2–3 m. Să se vadă bara și șoldul.',
+   cues: ['Prinde bara puțin mai larg decât umerii', 'Atârnă cu brațele întinse', 'Trage ușor umerii în jos, departe de urechi', 'Respiră și coboară controlat, fără să sari'],
+   fkeys: [{ st: .06, hh: .52, kh: .26, ko: 0, ua: 166, fa: 176, th: .3 }],
+   inPos: F => F.elbow > 140 && F.P(F.s.wr).y < F.P(F.s.sh).y - .3 * F.arm, check: () => null },
  { id: 'downdog', cat: 'Stretching', name: 'Câinele cu fața în jos', type: 'hold', hold: 30, view: 'side', lying: true, need: 'body',
    place: 'Telefonul pe podea, din profil, la 2 m.',
    cues: ['Din patru labe, ridică șoldul sus', 'Corpul ca un V întors, brațele întinse', 'Împinge pieptul spre coapse', 'Lasă călcâiele spre podea, respiră adânc'],
@@ -1090,6 +1113,10 @@ EX.push(
 /* =====================================================================
    ENGLISH — exercises, voice phrases and corrections
    ===================================================================== */
+{ const P = EX.find(e => e.id === 'pullup'); EX.splice(EX.indexOf(P) + 1, 0,
+  { ...P, id: 'chinup', name: 'Tracțiuni cu palmele spre tine', cues: ['Prinde bara la lățimea umerilor, palmele spre tine', 'Trage coatele în jos, pe lângă corp', 'Urcă până când bărbia trece de bară', 'Coboară controlat, până la brațele întinse'],
+    fkeys: [{ ...P.fkeys[0], ua: 174, fa: 178 }, { ...P.fkeys[1], ua: 22, fa: 178 }] },
+  { ...P, id: 'pullband', hard: false, name: 'Tracțiuni ajutate cu banda', cues: ['Leagă banda de bară și pune talpa sau genunchiul în ea', 'Trage coatele în jos, spre coaste', 'Urcă până când bărbia trece de bară', 'Coboară controlat și ieși din bandă cu grijă'] }); }
 const EN_EX = {
   pushknee: { name: 'Knee push-ups', place: 'Phone on the floor, side-on, 2 m away. Put something soft under your knees.', cues: ['Hands under shoulders, knees on the floor', 'Shoulders, hips and knees in one line', 'Lower your chest close to the floor', 'Push until your arms are straight'] },
   pushwall: { name: 'Wall push-ups', place: 'Phone at chest height, side-on, 2 m from you and the wall.', cues: ["Stand an arm's length from the wall, palms at shoulder height", 'Body straight from head to heels', 'Bring your chest to the wall, elbows down', 'Push until your arms are straight'] },
@@ -1116,6 +1143,12 @@ const EN_EX = {
   bbrdl: { name: 'Barbell Romanian deadlift', cues: ['Bar at your thighs, knees slightly bent', 'Push your hips back, back flat', 'Keep the bar close to your legs', 'Come up squeezing your glutes'] },
   bbrow: { name: 'Barbell row', cues: ['Hinge at the hips, back flat', 'Bar hanging under your shoulders, grip wider than shoulders', 'Pull the bar to your navel, elbows close', 'Lower with control'] },
   bbpress: { name: 'Barbell overhead press', cues: ['Bar at collarbone height', 'Press straight up until your arms are locked out', 'Abs and glutes tight', 'Lower with control to your chest'] },
+  chinup: { name: 'Chin-ups', place: 'Phone at chest height, 2–3 m away. The bar and your hips should be visible.', cues: ['Grip the bar at shoulder width, palms facing you', 'Pull your elbows down along your sides', 'Rise until your chin clears the bar', 'Lower with control until your arms are straight'] },
+  pullband: { name: 'Band-assisted pull-ups', place: 'Phone at chest height, 2–3 m away. The bar and your hips should be visible.', cues: ['Loop the band on the bar and put a foot or knee in it', 'Pull your elbows down toward your ribs', 'Rise until your chin clears the bar', 'Lower with control and step out of the band carefully'] },
+  dips: { name: 'Parallel bar dips', place: 'Phone at chest height, side-on, 2–3 m away. Head to knees in view.', cues: ['Support yourself on straight arms, shoulders away from ears', 'Lower slowly, leaning slightly forward', 'Stop when your elbows reach a right angle', 'Push up until your arms are straight'] },
+  dipsup: { name: 'Dip bar support hold', place: 'Phone at chest height, side-on, 2–3 m away.', cues: ['Press up onto straight arms', 'Push your shoulders down, away from your ears', 'Knees bent, body still', 'Breathe and come down with control'] },
+  kneeraise: { name: 'Hanging knee raises', place: 'Phone at hip height, side-on, 3 m away. The bar and your legs should be visible.', cues: ['Hang from the bar with straight arms', 'Lift your knees to hip height', "Don't swing", 'Lower your legs slowly'] },
+  deadhang: { name: 'Dead hang', place: 'Phone at chest height, 2–3 m away. The bar and your hips should be visible.', cues: ['Grip the bar slightly wider than your shoulders', 'Hang with straight arms', 'Pull your shoulders slightly down, away from your ears', "Breathe and come down with control, don't jump off"] },
   pullup: { name: 'Pull-ups', place: 'Phone at chest height, 2–3 m away. The bar and your hips should be visible.', cues: ['Grip the bar slightly wider than your shoulders', 'Pull your elbows down toward your ribs', 'Rise until your chin clears the bar', 'Lower with control until your arms are straight'] },
   downdog: { name: 'Downward dog', place: 'Phone on the floor, side-on, 2 m away.', cues: ['From all fours, lift your hips high', 'Body like an upside-down V, arms straight', 'Press your chest toward your thighs', 'Let your heels sink toward the floor, breathe deeply'] },
   fold: { name: 'Standing forward fold', place: 'Phone at hip height, side-on.', cues: ['Feet hip width apart', 'Fold from your hips, let your head hang', 'A slight bend in the knees is fine', 'Breathe deeply, no bouncing'] },
@@ -1254,7 +1287,8 @@ const CAT = {
   'Placă de flotări': ['Push-up board', '#b79bff', '<rect x="3" y="14" width="18" height="4" rx="1"/><path d="M7 14v-3h3v3M14 14v-3h3v3"/>'],
   'Roată abdominală': ['Ab wheel', '#ff6d9a', '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M2 12h3M19 12h3"/>'],
   'Benzi elastice': ['Resistance bands', '#ffc145', '<path d="M4 6c4 0 4 12 8 12s4-12 8-12"/>'],
-  'Halteră și bară': ['Barbell & pull-up bar', '#b79bff', '<path d="M2 12h20M5 7v10M8 5v14M16 5v14M19 7v10"/>'],
+  'Bară și paralele': ['Pull-up & dip bars', '#ffc145', '<path d="M3 4h18M7 4v5M17 4v5M4 14h7M13 14h7M5 14v7M19 14v7"/>'],
+  'Halteră': ['Barbell', '#b79bff', '<path d="M2 12h20M5 7v10M8 5v14M16 5v14M19 7v10"/>'],
   'Stretching': ['Stretching', '#ff6d9a', '<circle cx="15" cy="4.5" r="2"/><path d="M14 7l-3 6 4 3v5M11 13l-6 2M14 7l4 4"/>']
 };
 const catName = c => EN ? (CAT[c] || [c])[0] : c;
@@ -1961,7 +1995,7 @@ const TAG = {
   pushknee: ['push', 'none'], pushwall: ['push', 'none'], wallsit: ['legs', 'none'], sidelunge: ['legs', 'none'], goodmorning: ['hinge', 'none'], crunch: ['core', 'none'], calfbw: ['calves', 'none'], standcrunch: ['core', 'none'],
   march: ['cardio', 'none'], highknees: ['cardio', 'none'], squatjump: ['cardio', 'none'], hundred: ['core', 'none'], birddog: ['core', 'none'], donkey: ['hip', 'none'], sidelying: ['hip', 'none'],
   dbfloor: ['push', 'gantere'], dbsumo: ['legs', 'gantere'], dbtwist: ['core', 'gantere'], bandabduct: ['hip', 'banda'], bandkick: ['hip', 'banda'], bandbridge: ['hinge', 'banda'],
-  bbsquat: ['legs', 'haltera'], bbrdl: ['hinge', 'haltera'], bbrow: ['pull', 'haltera'], bbpress: ['shoulders', 'haltera'], pullup: ['pull', 'bara'],
+  bbsquat: ['legs', 'haltera'], bbrdl: ['hinge', 'haltera'], bbrow: ['pull', 'haltera'], bbpress: ['shoulders', 'haltera'], pullup: ['pull', 'bara'], chinup: ['pull', 'bara'], pullband: ['pull', 'bara+banda'], deadhang: ['pull', 'bara'], kneeraise: ['core', 'bara'], dips: ['push', 'paralele'], dipsup: ['push', 'paralele'],
   downdog: ['stretch', 'none'], fold: ['stretch', 'none'], kneechest: ['stretch', 'none'], calfstretch: ['stretch', 'none']
 };
 const OPT = {
@@ -1971,15 +2005,15 @@ const OPT = {
   avoid: [['jump', t('Sărituri', 'Jumping')], ['noise', t('Zgomot, să nu deranjez', "Noise, so I don't disturb anyone")]],
   pain: [['knee', t('Genunchi', 'Knees')], ['back', t('Spate (zona lombară)', 'Lower back')], ['shoulder', t('Umeri', 'Shoulders')], ['wrist', t('Încheietura mâinii', 'Wrists')], ['neck', t('Gât', 'Neck')], ['ankle', t('Glezne', 'Ankles')]],
   body: [['m', t('Bărbat', 'Man')], ['f', t('Femeie', 'Woman')]],
-  place: [['home', t('Acasă', 'At home')], ['gym', t('La sală', 'At the gym')]],
-  eq: [['gantere', t('Gantere', 'Dumbbells')], ['kettlebell', t('Kettlebell / mâner cu discuri', 'Kettlebell / plate-loaded handle')], ['placa', t('Placă pentru flotări', 'Push-up board')], ['roata', t('Roată pentru abdomen', 'Ab wheel')], ['banda', t('Benzi elastice cu prindere de ușă', 'Resistance bands with door anchor')], ['haltera', t('Halteră', 'Barbell')], ['bara', t('Bară de tracțiuni', 'Pull-up bar')], ['saltea', t('Saltea', 'Mat')]]
+  place: [['home', t('Acasă', 'At home')], ['gym', t('La sală', 'At the gym')], ['park', t('În parc', 'At the park')]],
+  eq: [['gantere', t('Gantere', 'Dumbbells')], ['kettlebell', t('Kettlebell / mâner cu discuri', 'Kettlebell / plate-loaded handle')], ['placa', t('Placă pentru flotări', 'Push-up board')], ['roata', t('Roată pentru abdomen', 'Ab wheel')], ['banda', t('Benzi elastice cu prindere de ușă', 'Resistance bands with door anchor')], ['haltera', t('Halteră', 'Barbell')], ['bara', t('Bară de tracțiuni', 'Pull-up bar')], ['paralele', t('Paralele', 'Dip bars')], ['saltea', t('Saltea', 'Mat')]]
 };
 // zona aleasă → mușchii din corpul 3D
 const FOCUS = { glute: ['glute'], abs: ['abs', 'obl'], thigh: ['quad', 'ham'], inner: ['add'], arms: ['biceps', 'triceps'], shoulder: ['delt'], back: ['lat', 'trap', 'low'], chest: ['pec'] };
 const focusTxt = l => (l || prof.focus).map(k => OPT.focus.find(o => o[0] === k)[1].toLowerCase()).join(', ');
 const GOAL = { losetone: t('Slăbire și tonifiere', 'Weight loss & toning'), losemass: t('Slăbire și masă musculară', 'Weight loss & muscle gain'), tone: t('Tonifiere', 'Toning'), lose: t('Slăbire', 'Weight loss'), mass: t('Masă musculară', 'Muscle gain') };
 const LEVEL = { beg: t('începător', 'beginner'), mid: t('mediu', 'intermediate'), adv: t('avansat', 'advanced') };
-const WHERE = () => prof.place === 'gym' ? t('la sală', 'at the gym') : t('acasă', 'at home');
+const WHERE = () => ({ gym: t('la sală', 'at the gym'), park: t('în parc', 'at the park') })[placeNow()] || t('acasă', 'at home');
 let prof = null;
 try { prof = JSON.parse(localStorage.getItem('postura.profil')); } catch (e) {}
 const cleanProf = p => {
@@ -1994,21 +2028,24 @@ if (prof) prof = cleanProf(prof);
 const BLOCK = {
   knee: 'squat goblet bandsquat bbsquat sumo dbsumo lunge dblunge kblunge sidelunge wallsit squatjump jacks highknees climbers quad hipflexor childpose catcow birddog donkey pushknee calfstretch',
   back: 'wheelknee wheelwall wheelhold rdl kbdeadlift kbsldl swing kbswing1 goodmorning bbrdl bbrow dbrow kbrow kbclean bbsquat superman cobra legraise crunch hundred kbtwist dbtwist fold hamstring sidebend squatjump goblet',
-  shoulder: 'pushback wheelknee wheelwall wheelhold press kbpress kbhold bbpress pushpike pushup pushwide pushnarrow handplank downdog climbers lateral bandlateral frontraise dbtri jacks stepjack pullup facepull kbclean sideplank bbsquat superman birddog sidebend',
-  wrist: 'pushback pushup pushknee pushwide pushnarrow pushpike handplank climbers catcow birddog donkey cobra downdog bbpress kbpress kbhold kbclean',
+  shoulder: 'dips dipsup chinup pullband deadhang kneeraise pushback wheelknee wheelwall wheelhold press kbpress kbhold bbpress pushpike pushup pushwide pushnarrow handplank downdog climbers lateral bandlateral frontraise dbtri jacks stepjack pullup facepull kbclean sideplank bbsquat superman birddog sidebend',
+  wrist: 'dips dipsup pushback pushup pushknee pushwide pushnarrow pushpike handplank climbers catcow birddog donkey cobra downdog bbpress kbpress kbhold kbclean',
   neck: 'crunch hundred bbsquat bbpress kbhold superman cobra pushpike downdog',
   ankle: 'jacks squatjump highknees calf calfbw lunge dblunge kblunge sidelunge climbers calfstretch pushpike downdog'
 };
 for (const k in BLOCK) BLOCK[k] = new Set(BLOCK[k].split(' '));
 by('jacks').jump = true;
 // variante ale aceleiași mișcări: cel mult una pe antrenament, dacă există altceva
-const FAM = {}; 'abduct sidelying bandabduct|kickback bandkick donkey|bridge bandbridge|squat goblet bandsquat bbsquat squatjump wallsit|sumo dbsumo|lunge dblunge kblunge|pushup pushknee pushwall pushwide pushback|wheelknee wheelwall|dbfloor kbfloor bandpress|rdl bbrdl kbdeadlift kbsldl goodmorning|swing kbswing1|dbrow kbrow bbrow bandrow|press kbpress bbpress|lateral bandlateral|curl bandcurl hammer|pushdown dbtri|plank handplank wheelhold|kbtwist dbtwist|crunch hundred legraise|march highknees standcrunch|jacks stepjack|calf calfbw|superman birddog'.split('|').forEach((g, i) => g.split(' ').forEach(id => { FAM[id] = i; }));
+const FAM = {}; 'abduct sidelying bandabduct|kickback bandkick donkey|bridge bandbridge|squat goblet bandsquat bbsquat squatjump wallsit|sumo dbsumo|lunge dblunge kblunge|pushup pushknee pushwall pushwide pushback|wheelknee wheelwall|dbfloor kbfloor bandpress|rdl bbrdl kbdeadlift kbsldl goodmorning|swing kbswing1|dbrow kbrow bbrow bandrow|press kbpress bbpress|lateral bandlateral|curl bandcurl hammer|pushdown dbtri|plank handplank wheelhold|kbtwist dbtwist|crunch hundred legraise kneeraise|pullup chinup pullband deadhang|dips dipsup|march highknees standcrunch|jacks stepjack|calf calfbw|superman birddog'.split('|').forEach((g, i) => g.split(' ').forEach(id => { FAM[id] = i; }));
 const newFam = (e, ids) => FAM[e.id] == null || !ids.some(x => FAM[x] === FAM[e.id]);
 const painOf = e => prof ? prof.pain.filter(k => BLOCK[k].has(e.id)) : [];
 const painTxt = l => l.map(k => OPT.pain.find(o => o[0] === k)[1].toLowerCase()).join(', ');
+// în parc: bară, paralele și benzile tale; fără exerciții întins pe jos sau la perete
+const placeNow = () => today.place || prof.place;
+const PARK_EQ = ['bara', 'paralele'], FLOOR = new Set('bridge crunch hundred superman birddog donkey sidelying legraise plank sideplank cobra childpose catcow butterfly kneechest hipflexor pushknee pushwall wallsit bandbridge fold downdog'.split(' '));
 const NOISE = new Set('jacks squatjump highknees climbers swing kbswing1 kbclean kbdeadlift'.split(' '));
 const quiet = () => prof.avoid.includes('noise') || !!today.quiet;
-const fits = e => !painOf(e).length && !(quiet() && NOISE.has(e.id)) && !(e.jump && noJump()) && !(e.hard && prof.level === 'beg') && !(e.easy && prof.level === 'adv');
+const fits = e => !painOf(e).length && !(prof && placeNow() === 'park' && FLOOR.has(e.id)) && !(quiet() && NOISE.has(e.id)) && !(e.jump && noJump()) && !(e.hard && prof.level === 'beg') && !(e.easy && prof.level === 'adv');
 // greutatea dorită: verificată întâi, folosită doar dacă e o țintă sănătoasă
 const nr = x => String(Math.round(x * 10) / 10).replace('.', EN ? '.' : ',');
 function weightPlan(now, goal, cm) {
@@ -2077,9 +2114,9 @@ function heroStats() {
 // în lista mare: ce echipament îți lipsește pentru fiecare exercițiu
 function markEq() {
   for (const b of document.querySelectorAll('#list .ex')) {
-    const eq = [].concat(TAG[b.dataset.id][1]), miss = prof && !has(eq); b.classList.toggle('miss', !!miss);
+    const eq = [].concat(TAG[b.dataset.id][1]), miss = prof && !has(eq, true); b.classList.toggle('miss', !!miss);
     let s = b.querySelector('.nd'); if (!s) { s = document.createElement('span'); s.className = 'nd'; b.lastElementChild.append(s); }
-    s.textContent = miss ? t('Îți trebuie: ', 'You need: ') + eq.map(k => OPT.eq.find(o => o[0] === k)[1].toLowerCase()).join(t(' sau ', ' or ')) : '';
+    s.textContent = miss ? t('Îți trebuie: ', 'You need: ') + eq.map(k => k.split('+').map(y => OPT.eq.find(o => o[0] === y)[1].toLowerCase()).join(' + ')).join(t(' sau ', ' or ')) : '';
   }
 }
 function drawCard() {
@@ -2182,11 +2219,16 @@ function pickFocus(n) {
   while (out.length < Math.min(n, 3) && later.length) out.push(later.shift());
   return out;
 }
-const has = eq => [].concat(eq).some(x => x === 'none' || prof.place === 'gym' || prof.eq.includes(x));
+const has = (eq, any) => { const pl = any ? prof.place : placeNow(), one = y => pl === 'gym' || (pl === 'park' ? PARK_EQ.includes(y) || (any || y === 'banda') && prof.eq.includes(y) : prof.eq.includes(y)); return [].concat(eq).some(x => x === 'none' || x.split('+').every(one)); };
 function pick(role, avoid, preferEq) {
   let c = EX.filter(e => TAG[e.id][0] === role && has(TAG[e.id][1]) && !avoid.includes(e.id) && fits(e));
   if (!c.length) return null;
   const nf = c.filter(e => newFam(e, avoid)); if (nf.length) c = nf;
+  // în parc: întâi bara și paralelele; la nivel mediu, tracțiunile încep cu ajutorul benzii
+  if (placeNow() === 'park') {
+    const w = c.filter(e => [].concat(TAG[e.id][1]).some(x => /bara|paralele/.test(x))); if (w.length && role !== 'core') c = w;
+    if (prof.level === 'mid' && c.some(e => e.id === 'pullband') && stepOf('pullband').step < 2) c = c.filter(e => e.id !== 'pullup' && e.id !== 'chinup');
+  }
   if (preferEq) { const w = c.filter(e => TAG[e.id][1] !== 'none'); if (w.length) c = w; }
   if (prof.level === 'beg' && c.some(e => e.easy) && stepOf('pushknee').step < 2) c = c.filter(e => e.easy || TAG[e.id][1] !== 'none');
   c.sort((a, b) => ago(a.id) - ago(b.id)); // varietate: întâi ce n-ai mai făcut de mult
@@ -2236,6 +2278,7 @@ function buildPlan() {
     }
   }
   if (prof.pain.length) notes.push(t('Am ocolit exercițiile care solicită mult: ' + painTxt(prof.pain) + '. Dacă ceva te doare, oprește-te.', 'I skipped exercises that load your ' + painTxt(prof.pain) + ' heavily. If something hurts, stop.'));
+  if (placeNow() === 'park') notes.push(t('Azi în parc: bară, paralele' + (prof.eq.includes('banda') ? ', benzile tale' : '') + ' și greutatea corpului. Nimic întins pe jos. Verifică întâi ca barele să fie uscate și stabile, iar pe frig încălzește-te mai mult.', 'At the park today: pull-up bar, dip bars' + (prof.eq.includes('banda') ? ', your bands' : '') + ' and bodyweight. No lying on the ground. Check first that the bars are dry and steady, and warm up longer when it is cold.'));
   if (quiet()) notes.push(t('Doar exerciții silențioase, fără sărituri și fără tropăit. Poți opri și vocea din butonul Voce.', 'Quiet exercises only, no jumping or stomping. You can also mute the voice with the Voice button.'));
   else if (noJump()) notes.push(t('Am ales variante fără sărituri, mai blânde cu genunchii și gleznele.', 'I picked no-jump versions, easier on your knees and ankles.'));
   for (const it of roles) {
@@ -2245,6 +2288,7 @@ function buildPlan() {
     if (e.perSide && role !== 'cardio') amt = 2 * Math.round(amt * .85);   // total pe ambele picioare
     // progresia personală la fiecare exercițiu
     const p = stepOf(e.id); let tag = '';
+    if (['pullup', 'chinup', 'dips'].includes(e.id)) amt *= .5; else if (['pullband', 'kneeraise', 'wheelknee'].includes(e.id)) amt *= .75;   // mai grele: mai puține repetări
     amt *= load;
     if (p.step) amt *= 1 + .12 * p.step;
     if (p.last > 0) { tag = t('mai greu azi', 'harder today'); notes.push(e.name + t(': ai făcut tot, cu formă bună, de două ori la rând, așa că azi e puțin mai greu.', ': you nailed it with good form twice in a row, so today is a bit harder.')); }
@@ -2310,14 +2354,16 @@ function openPlan(pr) {
     lastPart = it.part;
     return head + '<li><div><b>' + it.ex.name + '</b><small>' + t('pauză ', 'rest ') + it.rest + ' s' + (it.tag ? ' · <em style="color:#ffe0a0;font-style:normal">' + it.tag + '</em>' : '') + '</small></div><span>' + it.sets + ' × ' + amountTxt(it) + '</span></li>';
   }).join('');
-  $('planFocus').innerHTML = OPT.focus.map(([v, n]) => '<button class="chip' + (focusNow().includes(v) ? ' on' : '') + '" aria-pressed="' + focusNow().includes(v) + '" data-v="' + v + '">' + n + '</button>').join('') + '<button class="chip' + (quiet() ? ' on' : '') + '" aria-pressed="' + quiet() + '" data-v="quiet">' + t('Fără zgomot', 'Quiet') + '</button>';
+  $('planFocus').innerHTML = OPT.focus.map(([v, n]) => '<button class="chip' + (focusNow().includes(v) ? ' on' : '') + '" aria-pressed="' + focusNow().includes(v) + '" data-v="' + v + '">' + n + '</button>').join('') + '<button class="chip' + (quiet() ? ' on' : '') + '" aria-pressed="' + quiet() + '" data-v="quiet">' + t('Fără zgomot', 'Quiet') + '</button>'
+    + '<button class="chip' + (today.place ? ' on' : '') + '" aria-pressed="' + !!today.place + '" data-v="place">' + (prof.place === 'park' ? t('Azi acasă', 'At home today') : t('Azi în parc', 'At the park today')) + '</button>';
   $('planCoach').innerHTML = coachHTML(notes);
-  $('planNote').textContent = (prof.place === 'gym' ? t('La sală folosim deocamdată gantere, halteră, kettlebell, benzi și bara de tracțiuni, nu și aparate. ', 'At the gym we currently use dumbbells, barbell, kettlebells, bands and the pull-up bar, not machines yet. ') : '') + (plan.some(it => TAG[it.ex.id][1] !== 'none' && TAG[it.ex.id][1] !== 'placa') ? t('Greutatea sau banda: alege-o astfel încât ultimele 2 repetări să fie grele, dar curate. ', 'Weight or band: pick one where the last 2 reps are hard but clean. ') : '') + t('Fiecare repetare se numără doar dacă e făcută corect.', 'A rep only counts when it is done right.');
+  $('planNote').textContent = (placeNow() === 'park' ? t('Sprijină telefonul de rucsac sau de o sticlă, pe o bancă. Unde scrie „ușă”, prinde banda de un stâlp solid. ', 'Lean your phone against a backpack or bottle on a bench. Where it says door, anchor the band to a solid post. ') : '') + (placeNow() === 'gym' ? t('La sală folosim deocamdată gantere, halteră, kettlebell, benzi și bara de tracțiuni, nu și aparate. ', 'At the gym we currently use dumbbells, barbell, kettlebells, bands and the pull-up bar, not machines yet. ') : '') + (plan.some(it => TAG[it.ex.id][1] !== 'none' && TAG[it.ex.id][1] !== 'placa') ? t('Greutatea sau banda: alege-o astfel încât ultimele 2 repetări să fie grele, dar curate. ', 'Weight or band: pick one where the last 2 reps are hard but clean. ') : '') + t('Fiecare repetare se numără doar dacă e făcută corect.', 'A rep only counts when it is done right.');
   show('plan');
   riseIn([$('planMeta'), $('planTitle')]); dealIn([$('planCoach'), ...$('planList').children]); riseIn([$('planNote')]);
 }
 $('planFocus').onclick = e => {
   const b = e.target.closest('.chip'); if (!b) return; const v = b.dataset.v, y = scrollY;
+  if (v === 'place') { if (today.place) delete today.place; else today.place = prof.place === 'park' ? 'home' : 'park'; openPlan(prNow); scrollTo(0, y); return; }
   if (v === 'quiet') { if (quiet()) { delete today.quiet; if (prof.avoid.includes('noise')) { prof.avoid = prof.avoid.filter(x => x !== 'noise'); saveProf(); } } else today.quiet = true; openPlan(prNow); scrollTo(0, y); return; }
   if (today.focus) { today.focus = today.focus.includes(v) ? today.focus.filter(x => x !== v) : [...today.focus, v].slice(-3); if (!today.focus.length) delete today.focus; }
   else { prof.focus = prof.focus.includes(v) ? prof.focus.filter(x => x !== v) : [...prof.focus, v].slice(-3); saveProf(); drawCard(); }
@@ -2432,11 +2478,11 @@ const norm = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const WORDS = {
   focus: { glute: /\bfund|fesier|abductor|\bbuci|glute|booty|\bbutt\b/, abs: /abdomen|\babs\b|\bburt|patratel|\bbelly|\bcore\b|\btalie/, inner: /interior\w* (al )?coaps|adductor|inner thigh/, thigh: /coaps|picioare|cvadri|\blegs?\b|thigh/, arms: /\bbrat|biceps|triceps|\barms?\b/, shoulder: /\bumeri|\bumar|shoulder|delto/, back: /\bspate|dorsal|\bback\b/, chest: /\bpiept|pectoral|chest|\bpecs?\b/ },
   pain: { knee: /genunch|\bknee/, back: /spate|lombar|\bsale|\bsalele|\bback\b/, shoulder: /\bumar|\bumer|shoulder/, wrist: /incheietur|\bmain|\bmana|wrist|\bhand/, neck: /\bgat|ceafa|cervical|\bneck/, ankle: /glezn|ankle/ },
-  eq: { gantere: /ganter|dumbbell/, kettlebell: /kettlebell|girie/, placa: /placa|push-?up board/, roata: /\broat|ab wheel|roller/, banda: /\bbenzi|\bbanda|elastic|\bbands?\b/, haltera: /halter|barbell/, bara: /\bbara\b|tractiun|pull-?up bar/, saltea: /saltea|\bmat\b/ }
+  eq: { gantere: /ganter|dumbbell/, kettlebell: /kettlebell|girie/, placa: /placa|push-?up board/, roata: /\broat|ab wheel|roller/, banda: /\bbenzi|\bbanda|elastic|\bbands?\b/, haltera: /halter|barbell/, bara: /\bbara\b|tractiun|pull-?up bar/, paralele: /paralele|dip bars?|parallel bars?/, saltea: /saltea|\bmat\b/ }
 };
 const hitW = (m, q) => Object.keys(m).filter(k => m[k].test(q));
 const chatActs = { plan: [t('Vezi antrenamentul', 'See workout'), () => openPlan()], stats: [t('Progresul meu', 'My progress'), () => openStats()], prog: [t('Program pe săptămâni', 'Weekly program'), () => openProg()], prefs: [t('Preferințe', 'Preferences'), () => drawProfile()], list: [t('Toate exercițiile', 'All exercises'), () => { show('menu'); $('list').scrollIntoView(); }] };
-const SUG = () => EN ? ['Glutes, 15 minutes', 'My knee hurts', 'No jumping today', "I'm tired", 'Stretching, 10 minutes'] : ['Vreau fesieri, 15 minute', 'Mă doare genunchiul', 'Azi fără sărituri', 'Sunt obosit', 'Stretching, 10 minute'];
+const SUG = () => EN ? ['Glutes, 15 minutes', 'My knee hurts', 'At the park today', 'No jumping today', "I'm tired", 'Stretching, 10 minutes'] : ['Vreau fesieri, 15 minute', 'Mă doare genunchiul', 'Azi în parc', 'Azi fără sărituri', 'Sunt obosit', 'Stretching, 10 minute'];
 function bubble(who, text, acts) {
   const b = document.createElement('div'); b.className = 'b ' + who; b.textContent = text; $('chatLog').append(b);
   if (acts && acts.length) { const a = document.createElement('div'); a.className = 'acts'; for (const [tx, fn] of acts) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = tx; c.onclick = fn; a.append(c); } $('chatLog').append(a); }
@@ -2481,10 +2527,11 @@ function answer(raw) {
   else if (/mai greu|mai intens|harder|prea usor|too easy/.test(q)) { T.load = 1.2; wantPlan = true; done.push(t('Azi puțin mai greu.', 'A bit harder today.')); }
   if (T.stretch && !/stretch|intinder|mobilitat|relax/.test(q) && !/^\D*\d+\s*(de\s*)?min\w*\W*$/.test(q)) delete T.stretch;
   // setări care rămân
-  const eq = hitW(WORDS.eq, q), noEq = /fara (echipament|nimic|aparate)|nu am (echipament|nimic)|no equipment|bodyweight/.test(q);
+  const park = /\bparc(ul)?\b|\bpark\b|\bafara\b|outdoors?\b/.test(q); if (park) { T.place = 'park'; wantPlan = true; done.push(t('Azi în parc.', 'At the park today.')); }
+  const eq = hitW(WORDS.eq, q).filter(k => !(park && PARK_EQ.includes(k))), noEq = /fara (echipament|nimic|aparate)|nu am (echipament|nimic)|no equipment|bodyweight/.test(q);
   if (noEq) { prof.eq = []; prof.place = 'home'; changed = wantPlan = true; done.push(t('Doar cu greutatea corpului.', 'Bodyweight only.')); }
   else if (eq.length && /\bam\b|mi-am luat|cumparat|\bcu\b|\bi have|got|with/.test(q) && !findEx(q).some(e => norm(e.name) === q)) { prof.eq = [...new Set([...prof.eq, ...eq])]; changed = wantPlan = true; done.push(t('Folosesc și: ', 'Also using: ') + eq.map(k => OPT.eq.find(o => o[0] === k)[1].toLowerCase()).join(', ') + '.'); }
-  if (/\bla sala\b|at the gym/.test(q)) { prof.place = 'gym'; changed = wantPlan = true; done.push(t('Antrenament la sală.', 'Gym workout.')); } else if (/\bacasa\b|at home/.test(q)) { prof.place = 'home'; changed = wantPlan = true; done.push(t('Antrenament acasă.', 'Home workout.')); }
+  if (/\bla sala\b|at the gym/.test(q)) { delete T.place; prof.place = 'gym'; changed = wantPlan = true; done.push(t('Antrenament la sală.', 'Gym workout.')); } else if (/\bacasa\b|at home/.test(q)) { delete T.place; prof.place = 'home'; changed = wantPlan = true; done.push(t('Antrenament acasă.', 'Home workout.')); }
   const lose = /slabes|slabi\b|\bdau jos|lose weight|fat loss/.test(q), mass = /masa musculara|sa cresc|build muscle|bulk/.test(q), tone = /tonif|\btone\b|ton(ed|ing)/.test(q);
   if (lose || mass || tone) { prof.goal = (lose ? 'lose' : '') + (mass ? 'mass' : tone ? 'tone' : ''); changed = wantPlan = true; done.push(t('Scopul tău: ', 'Your goal: ') + GOAL[prof.goal].toLowerCase() + '.'); }
   if (wantPlan) {
@@ -2780,7 +2827,7 @@ const MU = (() => {
     ['abduct', 'glute', 'quad'], ['kickback', 'glute', 'ham low'], ['sumo', 'add glute', 'quad'], ['legraise', 'abs', 'quad obl'], ['stepjack', 'delt', 'quad add glute'],
     ['pushknee', 'pec', 'triceps delt'], ['pushwall', 'pec', 'triceps delt'], ['wallsit', 'quad', 'glute add'], ['sidelunge', 'add glute', 'quad'], ['goodmorning bbrdl', 'ham glute', 'low'], ['crunch', 'abs', 'obl'], ['calfbw', 'calf', 'tib'],
     ['standcrunch', 'obl abs', 'quad'], ['march highknees', 'quad abs', 'calf glute'], ['squatjump', 'quad glute', 'calf ham'], ['hundred', 'abs', 'quad obl'], ['birddog', 'low glute', 'abs delt'], ['donkey', 'glute', 'ham low'], ['sidelying bandabduct', 'glute', 'quad'],
-    ['bandkick bandbridge', 'glute', 'ham low'], ['dbfloor', 'pec', 'triceps delt'], ['dbsumo', 'add glute', 'quad'], ['dbtwist', 'obl abs', 'low'], ['bbsquat', 'quad glute', 'add ham low'], ['bbrow', 'lat', 'trap biceps'], ['bbpress', 'delt', 'triceps trap abs'], ['pullup', 'lat', 'biceps trap'],
+    ['bandkick bandbridge', 'glute', 'ham low'], ['dbfloor', 'pec', 'triceps delt'], ['dbsumo', 'add glute', 'quad'], ['dbtwist', 'obl abs', 'low'], ['bbsquat', 'quad glute', 'add ham low'], ['bbrow', 'lat', 'trap biceps'], ['bbpress', 'delt', 'triceps trap abs'], ['pullup pullband', 'lat', 'biceps trap'], ['chinup', 'lat biceps', 'trap fore'], ['deadhang', 'lat fore', 'delt trap'], ['kneeraise', 'abs', 'obl fore quad'], ['dips', 'pec triceps', 'delt'], ['dipsup', 'triceps', 'delt pec abs'],
     ['downdog', 'ham calf', 'lat delt'], ['fold', 'ham', 'calf low'], ['kneechest', 'low glute', ''], ['calfstretch', 'calf', 'ham'],
     ['jacks', 'calf delt', 'quad add'], ['climbers', 'abs quad', 'obl delt'], ['curl bandcurl', 'biceps', 'fore'], ['hammer', 'biceps fore', 'delt'],
     ['press kbpress', 'delt', 'triceps trap abs'], ['kbhold', 'delt abs', 'obl trap'], ['rdl kbdeadlift kbsldl', 'ham glute', 'low fore'], ['swing kbswing1', 'glute ham', 'low abs delt'],
