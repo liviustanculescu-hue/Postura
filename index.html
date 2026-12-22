@@ -256,6 +256,10 @@ h2{font:700 20px Outfit,sans-serif;color:var(--ink);margin:18px 2px 0}
 #app{position:fixed;inset:0;display:none;background:#000}
 #app.on{display:block}
 video{display:none}
+#guide{position:absolute;left:0;right:0;top:calc(96px + env(safe-area-inset-top));bottom:calc(215px + env(safe-area-inset-bottom));pointer-events:none;visibility:hidden}
+#app.guide #guide{visibility:visible}
+#c{transition:opacity .45s}#app.guide #c{opacity:.3}#app.guide #setup{opacity:0}#setup{transition:opacity .3s}
+@media (orientation:landscape){#guide{top:10px;bottom:90px}}
 #c{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(12px + env(safe-area-inset-top)) 12px 0;pointer-events:none;gap:8px}
 #hud>div{padding:10px 14px;border-radius:20px}
@@ -331,6 +335,7 @@ video{display:none}
 <section id="app">
   <video id="v" playsinline muted></video>
   <canvas id="c"></canvas>
+  <div id="guide" aria-hidden="true"></div>
   <div id="hud">
     <div class="glass" id="reps">0<small></small></div>
     <div class="glass" id="mid"><div id="exTag"></div><div id="setTag"></div><div id="view"></div></div>
@@ -382,8 +387,8 @@ const rad = d => d * Math.PI / 180;
    (de aici se vor genera fișierele audio cu vocea ta).
    ===================================================================== */
 const SAY = {
-  start: 'Te văd bine. Începem.', good: 'Acum e bine.', ghost: 'Uite cum trebuie. Urmărește silueta albă.',
-  watch: 'Urmărește silueta albă.', praise: 'Bine, continuă.', faster: 'Puțin mai repede.',
+  start: 'Te văd bine. Începem.', good: 'Acum e bine.', ghost: 'Uite cum se face. Privește și repetă.',
+  watch: 'Privește mișcarea corectă.', praise: 'Bine, continuă.', faster: 'Puțin mai repede.',
   hold: 'Ține poziția.', ten: 'Încă zece secunde.', done: 'Gata. Bravo.',
   frame: 'Așază-te în cadru, să te văd tot.', far: 'Nu te văd tot. Dă-te puțin mai în spate.', back: 'Revino în poziție.',
   turnSide: 'Întoarce-te din profil.', turnFront: 'Întoarce-te cu fața spre cameră.',
@@ -901,8 +906,8 @@ const EN_EX = {
   kbhold: { name: 'Overhead hold', place: 'Phone at chest height, side-on or facing the camera.', cues: ['Kettlebell up, arm fully straight', 'Wrist straight, elbow locked', 'Torso upright, abs tight', 'Switch hands every set'] }
 };
 const EN_SAY = {
-  start: "I can see you. Let's begin.", good: "That's it.", ghost: "Here's how it's done. Follow the white silhouette.",
-  watch: 'Follow the white silhouette.', praise: "Good, keep going.", faster: "A little faster.",
+  start: "I can see you. Let's begin.", good: "That's it.", ghost: "Here's how it's done. Watch, then follow along.",
+  watch: 'Watch the correct movement.', praise: "Good, keep going.", faster: "A little faster.",
   hold: "Hold the position.", ten: "Ten more seconds.", done: "Done. Well done.",
   frame: "Step into the frame, so I can see all of you.", far: "I can't see all of you. Step back a little.", back: 'Get back into position.',
   turnSide: 'Turn sideways to the camera.', turnFront: 'Turn to face the camera.',
@@ -1120,7 +1125,7 @@ const audio = {}; let playing = null;
 const broken = new Set();   // clipuri care chiar nu s-au putut încărca
 function clip(key) {
   if (audio[key]) return audio[key];
-  const a = Object.assign(new Audio('voce/' + (EN ? 'en/' : '') + key + '.mp3?v=4'), { preload: 'auto' });
+  const a = Object.assign(new Audio('voce/' + (EN ? 'en/' : '') + key + '.mp3?v=5'), { preload: 'auto' });
   a.addEventListener('error', () => broken.add(key));
   return audio[key] = a;
 }
@@ -1152,6 +1157,7 @@ const red = document.createElement('canvas'), rg = red.getContext('2d');
 let facing = 'user', stream = null, running = false;
 let S = {};
 function resetState() {
+  hideGuide(true);
   S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, win: [], view: null, time: 0, bad: 0, holdOn: false, done: false, errSince: {}, errCount: {}, errActive: null, legs: [0, 0], lastRepAt: 0, tally: {}, ready: false, setup: null };
   $('setup').hidden = true;
   $('reps').innerHTML = '0<small>' + (ex.type === 'hold' ? t('din ', 'of ') + ex.hold + SEC : KIND.reps) + '</small>';
@@ -1241,19 +1247,14 @@ function onResults(r) {
     }
   }
 
-  // silueta-ghid albă, pe măsura ta, așezată pe tălpile tale
-  if (now < S.ghostUntil) {
-    const sc = F.leg / (SEG.shin + SEG.thigh);
-    og.clearRect(0, 0, W, H);
-    if ((F.front || !ex.keys) && ex.fkeys) {
-      drawFig(og, frontFig(poseAt(ex.fkeys, now - S.ghostStart, ex.tempo)), mid(P(27), P(28)).x, (P(27).y + P(28).y) / 2, sc, 1, '#fff');
-    } else if (ex.keys) {
-      const fig = sideFig(poseAt(ex.keys, now - S.ghostStart, ex.tempo));
-      const user = ex.lying ? Math.sign(P(s.sh).x - P(s.ank).x) : Math.sign(P(s.toe).x - P(s.heel).x);
-      const dir = (user || 1) * (ex.lying ? fig.facing : fig.toe);
-      drawFig(og, fig, P(s.ank).x, P(s.ank).y, sc, dir, '#fff');
-    }
-    g.globalAlpha = .4; g.drawImage(off, 0, 0); g.globalAlpha = 1;
+  // încotro ești întors, ca omulețul 3D să stea în aceeași direcție cu tine
+  const mir = facing === 'user' ? -1 : 1;
+  S.face = mir * (Math.sign(ex.lying ? P(s.sh).x - P(s.ank).x : P(s.toe).x - P(s.heel).x) || 1); S.isFront = F.front;
+  if (S.ghostUntil && now > S.ghostUntil) hideGuide();
+  // fără 3D: desen simplu, fix pe ecran
+  if (failed3d && now < S.ghostUntil) {
+    og.clearRect(0, 0, W, H); const sc = Math.min(W, H) * .75, f = (F.front || !ex.keys) && ex.fkeys, fig = f ? frontFig(poseAt(ex.fkeys, now - S.ghostStart, ex.tempo)) : sideFig(poseAt(ex.keys, now - S.ghostStart, ex.tempo)), b = figBox([fig]);
+    drawFig(og, fig, W / 2 - (ex.lying ? (b.x0 + b.x1) / 2 * sc : 0), H * .88, sc, 1, '#fff'); g.globalAlpha = .85; g.drawImage(off, 0, 0); g.globalAlpha = 1;
   }
   g.restore();
   if (!$('app').classList.contains('on') || S.done || paused) return;
@@ -1270,7 +1271,7 @@ function onResults(r) {
     if (ex.view === 'front' && S.view === 'side') { placed(now, 'turnFront'); return; }
   }
   if (!placed(now, null)) return;
-  if (now < S.ghostUntil) $('cue').textContent = t('Uite cum: urmărește silueta albă', 'Watch: follow the white silhouette');
+  if (now < S.ghostUntil) $('cue').textContent = t('Uite cum se face', "Here's how it's done");
 
   if (ex.type === 'hold') holdStep(F, now);
   else if (ex.type === 'climb') climbStep(F, now);
@@ -1548,7 +1549,7 @@ $('hrBtn').onclick = hrConnect;
 $('unwell').onclick = () => {
   clearInterval(restTimer); $('rest').hidden = true;
   if (W) { W = null; }
-  S.done = true; speechSynthesis.cancel(); if (playing) playing.pause();
+  hideGuide(true); S.done = true; speechSynthesis.cancel(); if (playing) playing.pause();
   $('unwellBox').hidden = false;
 };
 $('unwellClose').onclick = () => { $('unwellBox').hidden = true; };
@@ -1626,7 +1627,25 @@ function feedback(errs, now) {
   else if (S.errRun[e] === 2) { showGhost(now); speak(SAY.ghost); S.errRun[e] = 0; }
   else $('cue').textContent = ERR[e][0];
 }
-function showGhost(now) { S.ghostStart = now; S.ghostUntil = now + 6800; }
+// omulețul 3D apare pe loc, arată mișcarea corectă de două ori și dispare
+function showGhost(now) {
+  if (S.ghostUntil && now < S.ghostUntil) return;
+  const len = ex.type === 'hold' && (ex.keys || ex.fkeys).length < 2 ? 5000 : 2 * 1000 * (ex.tempo || [1.4, .3, 1.2, .5]).reduce((a, b) => a + b);
+  S.ghostStart = now; S.ghostUntil = now + 1000 + Math.min(9000, Math.max(5000, len));
+  if (failed3d || !window.Body3D) return;
+  const e = Object.assign({}, ex, ex.keys ? { keys: ex.keys.map(full) } : {});
+  if (e.fkeys && (S.isFront || !e.keys)) e.view = 'front'; else if (e.keys && e.view === 'front') e.view = 'side';
+  const front = e.view === 'front', ks = front ? e.fkeys : e.keys, dir = front ? 1 : ex.lying ? Math.sign(Math.cos(rad(ks[0].o))) || 1 : 1, st = S;
+  Body3D.onerror = no3d;
+  Body3D.exercise($('guide'), e, exLevels(e), ms => ks.length > 1 ? animT(Math.max(0, ms - S.ghostStart - 1000), e.tempo) : 0, { flip: !front && S.face != null && S.face !== dir })
+    .then(() => { if (S === st && cur === 'app') $('app').classList.add('guide'); }).catch(no3d);
+}
+function hideGuide(now) {
+  if (!S.ghostUntil && !now) return;
+  S.ghostUntil = 0; const el = $('app'); if (!el.classList.contains('guide')) return;
+  if (now || failed3d) { el.classList.remove('guide'); if (window.Body3D && cur === 'app') Body3D.stop(); }
+  else Body3D.vanish(() => el.classList.remove('guide'));
+}
 
 let dbgOn = false;
 function debug(o) {
@@ -2021,6 +2040,7 @@ function startSet() {
   $('reps').innerHTML = '0<small>' + t('din ', 'of ') + amountTxt(it) + '</small>';
 }
 function setDone() {
+  hideGuide(true);
   const it = plan[W.i];
   logSet({ id: it.ex.id, done: it.ex.type === 'hold' ? Math.floor(S.time / 1000) : S.reps, target: it.amount, score: setScore(), errs: S.tally, w: W.sid });
   W.log.push({ id: it.ex.id, name: it.ex.name, done: it.ex.type === 'hold' ? Math.floor(S.time / 1000) : S.reps, score: it.ex.type === 'hold' ? Math.round(100 * (1 - S.bad / Math.max(1, S.time))) : S.scores && S.scores.length ? Math.round(S.scores.reduce((a, b) => a + b) / S.scores.length) : null });
@@ -2103,7 +2123,7 @@ function drawBodyInfo() {
   return top ? lv : Object.fromEntries(Object.keys(MNAME).map(k => [k, 1]));
 }
 let failed3d = !window.WebGLRenderingContext;
-function no3d() { failed3d = true; $('stage').hidden = true; $('demo3d').hidden = true; $('demoCv').hidden = false; if (cur === 'demo' && !demoOn) { demoOn = true; requestAnimationFrame(demoLoop); } }
+function no3d() { failed3d = true; $('app').classList.remove('guide'); $('stage').hidden = true; $('demo3d').hidden = true; $('demoCv').hidden = false; if (cur === 'demo' && !demoOn) { demoOn = true; requestAnimationFrame(demoLoop); } }
 function on3d(id) {
   const lv = id === 'menu' ? drawBodyInfo() : null;
   if (failed3d) return;
@@ -2185,6 +2205,7 @@ $('go').onclick = async () => {
 $('how').onclick = () => { if (paused) setPaused(false); showGhost(performance.now()); speak(SAY.watch); };
 // pauză: numărătoarea, corecturile și vocea stau pe loc până apeși din nou
 function setPaused(on) {
+  if (on) hideGuide(true);
   paused = on; $('app').classList.toggle('paused', on); $('pause').setAttribute('aria-label', on ? t('Continuă', 'Resume') : t('Pauză', 'Pause'));
   if (!S.ready && S.setup) { $('setup').hidden = on; S.setup = null; }
   if (on) { speechSynthesis.cancel(); if (playing) playing.pause(); $('cue').textContent = t('Pauză', 'Paused'); }
