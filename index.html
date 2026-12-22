@@ -7,30 +7,28 @@
 <meta name="application-name" content="Postura Fit">
 <meta name="apple-mobile-web-app-title" content="Postura Fit">
 <meta name="description" content="Antrenor AI care îți corectează live forma la exerciții, prin camera telefonului.">
-<meta name="theme-color" content="#070b14">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#170f3a">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..800&display=swap" rel="stylesheet">
+<script defer src="3d/body3d.js"></script>
 <style>
-:root{--bg:#070b14;--ink:#f4f7fb;--mut:#a3adc2;--ok:#3cf08f;--ok2:#18c7c0;--bad:#ff4d6a;
-  --glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);
-  --blur:blur(22px) saturate(160%)}
+:root{--bg:#170f3a;--ink:#fff;--mut:#c3b9e8;--ok:#ffc145;--ok2:#ffc145;--bad:#ff7d8a;
+  --glass:#241858;--glass2:#352770;--line:#3f3080;--blur:none}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
-body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
-  background:radial-gradient(60vmax 45vmax at 10% 0%,#1fd17a55,transparent 60%),
-             radial-gradient(55vmax 40vmax at 100% 18%,#6a5cff66,transparent 60%),
-             radial-gradient(60vmax 45vmax at 20% 75%,#00b3ff38,transparent 60%),
-             radial-gradient(50vmax 40vmax at 95% 95%,#ff5fa230,transparent 60%),var(--bg);background-attachment:fixed}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+  background:var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-button{font:600 16px Archivo,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;color:var(--ink);transition:transform .15s,background .2s}
+button{font:600 16px Outfit,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;color:var(--ink);transition:transform .15s,background .2s}
 button:active{transform:scale(.97)}
 button:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
-.glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
-.big{background:linear-gradient(135deg,var(--ok),var(--ok2));color:#03140b;font-weight:700;font-size:18px;min-height:56px;box-shadow:0 10px 30px rgba(60,240,143,.35)}
+.glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:24px}
+#app .glass{background:rgba(23,15,58,.82);border-color:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.big{background:var(--ok);color:#170f3a;font-weight:700;font-size:18px;min-height:58px}
 .ghostbtn{background:var(--glass2);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .scr{display:none;flex-direction:column;gap:16px;padding:calc(20px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));max-width:680px;margin:auto}
 .scr.on{display:flex}
-h1{font:800 38px/1.05 Archivo,sans-serif;font-stretch:118%;margin:0;letter-spacing:-.01em}
-h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-spacing:.02em}
+h1{font:800 38px/1.05 Outfit,sans-serif;font-stretch:118%;margin:0;letter-spacing:-.01em}
+h2{font:700 20px Outfit,sans-serif;color:var(--ink);margin:18px 2px 0}
 .mut{color:var(--mut);margin:0}
 .note{font-size:13px;color:var(--mut);margin:0}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
@@ -41,31 +39,31 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 <!-- 1. Acasă -->
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;font:800 24px Archivo,sans-serif;font-stretch:120%}
+.brand{display:flex;align-items:center;gap:10px;font:800 24px Outfit,sans-serif;font-stretch:120%}
 .bname{display:flex;flex-direction:column;line-height:1}
-.bname b{background:linear-gradient(90deg,var(--ok),var(--ok2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.bname small{font:700 10px Archivo,sans-serif;letter-spacing:.22em;color:var(--mut);margin-top:4px;font-stretch:100%}
-.brand i{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--ok),var(--ok2));display:grid;place-items:center;box-shadow:0 6px 18px rgba(60,240,143,.4)}
+.bname b{color:var(--ok)}
+.bname small{font:500 12px Outfit,sans-serif;color:var(--mut);margin-top:4px;font-stretch:100%}
+.brand i{width:34px;height:34px;border-radius:12px;background:var(--ok);display:grid;place-items:center}
 .lang{display:flex;padding:4px;gap:2px;border-radius:999px}
 .lang button{min-height:34px;padding:0 12px;font-size:13px;background:none;color:var(--mut)}
 .lang button.on{background:var(--glass2);color:var(--ink)}
 .hero{padding:22px;display:flex;flex-direction:column;gap:12px}
-.hero b{font:800 26px/1.1 Archivo,sans-serif;font-stretch:112%}
+.hero b{font:800 26px/1.1 Outfit,sans-serif;font-stretch:112%}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .ex{text-align:left;padding:14px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-radius:20px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .ex .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
 .ex .ic svg{width:20px;height:20px}
-.ex b{font:700 16px/1.2 Archivo,sans-serif}
-.ex span{font:400 12px Archivo,sans-serif;color:var(--mut)}
+.ex b{font:700 16px/1.2 Outfit,sans-serif}
+.ex span{font:400 12px Outfit,sans-serif;color:var(--mut)}
 .cats{display:flex;flex-direction:column;gap:10px}
 .catTile{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:78px;text-align:left;border-radius:22px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .25s cubic-bezier(.3,1.6,.5,1),border-color .3s,box-shadow .3s}
 .catTile .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none}
 .catTile .ic svg{width:26px;height:26px}
 .catTile div{flex:1}
-.catTile b{display:block;font:700 18px/1.2 Archivo,sans-serif}
+.catTile b{display:block;font:700 18px/1.2 Outfit,sans-serif}
 .catTile span{font-size:13px;color:var(--mut)}
 .catTile .chev{width:22px;height:22px;flex:none;transition:transform .3s;opacity:.7}
-.catTile.open{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 40px color-mix(in srgb,var(--c) 30%,transparent)}
+.catTile.open{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
 .catTile.open .chev{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.catPanel .ex{opacity:1}}
 .catTile{position:relative;overflow:hidden}
@@ -91,15 +89,27 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 .catPanel .ex{opacity:0}
 .catPanel.show .ex{animation:deal .6s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(120ms + var(--i) * 60ms);transform-origin:50% 0}
 @keyframes deal{from{opacity:0;transform:perspective(700px) translateY(-22px) rotateX(-60deg) scale(.92);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+#stage{position:relative;height:min(50vh,430px);margin:0 -18px}
+#body3d{position:absolute;inset:0}
+#faceSw{position:absolute;right:18px;top:4px;flex-direction:column;border-radius:26px !important;display:flex;padding:4px;border-radius:999px}
+#faceSw button{min-height:40px;padding:0 14px;font-size:14px;background:none;color:var(--mut)}
+#faceSw button.on{background:var(--glass2);color:var(--ink)}
+#bodyInfo{display:flex;flex-direction:column;gap:10px}
+#bodyInfo h1{font-size:30px;line-height:1.12;text-wrap:balance}
+.scale{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.scale span:nth-child(2){display:flex}
+.scale i{width:32px;height:10px;background:var(--c)}
 </style>
 <section class="scr on" id="menu">
   <div class="top">
-    <div class="brand"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#03140b" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7l-4 6M12 14l4 6M6 10h12"/></svg></i><span class="bname"><span>Postura <b>Fit</b></span><small data-en="AI COACH">ANTRENOR AI</small></span></div>
+    <div class="brand"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#170f3a" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7l-4 6M12 14l4 6M6 10h12"/></svg></i><span class="bname"><span>Postura <b>Fit</b></span><small data-en="AI coach">Antrenor AI</small></span></div>
     <div class="lang glass"><button id="langRo">RO</button><button id="langEn">EN</button></div>
   </div>
-  <p class="mut" data-en="Your camera watches your form and coaches you live.">Camera îți urmărește corpul și te corectează live.</p>
+  <div id="stage" hidden><div id="body3d"></div>
+    <div id="faceSw" class="glass"><button data-y="0" class="on" data-en="Front">Față</button><button data-y="180" data-en="Back">Spate</button></div></div>
+  <div id="bodyInfo"></div>
   <div id="planCard"></div>
-  <h2 data-en="OR PICK AN EXERCISE">SAU ALEGE UN EXERCIȚIU</h2>
+  <h2 data-en="All exercises">Toate exercițiile</h2>
   <div id="list" class="cats"></div>
   <button class="srclink" id="srcOpen" data-en="What it's based on · sources">Pe ce se bazează · surse</button>
 </section>
@@ -107,22 +117,22 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 <!-- Profil -->
 <style>
 .q{display:flex;flex-direction:column;gap:10px;padding:18px}
-#ageIn{background:var(--glass);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:600 17px Archivo,sans-serif;padding:12px 14px;width:120px}
-.q>b{font:700 18px Archivo,sans-serif}
+#ageIn{background:var(--glass);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:600 17px Outfit,sans-serif;padding:12px 14px;width:120px}
+.q>b{font:700 18px Outfit,sans-serif}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--glass);border:1px solid var(--line);min-height:44px;padding:0 16px;font-weight:600}
-.chip.on{background:rgba(60,240,143,.18);border-color:var(--ok);color:#b6ffd6;box-shadow:0 0 0 3px rgba(60,240,143,.12)}
+.chip.on{background:rgba(255,193,69,.18);border-color:var(--ok);color:#ffe0a0;box-shadow:0 0 0 3px rgba(255,193,69,.12)}
 .card{padding:20px;display:flex;flex-direction:column;gap:10px}
 .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .plist li{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:18px;padding:13px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .plist li.part{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 4px 0}
-.plist li.part b{color:var(--mut);font-size:13px;letter-spacing:.02em}
-.plist li b{font:700 16px Archivo,sans-serif}
-.plist li span{color:#b6ffd6;font-weight:600;font-size:14px;white-space:nowrap}
+.plist li.part b{color:var(--ink);font-size:18px}
+.plist li b{font:700 16px Outfit,sans-serif}
+.plist li span{color:#ffe0a0;font-weight:600;font-size:14px;white-space:nowrap}
 .plist li small{display:block;color:var(--mut);font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{text-align:center;padding:16px 8px}
-.stats b{display:block;font:800 34px/1.1 Archivo,sans-serif;font-stretch:120%;color:#b6ffd6}
+.stats b{display:block;font:800 34px/1.1 Outfit,sans-serif;font-stretch:120%;color:#ffe0a0}
 .stats span{font-size:13px;color:var(--mut)}
 </style>
 <section class="scr" id="profile">
@@ -152,25 +162,25 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 <!-- Progresul tău -->
 <style>
 .coach{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.coach>b{display:flex;align-items:center;gap:8px;font:700 15px Archivo,sans-serif;color:#b6ffd6}
+.coach>b{display:flex;align-items:center;gap:8px;font:700 15px Outfit,sans-serif;color:#ffe0a0}
 .coach ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .coach li{display:flex;gap:10px;font-size:14px;line-height:1.4}
-.coach li i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.coach li i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--ok);}
 .bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:16px}
 .bars{justify-content:center}
-.bars div{flex:1;max-width:46px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--ok),var(--ok2));min-height:4px;position:relative}
+.bars div{flex:1;max-width:46px;border-radius:8px 8px 3px 3px;background:var(--ok);min-height:4px;position:relative}
 .bars div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mut)}
 .stats4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .stats4 div{padding:16px}
-.stats4 b{display:block;font:800 30px/1.1 Archivo,sans-serif;font-stretch:120%;color:#b6ffd6}
+.stats4 b{display:block;font:800 30px/1.1 Outfit,sans-serif;font-stretch:120%;color:#ffe0a0}
 .stats4 span{font-size:13px;color:var(--mut)}
 </style>
 <section class="scr" id="stats">
   <h1 data-en="Your progress">Progresul tău</h1>
   <div class="stats4" id="stNums"></div>
-  <h2 data-en="FORM IN YOUR LAST WORKOUTS">FORMA LA ULTIMELE ANTRENAMENTE</h2>
+  <h2 data-en="Form in your last workouts">Forma la ultimele antrenamente</h2>
   <div class="bars glass" id="stBars"></div>
-  <h2 data-en="WHAT THE COACH NOTICED">CE A OBSERVAT ANTRENORUL</h2>
+  <h2 data-en="What the coach noticed">Ce a observat antrenorul</h2>
   <div class="coach glass" id="stCoach"></div>
   <div class="row"><button class="ghostbtn" id="stBack" data-en="Back">Înapoi</button><button class="ghostbtn" id="stClear" data-en="Clear history">Șterge istoricul</button></div>
   <button class="srclink" id="srcOpen2" data-en="What it's based on · sources">Pe ce se bazează · surse</button>
@@ -179,10 +189,10 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 <!-- Surse -->
 <style>
 .src{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
-.src h3{margin:0;font:700 15px Archivo,sans-serif;color:#b6ffd6}
+.src h3{margin:0;font:700 15px Outfit,sans-serif;color:#ffe0a0}
 .src p{margin:0;font-size:14px;line-height:1.5}
 .src small{display:block;color:var(--mut);font-size:12px;line-height:1.45;margin-top:4px}
-.srclink{background:none;border:0;color:var(--mut);font:600 13px Archivo,sans-serif;text-decoration:underline;padding:18px 0 6px;display:block;margin:0 auto;min-height:0}
+.srclink{background:none;border:0;color:var(--mut);font:600 13px Outfit,sans-serif;text-decoration:underline;padding:18px 0 6px;display:block;margin:0 auto;min-height:0}
 </style>
 <section class="scr" id="sources">
   <h1 data-en="What it's based on">Pe ce se bazează</h1>
@@ -202,8 +212,11 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 
 <!-- Demonstrație -->
 <style>
-.demoCard{padding:8px}
+.demoCard{padding:8px;background:#110a2e}
 #demoCv{width:100%;aspect-ratio:4/3;display:block;border-radius:18px}
+#demo3d{aspect-ratio:1/.92}
+#musc{display:flex;flex-wrap:wrap;gap:4px 18px;padding:6px 10px 10px;font:600 15px Outfit,sans-serif}
+#musc span{display:flex;align-items:center;gap:8px}#musc i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 #cues{margin:0;padding:16px 16px 16px 36px;display:flex;flex-direction:column;gap:6px}
 #cues li::marker{color:var(--ok);font-weight:700}
 #place{padding:14px 16px;margin:0;display:flex;gap:10px;align-items:flex-start}
@@ -213,7 +226,7 @@ h2{font:700 13px Archivo,sans-serif;color:var(--mut);margin:20px 4px 2px;letter-
 <section class="scr" id="demo">
   <p class="mut" id="exMeta"></p>
   <h1 id="exName"></h1>
-  <div class="glass demoCard"><canvas id="demoCv" width="640" height="480"></canvas></div>
+  <div class="glass demoCard"><div id="demo3d" hidden></div><canvas id="demoCv" width="640" height="480"></canvas><div id="musc"></div></div>
   <p id="place" class="glass"></p>
   <ol id="cues" class="glass"></ol>
   <p id="calNote" hidden></p>
@@ -229,52 +242,52 @@ video{display:none}
 #c{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(12px + env(safe-area-inset-top)) 12px 0;pointer-events:none;gap:8px}
 #hud>div{padding:10px 14px;border-radius:20px}
-#reps{font:800 52px/1 Archivo,sans-serif;font-stretch:120%;color:#b6ffd6}
-#reps small{display:block;font:600 12px Archivo,sans-serif;color:var(--mut);margin-top:4px}
+#reps{font:800 52px/1 Outfit,sans-serif;font-stretch:120%;color:#ffe0a0}
+#reps small{display:block;font:600 12px Outfit,sans-serif;color:var(--mut);margin-top:4px}
 #mid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-#exTag{font:700 14px Archivo,sans-serif}
-#setTag{font:600 12px Archivo,sans-serif;color:var(--ok)}
+#exTag{font:700 14px Outfit,sans-serif}
+#setTag{font:600 12px Outfit,sans-serif;color:var(--ok)}
 #setTag:empty,#view:empty{display:none}
-#view{font:600 11px Archivo,sans-serif;color:var(--mut)}
-#score{text-align:right;font:600 12px Archivo,sans-serif;color:var(--mut)}
-#score b{display:block;font:800 34px/1 Archivo,sans-serif;color:#fff;margin-top:2px}
-#cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));transition:bottom .35s cubic-bezier(.3,.7,.3,1);max-width:calc(100% - 24px);text-align:center;font:800 24px/1.15 Archivo,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
+#view{font:600 11px Outfit,sans-serif;color:var(--mut)}
+#score{text-align:right;font:600 12px Outfit,sans-serif;color:var(--mut)}
+#score b{display:block;font:800 34px/1 Outfit,sans-serif;color:#fff;margin-top:2px}
+#cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));transition:bottom .35s cubic-bezier(.3,.7,.3,1);max-width:calc(100% - 24px);text-align:center;font:800 24px/1.15 Outfit,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
 #cue:empty{display:none}
 #app.calm #cue{bottom:calc(28px + env(safe-area-inset-bottom))}
-#calBox{position:absolute;left:12px;right:12px;top:calc(140px + env(safe-area-inset-top));padding:14px 16px;border-radius:22px;font:600 15px/1.4 Archivo,sans-serif;z-index:5}
+#calBox{position:absolute;left:12px;right:12px;top:calc(140px + env(safe-area-inset-top));padding:14px 16px;border-radius:22px;font:600 15px/1.4 Outfit,sans-serif;z-index:5}
 #calBox .row{margin-top:10px}#calBox button{min-height:42px;font-size:14px}
 #calNote{font-size:13.5px;color:var(--mut);display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 4px 0}
-#calNote button{background:none;border:0;color:var(--ok);font:600 13.5px Archivo,sans-serif;text-decoration:underline;padding:0;min-height:0}
+#calNote button{background:none;border:0;color:var(--ok);font:600 13.5px Outfit,sans-serif;text-decoration:underline;padding:0;min-height:0}
 #dock{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:0;padding:6px;border-radius:28px;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none;transition:opacity .35s,transform .35s cubic-bezier(.3,.7,.3,1)}
 #dock::-webkit-scrollbar{display:none}
 #dock button{flex:none;min-height:0;width:50px;padding:6px 0 4px;border-radius:20px;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink)}
 #dock button:active{background:var(--glass2)}
 #dock svg{width:24px;height:24px}
-#dock span{font:600 10.5px Archivo,sans-serif;color:var(--mut);white-space:nowrap}
+#dock span{font:600 10.5px Outfit,sans-serif;color:var(--mut);white-space:nowrap}
 #dock i{display:contents}
 #voice .mute,#voice.off .on{display:none}#voice.off .mute{display:contents}
 #voice.off,#dbgBtn.on,#hrBtn.on{color:var(--ok)}
 [hidden]{display:none !important}
 #unwell{color:#ff8a8a !important}
-#hrPill{position:absolute;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;font:700 15px Archivo,sans-serif;transition:color .4s}
+#hrPill{position:absolute;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;font:700 15px Outfit,sans-serif;transition:color .4s}
 #hrPill svg{width:18px;height:18px;fill:currentColor;stroke:none;animation:beatHr 1s ease-in-out infinite}
 #hrPill span{font-size:12px;color:var(--mut);font-weight:600}
 @keyframes beatHr{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}}
-#restHr{margin:2px 0 0;font:700 15px Archivo,sans-serif}
+#restHr{margin:2px 0 0;font:700 15px Outfit,sans-serif}
 #unwellBox{position:absolute;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:20}
 #unwellBox>div{padding:20px;border-radius:24px;max-width:440px;font-size:15px;line-height:1.45}
-#unwellBox h2{margin:0 0 8px;font:800 22px Archivo,sans-serif;color:#ffb3b3}
+#unwellBox h2{margin:0 0 8px;font:800 22px Outfit,sans-serif;color:#ffb3b3}
 #app.calm #dock{opacity:0;transform:translate(-50%,24px);pointer-events:none}
 #app.calm #hud>#mid{opacity:.75}
-#tapHint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 14px Archivo,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s}
+#tapHint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 14px Outfit,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s}
 #tapHint.show{opacity:1}
 #hud>div{transition:opacity .35s}
 #dbg{position:absolute;left:12px;top:130px;margin:0;font:12px/1.4 monospace;padding:10px 12px;border-radius:14px}
-#rest{position:absolute;inset:0;background:rgba(7,11,20,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:24px}
+#rest{position:absolute;inset:0;background:rgba(23,15,58,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:24px}
 #rest[hidden]{display:none}
 #rest>div{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 28px;min-width:260px}
-#rest small{font:700 16px Archivo,sans-serif;color:var(--mut)}
-#rest b{font:800 110px/1 Archivo,sans-serif;font-stretch:120%;background:linear-gradient(135deg,var(--ok),var(--ok2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#rest small{font:700 16px Outfit,sans-serif;color:var(--mut)}
+#rest b{font:800 110px/1 Outfit,sans-serif;font-stretch:120%;background:var(--ok);-webkit-background-clip:text;background-clip:text;color:transparent}
 #rest p{margin:0 0 12px;font-size:17px}
 </style>
 <section id="app">
@@ -852,14 +865,14 @@ const EN_ERR = {
   pikeHips: ['Hips higher', 'Lift your hips higher, like an upside-down V.']
 };
 const CAT = {
-  'Corp liber': ['Bodyweight', '#3cf08f', '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M12 13l-4 7M12 13l4 7M6 10h12"/>'],
-  'Menținere și pilates': ['Holds & pilates', '#9b8cff', '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M10 3h4"/>'],
-  'Aerobic': ['Cardio', '#ff7a59', '<path d="M3 12h4l2-5 4 10 2-5h6"/>'],
-  'Gantere': ['Dumbbells', '#4cc9f0', '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>'],
-  'Kettlebell': ['Kettlebell', '#ffd166', '<path d="M9 8a3 3 0 0 1 6 0"/><path d="M7 10h10l1 4a6 6 0 0 1-12 0z"/>'],
-  'Placă de flotări': ['Push-up board', '#f15bb5', '<rect x="3" y="14" width="18" height="4" rx="1"/><path d="M7 14v-3h3v3M14 14v-3h3v3"/>'],
-  'Benzi elastice': ['Resistance bands', '#00f5d4', '<path d="M4 6c4 0 4 12 8 12s4-12 8-12"/>'],
-  'Stretching': ['Stretching', '#a0e7e5', '<circle cx="15" cy="4.5" r="2"/><path d="M14 7l-3 6 4 3v5M11 13l-6 2M14 7l4 4"/>']
+  'Corp liber': ['Bodyweight', '#ffc145', '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M12 13l-4 7M12 13l4 7M6 10h12"/>'],
+  'Menținere și pilates': ['Holds & pilates', '#b79bff', '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M10 3h4"/>'],
+  'Aerobic': ['Cardio', '#ff6d9a', '<path d="M3 12h4l2-5 4 10 2-5h6"/>'],
+  'Gantere': ['Dumbbells', '#ffc145', '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>'],
+  'Kettlebell': ['Kettlebell', '#ff6d9a', '<path d="M9 8a3 3 0 0 1 6 0"/><path d="M7 10h10l1 4a6 6 0 0 1-12 0z"/>'],
+  'Placă de flotări': ['Push-up board', '#b79bff', '<rect x="3" y="14" width="18" height="4" rx="1"/><path d="M7 14v-3h3v3M14 14v-3h3v3"/>'],
+  'Benzi elastice': ['Resistance bands', '#ffc145', '<path d="M4 6c4 0 4 12 8 12s4-12 8-12"/>'],
+  'Stretching': ['Stretching', '#ff6d9a', '<circle cx="15" cy="4.5" r="2"/><path d="M14 7l-3 6 4 3v5M11 13l-6 2M14 7l4 4"/>']
 };
 const catName = c => EN ? (CAT[c] || [c])[0] : c;
 if (EN) {
@@ -922,10 +935,10 @@ function figBox(figs) {
    ===================================================================== */
 let ex = EX[0];
 const cats = [...new Set(EX.map(e => e.cat))];
-const icon = c => { const [, col, path] = CAT[c] || ['', '#3cf08f', '<circle cx="12" cy="12" r="6"/>']; return '<i class="ic" style="background:' + col + '26"><svg viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></i>'; };
+const icon = c => { const [, col, path] = CAT[c] || ['', '#ffc145', '<circle cx="12" cy="12" r="6"/>']; return '<i class="ic" style="background:' + col + '26"><svg viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></i>'; };
 const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
 $('list').innerHTML = cats.map((c, ci) => {
-  const list = EX.filter(e => e.cat === c), col = (CAT[c] || [])[1] || '#3cf08f';
+  const list = EX.filter(e => e.cat === c), col = (CAT[c] || [])[1] || '#ffc145';
   return '<button class="catTile" data-ci="' + ci + '" style="--c:' + col + '">' + icon(c).replace('class="ic"', 'class="ic"') + '<div><b>' + catName(c) + '</b><span>' + list.length + t(' exerciții', ' exercises') + '</span></div>' + chev + '</button>' +
     '<div class="catPanel" id="cp' + ci + '"><div class="grid">' + list.map((e, i) =>
     '<button class="ex" style="--i:' + i + '" data-id="' + e.id + '">' + icon(c) + '<div><b>' + e.name + '</b><br><span>' + (e.type === 'hold' ? e.hold + SEC : KIND[e.type]) + ' · ' + VIEW[e.view] + '</span></div></button>').join('') + '</div></div>';
@@ -951,7 +964,7 @@ const show = (id, fromHistory) => {
   $('app').classList.toggle('on', id === 'app'); if (id !== 'app') scrollTo(0, 0);
   // butonul „înapoi” al telefonului: fiecare ecran nou intră în istoric
   if (!fromHistory && id !== cur) { if (id === 'menu') history.replaceState({ s: 'menu' }, ''); else history.pushState({ s: id }, ''); }
-  cur = id;
+  cur = id; on3d(id);
 };
 history.replaceState({ s: 'menu' }, '');
 // elementele intră pe rând, ca niște cărți împărțite
@@ -971,7 +984,7 @@ function openDemo(e) {
   ex = e; $('go').textContent = t('Începe', 'Start');
   $('exName').textContent = e.name;
   $('exMeta').textContent = catName(e.cat) + ' · ' + (e.type === 'hold' ? t('ții ', 'hold ') + e.hold + SEC : KIND[e.type]);
-  $('place').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3cf08f" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span>'; $('place').lastChild.textContent = e.place;
+  $('place').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffc145" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span>'; $('place').lastChild.textContent = e.place;
   $('cues').innerHTML = e.cues.map(t => '<li>' + t + '</li>').join('');
   drawCalNote(e);
   $('msg').textContent = '';
@@ -979,11 +992,12 @@ function openDemo(e) {
   if (e.keys) for (const k of e.keys) figs.push(sideFig(full(k)));
   const ff = e.fkeys ? e.fkeys.map(frontFig) : [];
   demoBox = { side: figs.length ? figBox(figs) : null, front: ff.length ? figBox(ff) : null };
+  drawMusc(e);
   show('demo');
   if (!demoOn) { demoOn = true; requestAnimationFrame(demoLoop); }
 }
 function demoLoop(ms) {
-  if (!$('demo').classList.contains('on')) { demoOn = false; return; }
+  if (!$('demo').classList.contains('on') || !$('demo3d').hidden) { demoOn = false; return; }
   const W = dc.width, H = dc.height, panes = [];
   if (ex.keys) panes.push(['side', t('din profil', 'side view')]);
   if (ex.fkeys) panes.push(['front', t('din față', 'front view')]);
@@ -994,8 +1008,8 @@ function demoLoop(ms) {
     const ox = i * pw + pw / 2 - (bx.x0 + bx.x1) / 2 * sc, floor = H - 50, oy = floor - bx.y1 * sc;
     dg.fillStyle = 'rgba(255,255,255,.18)'; dg.fillRect(i * pw + 10, floor + 2, pw - 20, 3);
     const fig = kind === 'side' ? sideFig(poseAt(ex.keys, ms, ex.tempo)) : frontFig(poseAt(ex.fkeys, ms, ex.tempo));
-    drawFig(dg, fig, ox, oy, sc, 1, '#2ee07a');
-    if (panes.length > 1) { dg.font = '600 20px Archivo, sans-serif'; dg.fillStyle = '#9a9a9a'; dg.textAlign = 'center'; dg.fillText(label, i * pw + pw / 2, H - 14); }
+    drawFig(dg, fig, ox, oy, sc, 1, '#ffc145');
+    if (panes.length > 1) { dg.font = '600 20px Outfit, sans-serif'; dg.fillStyle = '#9a9a9a'; dg.textAlign = 'center'; dg.fillText(label, i * pw + pw / 2, H - 14); }
   });
   requestAnimationFrame(demoLoop);
 }
@@ -1533,7 +1547,7 @@ $('saveProfile').onclick = () => {
 function heroStats() {
   const wk = workouts(); if (!wk.length) return '';
   const st = streak(), last = wk[wk.length - 1], sc = last.sc.length ? Math.round(last.sc.reduce((a, b) => a + b) / last.sc.length) : null;
-  return '<span style="font-size:14px;color:#b6ffd6">' + (st >= 2 ? st + t(' zile la rând · ', '-day streak · ') : '') + t('ultimul: ', 'last: ') + whenTxt(last.t) + (sc != null ? t(' · formă ', ' · form ') + sc : '') + '</span>';
+  return '<span style="font-size:14px;color:#ffe0a0">' + (st >= 2 ? st + t(' zile la rând · ', '-day streak · ') : '') + t('ultimul: ', 'last: ') + whenTxt(last.t) + (sc != null ? t(' · formă ', ' · form ') + sc : '') + '</span>';
 }
 function drawCard() {
   $('planCard').innerHTML = prof
@@ -1683,9 +1697,9 @@ function openPlan() {
   $('planTitle').textContent = t('Antrenament de ' + minutes(plan) + ' de minute', minutes(plan) + '-minute workout');
   let lastPart = '';
   $('planList').innerHTML = plan.map(it => {
-    const head = it.part !== lastPart ? '<li class="part"><b>' + it.part.toUpperCase() + '</b></li>' : '';
+    const head = it.part !== lastPart ? '<li class="part"><b>' + it.part + '</b></li>' : '';
     lastPart = it.part;
-    return head + '<li><div><b>' + it.ex.name + '</b><small>' + t('pauză ', 'rest ') + it.rest + ' s' + (it.tag ? ' · <em style="color:#b6ffd6;font-style:normal">' + it.tag + '</em>' : '') + '</small></div><span>' + it.sets + ' × ' + amountTxt(it) + '</span></li>';
+    return head + '<li><div><b>' + it.ex.name + '</b><small>' + t('pauză ', 'rest ') + it.rest + ' s' + (it.tag ? ' · <em style="color:#ffe0a0;font-style:normal">' + it.tag + '</em>' : '') + '</small></div><span>' + it.sets + ' × ' + amountTxt(it) + '</span></li>';
   }).join('');
   $('planCoach').innerHTML = coachHTML(notes);
   const missing = prof.place === 'home' ? prof.eq.filter(x => ['haltera', 'bara'].includes(x)) : [];
@@ -1694,7 +1708,7 @@ function openPlan() {
   riseIn([$('planMeta'), $('planTitle')]); dealIn([$('planCoach'), ...$('planList').children]); riseIn([$('planNote')]);
 }
 $('planShuffle').onclick = () => { seed++; openPlan(); };
-const coachIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3cf08f" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 20h5"/></svg>';
+const coachIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffc145" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 20h5"/></svg>';
 const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const coachHTML = list => '<b>' + coachIcon + t('Antrenorul tău', 'Your coach') + '</b><ul>' + list.map(n => '<li><i></i><span>' + esc(n) + '</span></li>').join('') + '</ul>';
 
@@ -1813,8 +1827,70 @@ function finishWorkout() {
   W = null; show('summary'); hrRecovery();
   riseIn(document.querySelectorAll('#summary h1')); dealIn([...$('sumStats').children, ...$('sumList').children]);
 }
+
+/* =====================================================================
+   CORPUL 3D — ce mușchi lucrează fiecare exercițiu și ce ai lucrat în ultimele 7 zile
+   Dacă telefonul nu poate afișa 3D, rămân desenele simple.
+   ===================================================================== */
+const MNAME = { pec: ['Piept', 'Chest', 'Pieptul a muncit', 'Your chest worked'], abs: ['Abdomen', 'Abs', 'Abdomenul a muncit', 'Your abs worked'], obl: ['Oblici', 'Obliques', 'Oblicii au muncit', 'Your obliques worked'],
+  delt: ['Umeri', 'Shoulders', 'Umerii au muncit', 'Your shoulders worked'], biceps: ['Biceps', 'Biceps', 'Bicepsul a muncit', 'Your biceps worked'], triceps: ['Triceps', 'Triceps', 'Tricepsul a muncit', 'Your triceps worked'],
+  fore: ['Antebrațe', 'Forearms', 'Antebrațele au muncit', 'Your forearms worked'], trap: ['Trapez', 'Traps', 'Trapezul a muncit', 'Your traps worked'], lat: ['Spate', 'Back', 'Spatele a muncit', 'Your back worked'], low: ['Lombari', 'Lower back', 'Zona lombară a muncit', 'Your lower back worked'],
+  glute: ['Fesieri', 'Glutes', 'Fesierii au muncit', 'Your glutes worked'], quad: ['Coapse', 'Quads', 'Coapsele au muncit', 'Your quads worked'], ham: ['Spatele coapsei', 'Hamstrings', 'Spatele coapselor a muncit', 'Your hamstrings worked'],
+  calf: ['Gambe', 'Calves', 'Gambele au muncit', 'Your calves worked'], add: ['Interiorul coapsei', 'Inner thighs', 'Interiorul coapselor a muncit', 'Your inner thighs worked'], tib: ['Tibiali', 'Shins', 'Tibialii au muncit', 'Your shins worked'] };
+const mList = ks => ks.map((k, i) => i ? mName(k).toLowerCase() : mName(k)).join(', ');
+const mName = k => MNAME[k][EN ? 1 : 0];
+// [principali, ajutători]
+const MU = (() => {
+  const G = [
+    ['squat goblet bandsquat', 'quad glute', 'add ham low'], ['lunge dblunge kblunge', 'quad glute', 'ham add calf'],
+    ['pushup pushwide', 'pec', 'triceps delt abs'], ['pushnarrow', 'triceps', 'pec delt abs'], ['pushpike', 'delt', 'triceps trap'],
+    ['bridge', 'glute', 'ham low'], ['plank handplank', 'abs', 'obl delt quad'], ['sideplank', 'obl', 'abs delt'], ['superman', 'low glute', 'trap ham'],
+    ['jacks', 'calf delt', 'quad add'], ['climbers', 'abs quad', 'obl delt'], ['curl bandcurl', 'biceps', 'fore'], ['hammer', 'biceps fore', 'delt'],
+    ['press kbpress', 'delt', 'triceps trap abs'], ['kbhold', 'delt abs', 'obl trap'], ['rdl kbdeadlift kbsldl', 'ham glute', 'low fore'], ['swing kbswing1', 'glute ham', 'low abs delt'],
+    ['dbrow kbrow bandrow', 'lat', 'trap biceps'], ['lateral bandlateral frontraise', 'delt', 'trap'], ['bandpress kbfloor', 'pec', 'triceps delt'], ['pullapart facepull', 'trap delt', 'lat'],
+    ['pushdown dbtri', 'triceps', 'fore'], ['kbclean', 'glute trap', 'ham biceps fore'], ['kbtwist', 'obl abs', 'low'], ['calf', 'calf', 'tib'],
+    ['hamstring', 'ham', 'calf low'], ['quad', 'quad', 'tib'], ['hipflexor', 'quad', 'abs glute'], ['butterfly', 'add', 'glute'], ['catcow', 'low abs', 'trap'], ['childpose', 'lat low', 'glute'], ['cobra', 'abs', 'pec low'], ['sidebend', 'obl', 'lat'], ['shoulder', 'delt', 'trap']];
+  const o = {}; for (const [ids, a, b] of G) for (const id of ids.split(' ')) o[id] = [a.split(' '), b.split(' ')]; return o;
+})();
+const exLevels = e => { const [a, b] = MU[e.id] || [[], []], o = {}; for (const k of b) o[k] = 2; for (const k of a) o[k] = 3; return o; };
+function drawMusc(e) {
+  const [a, b] = MU[e.id] || [[], []];
+  $('musc').innerHTML = (a.length ? '<span style="--c:#ffc145"><i></i>' + mList(a) + '</span>' : '') + (b.length ? '<span style="--c:#ee4880"><i></i>' + mList(b) + '</span>' : '');
+}
+// seturi pe mușchi în ultimele 7 zile: principal = 1, ajutător = 0,5
+function weekMuscles() {
+  const since = Date.now() - 7 * 864e5, n = {};
+  for (const h of hist) if (h.t > since && MU[h.id] && (TAG[h.id] || [])[0] !== 'stretch') { for (const k of MU[h.id][0]) n[k] = (n[k] || 0) + 1; for (const k of MU[h.id][1]) n[k] = (n[k] || 0) + .5; }
+  return n;
+}
+function drawBodyInfo() {
+  const n = weekMuscles(), top = Object.keys(n).sort((a, b) => n[b] - n[a])[0], lv = {};
+  for (const k in n) lv[k] = n[k] >= 7 ? 3 : n[k] >= 3 ? 2 : 1;
+  $('bodyInfo').innerHTML = top
+    ? '<h1>' + MNAME[top][EN ? 3 : 2] + t(' cel mai mult în ultimele 7 zile', ' hardest in the last 7 days') + '</h1>' + (failed3d ? '' : '<div class="scale"><span>' + t('puțin', 'a little') + '</span><span>' + ['#3f2e86', '#8f35b8', '#ee4880', '#ffc145'].map(c => '<i style="--c:' + c + '"></i>').join('') + '</span><span>' + t('mult', 'a lot') + '</span></div>')
+    : '<h1>' + t('Camera te urmărește și te corectează live', 'Your camera watches you and corrects you live') + '</h1><p class="mut">' + t('Mușchii se colorează pe măsură ce îi lucrezi.', 'Your muscles light up as you train them.') + '</p>';
+  return top ? lv : Object.fromEntries(Object.keys(MNAME).map(k => [k, 1]));
+}
+let failed3d = !window.WebGLRenderingContext;
+function no3d() { failed3d = true; $('stage').hidden = true; $('demo3d').hidden = true; $('demoCv').hidden = false; if (cur === 'demo' && !demoOn) { demoOn = true; requestAnimationFrame(demoLoop); } }
+function on3d(id) {
+  const lv = id === 'menu' ? drawBodyInfo() : null;
+  if (failed3d) return;
+  const B = window.Body3D; if (!B) { if (document.readyState !== 'complete') { addEventListener('load', () => on3d(cur), { once: true }); return; } return no3d(); }
+  B.onerror = no3d;
+  if (id === 'menu') {
+    $('stage').hidden = false; for (const b of $('faceSw').children) b.classList.toggle('on', b.dataset.y === '0');
+    B.body($('body3d'), lv, -2.4).then(() => { if (cur === 'menu') B.turn(-.28); }).catch(no3d);
+  } else if (id === 'demo') {
+    $('demo3d').hidden = false; $('demoCv').hidden = true; const e = Object.assign({}, ex, ex.keys ? { keys: ex.keys.map(full) } : {}), ks = e.keys || e.fkeys;
+    B.exercise($('demo3d'), e, exLevels(e), ms => (e.fkeys && (e.view === 'front' || !e.keys) ? e.fkeys : ks).length > 1 ? animT(ms, e.tempo) : 0).catch(no3d);
+  } else B.stop();
+}
+$('faceSw').onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('faceSw').children) x.classList.toggle('on', x === b); Body3D.turn(b.dataset.y === '0' ? -.28 : Math.PI - .28); };
+addEventListener('resize', () => { if (window.Body3D && !failed3d) Body3D.wake(); });
 $('sumDone').onclick = () => { drawCard(); show('menu'); };
 drawCard();
+on3d('menu');
 riseIn(document.querySelectorAll('#planCard .hero'));
 
 /* =====================================================================
