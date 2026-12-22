@@ -251,8 +251,22 @@ video{display:none}
 #view{font:600 11px Outfit,sans-serif;color:var(--mut)}
 #score{text-align:right;font:600 12px Outfit,sans-serif;color:var(--mut)}
 #score b{display:block;font:800 34px/1 Outfit,sans-serif;color:#fff;margin-top:2px}
-#cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));transition:bottom .35s cubic-bezier(.3,.7,.3,1);max-width:calc(100% - 24px);text-align:center;font:800 24px/1.15 Outfit,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
+#cue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));transition:bottom .35s cubic-bezier(.3,.7,.3,1);width:max-content;max-width:calc(100% - 24px);text-wrap:balance;text-align:center;font:800 24px/1.15 Outfit,sans-serif;font-stretch:112%;padding:12px 20px;border-radius:22px}
 #cue:empty{display:none}
+#setup{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(290px,calc(100% - 40px));padding:20px 22px;border-radius:26px;pointer-events:none}
+#setup[hidden]{display:none}
+#setup ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+#setup li{display:flex;align-items:center;gap:12px;font:600 17px/1.2 Outfit,sans-serif;color:#cfc6ef}
+#setup li i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #7a6bb8;display:grid;place-items:center;transition:background .25s,border-color .25s}
+#setup svg{fill:none;stroke:#0c2a18;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#setup li svg{width:18px;opacity:0}
+#setup li.ok{color:#fff}#setup li.ok i{background:#2ee07a;border-color:#2ee07a}#setup li.ok svg{opacity:1}
+#setup p{margin:16px 0 0;font:800 22px/1.15 Outfit,sans-serif;color:var(--ok);text-align:center}
+#setup .big{display:none;width:84px;height:84px;margin:4px auto 0;border-radius:50%;background:#2ee07a;place-items:center}
+#setup .big svg{width:54px}
+#setup.yes ul{display:none}#setup.yes .big{display:grid;animation:tick .35s cubic-bezier(.2,1.4,.4,1)}#setup.yes p{color:#fff}
+@keyframes tick{from{transform:scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){#setup.yes .big{animation:none}}
 #app.calm #cue{bottom:calc(28px + env(safe-area-inset-bottom))}
 #calBox{position:absolute;left:12px;right:12px;top:calc(140px + env(safe-area-inset-top));padding:14px 16px;border-radius:22px;font:600 15px/1.4 Outfit,sans-serif;z-index:5}
 #calBox .row{margin-top:10px}#calBox button{min-height:42px;font-size:14px}
@@ -285,7 +299,7 @@ video{display:none}
 #unwellBox h2{margin:0 0 8px;font:800 22px Outfit,sans-serif;color:#ffb3b3}
 #app.calm #dock{opacity:0;transform:translateY(24px);pointer-events:none}
 #app.calm #hud>#mid{opacity:.75}
-#tapHint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:600 14px Outfit,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s}
+#tapHint{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;font:600 14px Outfit,sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s}
 #tapHint.show{opacity:1}
 #hud>div{transition:opacity .35s}
 #dbg{position:absolute;left:12px;top:130px;margin:0;font:12px/1.4 monospace;padding:10px 12px;border-radius:14px}
@@ -304,6 +318,7 @@ video{display:none}
     <div class="glass" id="mid"><div id="exTag"></div><div id="setTag"></div><div id="view"></div></div>
     <div class="glass" id="score"><span data-en="form">formă</span><b id="sc">–</b></div>
   </div>
+  <div id="setup" class="glass" hidden></div>
   <div id="cue" class="glass"></div>
   <div id="hrPill" class="glass" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><b id="hrBpm">–</b><span id="hrZone"></span></div>
   <div id="unwellBox" hidden><div class="glass">
@@ -349,15 +364,15 @@ const rad = d => d * Math.PI / 180;
    (de aici se vor genera fișierele audio cu vocea ta).
    ===================================================================== */
 const SAY = {
-  start: 'Hai să începem!', good: 'Acum e bine!', ghost: 'Uite cum trebuie. Urmărește silueta albă',
-  watch: 'Urmărește silueta albă', praise: 'Foarte bine, continuă!', faster: 'Mai repede!',
-  hold: 'Ține poziția!', ten: 'Încă zece secunde!', done: 'Gata! Bravo!',
-  frame: 'Intră în cadru, să te văd tot', far: 'Nu te văd tot. Dă-te mai în spate', back: 'Revino în poziție',
-  turnSide: 'Întoarce-te din profil față de cameră', turnFront: 'Întoarce-te cu fața spre cameră',
-  setDone: 'Set terminat! Ia o pauză.', restEnd: 'Hai, următorul set!', nextEx: 'Pregătește-te pentru exercițiul următor.',
-  lastSet: 'Ultimul set! Dă tot ce ai!', workoutDone: 'Antrenament terminat! Ești senzațional!',
+  start: 'Te văd bine. Începem.', good: 'Acum e bine.', ghost: 'Uite cum trebuie. Urmărește silueta albă.',
+  watch: 'Urmărește silueta albă.', praise: 'Bine, continuă.', faster: 'Puțin mai repede.',
+  hold: 'Ține poziția.', ten: 'Încă zece secunde.', done: 'Gata. Bravo.',
+  frame: 'Așază-te în cadru, să te văd tot.', far: 'Nu te văd tot. Dă-te puțin mai în spate.', back: 'Revino în poziție.',
+  turnSide: 'Întoarce-te din profil.', turnFront: 'Întoarce-te cu fața spre cameră.',
+  setDone: 'Set terminat. Ia o pauză.', restEnd: 'Urmează setul următor.', nextEx: 'Pregătește-te pentru exercițiul următor.',
+  lastSet: 'Ultimul set.', workoutDone: 'Antrenament terminat. Bună treabă.',
   hrHigh: 'Pulsul e foarte sus. Încetinește și respiră adânc.', hrRest: 'Mai stai puțin, pulsul încă e sus.',
-  calStart: 'Primele trei repetări fă-le atent, ca să te cunosc.', calDone: 'Gata, te-am cunoscut! De acum te corectez după corpul tău.'
+  calStart: 'Primele trei repetări fă-le atent, ca să te cunosc.', calDone: 'Gata, te-am cunoscut. De acum te corectez după corpul tău.'
 };
 // greșeli: [text pe ecran, ce spune vocea, zona care se colorează în roșu]
 const ERR = {
@@ -1038,7 +1053,7 @@ const audio = {}; let playing = null;
 const broken = new Set();   // clipuri care chiar nu s-au putut încărca
 function clip(key) {
   if (audio[key]) return audio[key];
-  const a = Object.assign(new Audio('voce/' + (EN ? 'en/' : '') + key + '.mp3'), { preload: 'auto' });
+  const a = Object.assign(new Audio('voce/' + (EN ? 'en/' : '') + key + '.mp3?v=2'), { preload: 'auto' });
   a.addEventListener('error', () => broken.add(key));
   return audio[key] = a;
 }
@@ -1049,7 +1064,7 @@ function tts(t) {
   speechSynthesis.speak(u);
 }
 function speak(t) {
-  if (!voiceOn) return;
+  if (!voiceOn || !t) return;
   const key = CLIP[t];
   if (playing) { playing.pause(); playing.currentTime = 0; }
   if (!key || broken.has(key)) { tts(t); return; }
@@ -1060,12 +1075,6 @@ function speak(t) {
   a.play().catch(e => { if (e && e.name !== 'AbortError' && (a.error || broken.has(key))) tts(t); });
 }
 function preloadVoice() { for (const k of new Set(Object.values(CLIP))) clip(k); }
-let stKey = '', stAt = 0;
-function status(key, t) {
-  $('cue').textContent = t;
-  const now = performance.now();
-  if (key !== stKey || now - stAt > 20000) { stKey = key; stAt = now; if (key) speak(t); }
-}
 
 /* =====================================================================
    ANALIZA — măsurătorile corpului la fiecare cadru
@@ -1076,7 +1085,8 @@ const red = document.createElement('canvas'), rg = red.getContext('2d');
 let facing = 'user', stream = null, running = false;
 let S = {};
 function resetState() {
-  S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, win: [], view: null, time: 0, bad: 0, holdOn: false, done: false, errSince: {}, errCount: {}, errActive: null, legs: [0, 0], lastRepAt: 0, tally: {} };
+  S = { reps: 0, phase: 'sus', errRun: {}, lastErr: null, ghostUntil: 0, flash: null, win: [], view: null, time: 0, bad: 0, holdOn: false, done: false, errSince: {}, errCount: {}, errActive: null, legs: [0, 0], lastRepAt: 0, tally: {}, ready: false, setup: null };
+  $('setup').hidden = true;
   $('reps').innerHTML = '0<small>' + (ex.type === 'hold' ? t('din ', 'of ') + ex.hold + SEC : KIND.reps) + '</small>';
   $('sc').textContent = '–'; $('cue').textContent = ''; $('exTag').textContent = ex.name;
   if (typeof calBegin === 'function') calBegin();
@@ -1133,7 +1143,7 @@ function onResults(r) {
   g.drawImage(v, 0, 0, W, H);
   g.fillStyle = '#00000038'; g.fillRect(0, 0, W, H);
   const L = r.poseLandmarks;
-  if (!L) { g.restore(); if ($('app').classList.contains('on') && !paused) status('frame', SAY.frame); return; }
+  if (!L) { g.restore(); if ($('app').classList.contains('on') && !paused && !S.done) placed(now, 'frame'); return; }
   const F = features(L, W, H), P = F.P, s = F.s;
 
   // din ce unghi te vede (doar la exercițiile în picioare)
@@ -1184,23 +1194,77 @@ function onResults(r) {
   // e tot corpul în cadru?
   const need = NEED[F.front && ex.need === 'legs' ? 'frontLegs' : ex.need](s);
   if (!need.every(i => (L[i].visibility || 0) > .5)) {
-    if (!S.lostAt) S.lostAt = now;
-    if (now - S.lostAt > 1000) { if (S.phase === 'jos') S.phase = 'sus'; S.win = []; status('far', SAY.far); }
+    placed(now, 'far');
     debug({ vizibil: 'nu' }); return;
   }
-  S.lostAt = 0;
   // stai cum trebuie față de cameră?
   if (!ex.lying && S.phase === 'sus') {
-    if (ex.view === 'side' && S.view === 'front') { status('turnSide', SAY.turnSide); return; }
-    if (ex.view === 'front' && S.view === 'side') { status('turnFront', SAY.turnFront); return; }
+    if (ex.view === 'side' && S.view === 'front') { placed(now, 'turnSide'); return; }
+    if (ex.view === 'front' && S.view === 'side') { placed(now, 'turnFront'); return; }
   }
+  if (!placed(now, null)) return;
   if (now < S.ghostUntil) $('cue').textContent = t('Uite cum: urmărește silueta albă', 'Watch: follow the white silhouette');
-  else if (['frame', 'far', 'turnSide', 'turnFront'].includes(stKey)) (S.cal && !S.reps) ? status('calStart', SAY.calStart) : status('', S.reps || S.time ? '' : (ex.type === 'hold' ? t('Intră în poziție', 'Get into position') : t('Gata. Începe când vrei', 'Ready. Start when you like')));
 
   if (ex.type === 'hold') holdStep(F, now);
   else if (ex.type === 'climb') climbStep(F, now);
   else if (ex.type === 'twist') twistStep(F, now);
   else repStep(F, now);
+}
+
+/* ---------- așezarea în fața camerei ----------
+   Înainte de set: vocea cere o singură dată, apoi tace; pe ecran se bifează fiecare condiție.
+   Revine doar dacă poziția rămâne greșită. În timpul setului, vorbește abia după 4 secunde. */
+let firstPlace = true, ac = null;
+const HINT = { frame: ['Intră în cadru', 'Step into the frame'], far: ['Dă-te puțin mai în spate', 'Step back a little'], turnSide: ['Întoarce-te din profil', 'Turn sideways'], turnFront: ['Întoarce-te cu fața spre cameră', 'Face the camera'] };
+function armChime() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
+function chime() {
+  if (!ac || !voiceOn) return;
+  [660, 880].forEach((f, i) => { const o = ac.createOscillator(), a = ac.createGain(), t0 = ac.currentTime + i * .12;
+    o.frequency.value = f; o.connect(a); a.connect(ac.destination);
+    a.gain.setValueAtTime(.0001, t0); a.gain.exponentialRampToValueAtTime(.12, t0 + .02); a.gain.exponentialRampToValueAtTime(.0001, t0 + .35); o.start(t0); o.stop(t0 + .4); });
+}
+function drawSetup(bad) {
+  const turn = !ex.lying && (ex.view === 'side' || ex.view === 'front'), body = bad !== 'frame' && bad !== 'far', side = body && !bad;
+  const key = bad + '|' + turn; if (S.setupKey === key) return; S.setupKey = key;
+  const row = (ok, tx) => '<li class="' + (ok ? 'ok' : '') + '"><i><svg viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7"/></svg></i>' + tx + '</li>';
+  $('setup').className = 'glass' + (bad ? '' : ' yes');
+  $('setup').innerHTML = '<div class="big"><svg viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7"/></svg></div><ul>' + row(body, t('Tot corpul în cadru', 'Whole body in frame')) +
+    (turn ? row(side, ex.view === 'side' ? t('Din profil', 'Sideways') : t('Cu fața la cameră', 'Facing the camera')) : '') + '</ul><p>' + (bad ? t(...HINT[bad]) : t('Te văd bine', 'I can see you')) + '</p>';
+  $('setup').hidden = false;
+}
+// bad = ce nu e în regulă acum (sau null); întoarce true când exercițiul poate continua
+function placed(now, bad) {
+  if (S.ready) {
+    if (!bad) {
+      if (S.lostTxt) { S.lostTxt = false; $('cue').textContent = ''; }
+      S.lostAt = 0; return true;
+    }
+    if (!S.lostAt) S.lostAt = now;
+    const gone = now - S.lostAt;
+    if (gone > 1000) { if (S.phase === 'jos') S.phase = 'sus'; S.win = []; S.lostTxt = true; $('cue').textContent = t(...HINT[bad]); }
+    if (gone > 4000 && now - (S.lostSaid || -1e9) > 30000) { S.lostSaid = now; speak(SAY[bad]); }
+    return false;
+  }
+  const q = S.setup = S.setup || { t0: now, okAt: 0, n: 0, next: now + (firstPlace ? 1500 : 9000), bad: null, since: now };
+  if (bad) {
+    q.okAt = 0; drawSetup(bad); $('cue').textContent = '';
+    if (q.bad !== bad) { q.bad = bad; q.since = now; }
+    if (now >= q.next && now - q.since > 1200) {
+      speak(q.n || !firstPlace || bad !== 'far' ? SAY[bad] : SAY.frame);
+      q.n++; q.next = now + (q.n === 1 ? 12000 : 30000);
+    }
+    return false;
+  }
+  if (!q.okAt) q.okAt = now;
+  if (now - q.okAt < 800) return false;
+  drawSetup(null); S.ready = true; S.readyAt = now; S.lostAt = 0;
+  const st = S; setTimeout(() => { if (S === st) $('setup').hidden = true; }, 1600);
+  chime();
+  const last = W && W.set > 1 && W.set === plan[W.i].sets;
+  setTimeout(() => { if (S !== st || paused || S.reps) return; speak(last ? SAY.lastSet : S.cal ? SAY.calStart : W && W.set > 1 ? '' : SAY.start); }, 450);
+  $('cue').textContent = S.cal ? SAY.calStart : ex.type === 'hold' ? t('Intră în poziție', 'Get into position') : t('Începe când vrei', 'Start when you like');
+  firstPlace = false;
+  return true;
 }
 
 /* ---------- repetări ---------- */
@@ -1278,11 +1342,15 @@ function twistStep(F, now) {
 function holdStep(F, now) {
   const dt = Math.min(200, now - (S.lastT || now)); S.lastT = now;
   if (!ex.inPos(F)) {
-    if (S.holdOn) status('back', SAY.back); else $('cue').textContent = t('Intră în poziție', 'Get into position');
+    if (S.holdOn) {
+      if (!S.outAt) S.outAt = now;
+      if (now - S.outAt > 1000) { S.outTxt = true; $('cue').textContent = SAY.back; }
+      if (now - S.outAt > 2000 && now - (S.backSaid || -1e9) > 20000) { S.backSaid = now; speak(SAY.back); }
+    } else $('cue').textContent = t('Intră în poziție', 'Get into position');
     S.errSince = {}; debug({ poziție: 'nu' }); return;
   }
-  if (!S.holdOn) { S.holdOn = true; speak(SAY.hold); $('cue').textContent = SAY.hold; }
-  if (stKey === 'back') status('', '');
+  if (!S.holdOn) { S.holdOn = true; if (now - S.readyAt > 2500) speak(SAY.hold); $('cue').textContent = SAY.hold; }
+  S.outAt = 0; if (S.outTxt) { S.outTxt = false; $('cue').textContent = ''; }
   S.time += dt;
   const err = ex.check(F);
   if (err) {
@@ -1800,7 +1868,6 @@ function startSet() {
   S.target = it.amount;
   $('setTag').textContent = t('Setul ', 'Set ') + W.set + t(' din ', ' of ') + it.sets;
   $('reps').innerHTML = '0<small>' + t('din ', 'of ') + amountTxt(it) + '</small>';
-  if (W.set === it.sets && it.sets > 1) setTimeout(() => speak(SAY.lastSet), 1200);
 }
 function setDone() {
   const it = plan[W.i];
@@ -1956,16 +2023,17 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 $('go').onclick = async () => {
   logFree(); resetState(); preloadVoice(); $('calBox').hidden = true;
   if (W) startSet();
-  if (stream) { show('app'); speak(SAY.start); return; }
+  firstPlace = !stream; armChime();
+  if (stream) { show('app'); return; }
   $('msg').textContent = t('Se încarcă…', 'Loading…');
-  speak(SAY.start);
-  try { await startCam(); keepAwake(); show('app'); status('frame', SAY.frame); }
+  try { await startCam(); keepAwake(); show('app'); }
   catch (e) { $('msg').textContent = t('Nu pot porni camera. Dă voie la cameră din setările browserului și reîncearcă.', 'Cannot start the camera. Allow camera access in your browser settings and try again.'); }
 };
 $('how').onclick = () => { if (paused) setPaused(false); showGhost(performance.now()); speak(SAY.watch); };
 // pauză: numărătoarea, corecturile și vocea stau pe loc până apeși din nou
 function setPaused(on) {
   paused = on; $('app').classList.toggle('paused', on); $('pause').setAttribute('aria-label', on ? t('Continuă', 'Resume') : t('Pauză', 'Pause'));
+  if (!S.ready && S.setup) { $('setup').hidden = on; S.setup = null; }
   if (on) { speechSynthesis.cancel(); if (playing) playing.pause(); $('cue').textContent = t('Pauză', 'Paused'); }
   else { S.win = []; S.lostAt = 0; if (S.phase === 'jos') S.phase = 'sus'; S.errSince = {}; S.flash = null; $('cue').textContent = ''; }
 }
