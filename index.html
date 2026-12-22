@@ -837,15 +837,15 @@ const EN_EX = {
   kbhold: { name: 'Overhead hold', place: 'Phone at chest height, side-on or facing the camera.', cues: ['Kettlebell up, arm fully straight', 'Wrist straight, elbow locked', 'Torso upright, abs tight', 'Switch hands every set'] }
 };
 const EN_SAY = {
-  start: "Let's get started! Show me what you've got!", good: "That's it, much better!", ghost: "Here's how it's done. Follow the white silhouette.",
-  watch: 'Follow the white silhouette.', praise: 'Great job, keep going!', faster: 'Pick up the pace!',
-  hold: 'Hold the position!', ten: 'Ten more seconds!', done: 'Done! Great work!',
-  frame: 'Step into the frame so I can see all of you.', far: "I can't see all of you. Step back a little.", back: 'Get back into position.',
+  start: "I can see you. Let's begin.", good: "That's it.", ghost: "Here's how it's done. Follow the white silhouette.",
+  watch: 'Follow the white silhouette.', praise: "Good, keep going.", faster: "A little faster.",
+  hold: "Hold the position.", ten: "Ten more seconds.", done: "Done. Well done.",
+  frame: "Step into the frame, so I can see all of you.", far: "I can't see all of you. Step back a little.", back: 'Get back into position.',
   turnSide: 'Turn sideways to the camera.', turnFront: 'Turn to face the camera.',
-  setDone: 'Set complete! Take a break.', restEnd: "Let's go, next set!", nextEx: 'Get ready for the next exercise.',
-  lastSet: 'Last set! Give it everything!', workoutDone: 'Workout complete! You crushed it!',
+  setDone: "Set complete. Take a break.", restEnd: "Next set coming up.", nextEx: 'Get ready for the next exercise.',
+  lastSet: "Last set.", workoutDone: "Workout complete. Good work.",
   hrHigh: 'Your heart rate is very high. Slow down and breathe deeply.', hrRest: 'Rest a little longer, your heart rate is still high.',
-  calStart: 'Do your first three reps carefully, so I can get to know you.', calDone: "Got it, I know you now! From here on I'll coach you to your own body."
+  calStart: 'Do your first three reps carefully, so I can get to know you.', calDone: "Got it, I know you now. From here on, I'll coach you to your own body."
 };
 const EN_ERR = {
   shallow: ['Go lower', 'Go lower, until your thighs are parallel to the floor.'],
@@ -1053,7 +1053,7 @@ const audio = {}; let playing = null;
 const broken = new Set();   // clipuri care chiar nu s-au putut încărca
 function clip(key) {
   if (audio[key]) return audio[key];
-  const a = Object.assign(new Audio('voce/' + (EN ? 'en/' : '') + key + '.mp3?v=2'), { preload: 'auto' });
+  const a = Object.assign(new Audio('voce/' + (EN ? 'en/' : '') + key + '.mp3?v=3'), { preload: 'auto' });
   a.addEventListener('error', () => broken.add(key));
   return audio[key] = a;
 }
