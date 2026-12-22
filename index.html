@@ -92,9 +92,10 @@ h2{font:700 20px Outfit,sans-serif;color:var(--ink);margin:18px 2px 0}
 @keyframes deal{from{opacity:0;transform:perspective(700px) translateY(-22px) rotateX(-60deg) scale(.92);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 #stage{position:relative;height:min(50vh,430px);margin:0 -18px}
 #body3d{position:absolute;inset:0}
+#sexSw{position:absolute;left:18px;top:4px;flex-direction:column;border-radius:26px !important;display:flex;padding:4px}
 #faceSw{position:absolute;right:18px;top:4px;flex-direction:column;border-radius:26px !important;display:flex;padding:4px;border-radius:999px}
-#faceSw button{min-height:40px;padding:0 14px;font-size:14px;background:none;color:var(--mut)}
-#faceSw button.on{background:var(--glass2);color:var(--ink)}
+#faceSw button,#sexSw button{min-height:40px;padding:0 14px;font-size:14px;background:none;color:var(--mut)}
+#faceSw button.on,#sexSw button.on{background:var(--glass2);color:var(--ink)}
 #bodyInfo{display:flex;flex-direction:column;gap:10px}
 #bodyInfo h1{font-size:30px;line-height:1.12;text-wrap:balance}
 .scale{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
@@ -107,6 +108,7 @@ h2{font:700 20px Outfit,sans-serif;color:var(--ink);margin:18px 2px 0}
     <div class="lang glass"><button id="langRo">RO</button><button id="langEn">EN</button></div>
   </div>
   <div id="stage" hidden><div id="body3d"></div>
+    <div id="sexSw" class="glass"><button data-b="f" data-en="Woman">Femeie</button><button data-b="m" data-en="Man">Bărbat</button></div>
     <div id="faceSw" class="glass"><button data-y="0" class="on" data-en="Front">Față</button><button data-y="180" data-en="Back">Spate</button></div></div>
   <div id="bodyInfo"></div>
   <button id="chatFab" class="glass"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></i><span data-en="Tell me what you want">Spune-mi ce vrei azi</span></button>
@@ -1975,10 +1977,16 @@ function weightPlan(now, goal, cm) {
   const d = now - goal, a = Math.ceil(d), b = Math.ceil(d / .5);
   return { ok: true, soft: now / h2 >= 30, txt: t('Ritmul recomandat e de cam 0,5–1 kg pe săptămână, deci ' + nr(d) + ' kg înseamnă în jur de ' + a + '–' + b + ' săptămâni. Contează mult și ce mănânci; antrenamentul te ajută să-ți păstrezi mușchii.', 'The recommended pace is about 0.5–1 kg a week, so ' + nr(d) + ' kg takes roughly ' + a + '–' + b + ' weeks. What you eat matters a lot too; training helps you keep your muscle.') };
 }
+// corpul 3D ales: merge și fără profil completat
+let bodySex = prof ? prof.body : 'm'; try { bodySex = localStorage.getItem('postura.corp') || bodySex; } catch (e) {} if (bodySex !== 'f') bodySex = 'm';
+const setSex = k => { bodySex = k === 'f' ? 'f' : 'm'; try { localStorage.setItem('postura.corp', bodySex); } catch (e) {} if (prof && prof.body !== bodySex) { prof.body = bodySex; saveProf(); } drawSex(); };
+const drawSex = () => { for (const b of $('sexSw').children) { b.classList.toggle('on', b.dataset.b === bodySex); b.setAttribute('aria-pressed', b.dataset.b === bodySex); } };
+$('sexSw').onclick = e => { const b = e.target.closest('button'); if (!b) return; setSex(b.dataset.b); Body3D.sex(bodySex).catch(() => {}); };
+drawSex();
 const saveProf = () => { try { localStorage.setItem('postura.profil', JSON.stringify(prof)); } catch (e) {} };
 
 function drawProfile() {
-  const p = prof || { goal: 'tone', level: 'beg', place: 'home', eq: [], focus: [], avoid: [], pain: [], body: 'm' };
+  const p = prof || { goal: 'tone', level: 'beg', place: 'home', eq: [], focus: [], avoid: [], pain: [], body: bodySex };
   document.querySelectorAll('#profile .chips').forEach(box => {
     const k = box.dataset.k, multi = !!box.dataset.multi;
     box.innerHTML = OPT[k].map(([v, t]) => '<button class="chip' + ((multi ? p[k].includes(v) : p[k] === v) ? ' on' : '') + '" data-v="' + v + '">' + t + '</button>').join('');
@@ -2012,6 +2020,7 @@ $('saveProfile').onclick = () => {
   setAge(parseInt($('ageIn').value));
   const gs = val('goal'), [kg, kgGoal, cm] = kgRead(), wp = gs.includes('lose') ? weightPlan(kg, kgGoal, cm) : {};
   prof = { goal: (gs.includes('lose') ? 'lose' : '') + (gs.includes('mass') ? 'mass' : gs.includes('tone') ? 'tone' : '') || 'tone', focus: val('focus'), avoid: val('avoid'), pain: val('pain'), body: val('body')[0] || 'm', ...(prof && prof.prog ? { prog: prof.prog } : {}), ...(wp.ok ? { kg, kgGoal, cm, soft: wp.soft } : {}), level: val('level')[0] || 'beg', place: val('place')[0] || 'home', eq: val('eq') };
+  setSex(prof.body);
   if (wp.ok && !kgLog.length) logKg(kg);
   saveProf(); drawCard(); seed = 0; today = {}; openPlan();
 };
@@ -2356,7 +2365,7 @@ $('bkFile').onchange = async () => {
   let j; try { if (f.size > 8e6) return bad(); j = JSON.parse(await f.text()); } catch (e) { return bad(); }
   const ks = j && j.app === 'postura-fit' && j.data ? Object.keys(j.data).filter(k => /^postura\.[a-z]+$/i.test(k) && typeof j.data[k] === 'string') : [];
   if (!ks.length) return bad();
-  try { for (const k of ks) if (!['postura.lang', AKEY].includes(k)) JSON.parse(j.data[k]); } catch (e) { return bad(); }
+  try { for (const k of ks) if (!['postura.lang', 'postura.corp', AKEY].includes(k)) JSON.parse(j.data[k]); } catch (e) { return bad(); }
   let ok = true; try { ok = confirm(t('Înlocuiești tot ce e acum pe telefon cu copia?', 'Replace everything on this phone with the backup?')); } catch (e) {}
   if (!ok) return; for (const k of ks) localStorage.setItem(k, j.data[k]); location.reload();
 };
@@ -2390,7 +2399,7 @@ function answer(raw) {
   if (/\bsuicid|sa mor\b|omor|kill myself|end my life|\bsa-?mi fac rau|hurt myself on purpose|self.?harm/.test(q)) return say(t('Îmi pare rău că îți e atât de greu. Eu sunt doar un antrenor simplu și nu te pot ajuta cum ai avea nevoie. Te rog, vorbește chiar acum cu cineva apropiat sau cu un serviciu de urgență și nu rămâne singur cu asta.', "I'm sorry you're going through this. I'm only a simple trainer and can't give you the help you deserve. Please talk to someone close to you or an emergency service right now, and don't stay alone with this."));
   if (/vomit|\bnu (mai )?mananc|infomet|starv|purg|laxativ|not eating|stop eating/.test(q)) return say(t('Aici nu te pot ajuta eu, dar merită să vorbești cu cineva care poate: un medic, un psiholog sau un om apropiat. Azi poți lăsa antrenamentul deoparte.', "I can't help with this, but it's worth talking to someone who can: a doctor, a therapist or someone close to you. You can leave the workout aside today."));
   if (/(doare|\bdor\b|durere|dureri|apas|pain|hurts?|tight)[^.]{0,20}(piept|inim|chest|heart)|(piept|chest|heart)[^.]{0,12}(doare|hurts?|pain)|lesin|amete|nu pot respira|can'?t breathe|faint|dizz/.test(q)) return say(t('Oprește-te și stai jos. Durerea în piept, amețeala puternică sau lipsa de aer trebuie văzute de un medic, chiar acum dacă nu trec repede. Azi nu ne antrenăm.', "Stop and sit down. Chest pain, strong dizziness or shortness of breath need a doctor, right now if they don't pass quickly. No workout today."));
-  const isNew = !prof; if (isNew) prof = cleanProf({});
+  const isNew = !prof; if (isNew) prof = cleanProf({ body: bodySex });
   const day = new Date().toDateString(), done = [], T = today.day === day ? { ...today } : { day }; let wantPlan = false, changed = false;
   // greutatea
   const kg = /(\d{2,3}(?:[.,]\d)?)\s*(kg|kile|kilograme|kilos?)\b/.exec(q);
@@ -2691,10 +2700,10 @@ function on3d(id) {
   B.onerror = no3d;
   if (id === 'menu') {
     $('stage').hidden = false; for (const b of $('faceSw').children) b.classList.toggle('on', b.dataset.y === '0');
-    B.sex(prof && prof.body).then(() => cur === 'menu' && B.body($('body3d'), lv, -2.4)).then(() => { if (cur === 'menu') B.turn(-.28); }).catch(no3d);
+    B.sex(bodySex).then(() => cur === 'menu' && B.body($('body3d'), lv, -2.4)).then(() => { if (cur === 'menu') B.turn(-.28); }).catch(no3d);
   } else if (id === 'demo') {
     $('demo3d').hidden = false; $('demoCv').hidden = true; const e = Object.assign({}, ex, ex.keys ? { keys: ex.keys.map(full) } : {}), ks = e.keys || e.fkeys;
-    B.sex(prof && prof.body).then(() => cur === 'demo' && B.exercise($('demo3d'), e, exLevels(e), ms => (e.fkeys && (e.view === 'front' || !e.keys) ? e.fkeys : ks).length > 1 ? animT(ms, e.tempo) : 0)).catch(no3d);
+    B.sex(bodySex).then(() => cur === 'demo' && B.exercise($('demo3d'), e, exLevels(e), ms => (e.fkeys && (e.view === 'front' || !e.keys) ? e.fkeys : ks).length > 1 ? animT(ms, e.tempo) : 0)).catch(no3d);
   } else B.stop();
 }
 $('faceSw').onclick = e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('faceSw').children) x.classList.toggle('on', x === b); Body3D.turn(b.dataset.y === '0' ? -.28 : Math.PI - .28); };
