@@ -99,6 +99,9 @@ h2{font:700 20px Outfit,sans-serif;color:var(--ink);margin:18px 2px 0}
 #faceSw{position:absolute;right:18px;top:4px;flex-direction:column;border-radius:26px !important;display:flex;padding:4px;border-radius:999px}
 #faceSw button,#sexSw button{min-height:40px;padding:0 14px;font-size:14px;background:none;color:var(--mut)}
 #faceSw button.on,#sexSw button.on{background:var(--glass2);color:var(--ink)}
+#resume{display:flex;align-items:center;gap:10px;padding:12px 8px 12px 16px;border-radius:22px;margin:0 0 16px;border-color:rgba(255,193,69,.55)}
+#resume>div{flex:1;min-width:0}#resume b{display:block;font-size:16px;line-height:1.2}#resume small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:3px}
+#resume .big{flex:none;width:auto;min-height:48px;padding:0 18px;font-size:16px}#resX{background:none;border:0;color:var(--mut);font-size:24px;min-width:40px;min-height:44px;padding:0}
 #bodyInfo{display:flex;flex-direction:column;gap:10px}
 #bodyInfo h1{font-size:30px;line-height:1.12;text-wrap:balance}
 .scale{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
@@ -113,6 +116,7 @@ h2{font:700 20px Outfit,sans-serif;color:var(--ink);margin:18px 2px 0}
   <div id="stage" hidden><div id="body3d"></div>
     <div id="sexSw" class="glass"><button data-b="f" data-en="Woman">Femeie</button><button data-b="m" data-en="Man">Bărbat</button></div>
     <div id="faceSw" class="glass"><button data-y="0" class="on" data-en="Front">Față</button><button data-y="180" data-en="Back">Spate</button></div></div>
+  <div id="resume" class="glass" hidden><div><b data-en="Unfinished workout">Antrenament neterminat</b><small id="resTxt"></small></div><button class="big" id="resGo" data-en="Continue">Continuă</button><button id="resX" aria-label="Renunță">×</button></div>
   <div id="bodyInfo"></div>
   <button id="chatFab" class="glass"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></i><span data-en="Tell me what you want">Spune-mi ce vrei azi</span></button>
   <div id="planCard"></div>
@@ -318,6 +322,7 @@ a.ghostbtn{display:grid;place-items:center;text-align:center;font:600 16px Outfi
   <ol id="cues" class="glass"></ol>
   <p id="calNote" hidden></p>
   <div class="row"><button class="ghostbtn" id="back1" data-en="Back">Înapoi</button><button class="big" id="go" data-en="Start">Începe</button></div>
+  <div class="row" id="wkRow" hidden><button class="ghostbtn" id="swapEx" data-en="Swap it">Schimbă cu altul</button><button class="ghostbtn" id="skipEx" data-en="Skip it">Sari peste</button></div>
   <div id="msg"></div>
 </section>
 
@@ -422,8 +427,9 @@ video{display:none}
   </div></div>
   <div id="calBox" class="glass" hidden><span id="calTxt"></span><div class="row"><button class="ghostbtn" id="calKeep" data-en="Keep it">Păstrează</button><button class="big" id="calMute" data-en="Turn it off">Oprește-o</button></div></div>
   <pre id="dbg" class="glass" hidden></pre>
-  <div id="rest" hidden><div class="glass"><small data-en="Rest">Pauză</small><b id="restT">30</b><p id="restNext"></p><p id="restHr"></p><button class="ghostbtn" id="restSkip" data-en="Skip rest">Sari peste pauză</button></div></div>
+  <div id="rest" hidden><div class="glass"><small data-en="Rest">Pauză</small><b id="restT">30</b><p id="restNext"></p><p id="restHr"></p><button class="ghostbtn" id="restSkip" data-en="Skip rest">Sari peste pauză</button><button class="srclink" id="restNextEx" data-en="Skip the remaining sets">Sari peste seturile rămase</button></div></div>
   <div id="more" class="glass" hidden>
+    <button id="skipLive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><span data-en="Skip exercise">Sari peste exercițiu</span></button>
     <button id="flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 13.5a2.8 2.8 0 0 1 4.8-1.9M14.5 13.5a2.8 2.8 0 0 1-4.8 1.9"/></svg><span data-en="Switch camera">Schimbă camera</span></button>
     <button id="hrBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M3 12h4l1.5-3 3 6 1.5-3H21"/></svg><span data-en="Heart-rate sensor">Senzor de puls</span></button>
     <button id="full"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-en="Full screen">Tot ecranul</span></button>
@@ -1309,7 +1315,7 @@ const show = (id, fromHistory) => {
   $('app').classList.toggle('on', id === 'app'); if (id !== 'app') scrollTo(0, 0);
   // butonul „înapoi” al telefonului: fiecare ecran nou intră în istoric
   if (!fromHistory && id !== cur) { if (id === 'menu') history.replaceState({ s: 'menu' }, ''); else history.pushState({ s: id }, ''); }
-  cur = id; on3d(id);
+  cur = id; on3d(id); if (id === 'menu') drawResume();
 };
 history.replaceState({ s: 'menu' }, '');
 // elementele intră pe rând, ca niște cărți împărțite
@@ -1326,7 +1332,7 @@ addEventListener('popstate', e => {
 const dc = $('demoCv'), dg = dc.getContext('2d');
 let demoOn = false, demoBox = null;
 function openDemo(e) {
-  ex = e; $('go').textContent = t('Începe', 'Start');
+  ex = e; $('wkRow').hidden = true; $('go').textContent = t('Începe', 'Start');
   $('exName').textContent = e.name;
   $('exMeta').textContent = catName(e.cat) + ' · ' + (e.type === 'hold' ? t('ții ', 'hold ') + e.hold + SEC : KIND[e.type]);
   $('place').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffc145" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span></span>'; $('place').lastChild.textContent = e.place;
@@ -1796,7 +1802,7 @@ function hrRecovery() {
 $('hrBtn').onclick = hrConnect;
 $('unwell').onclick = () => {
   clearInterval(restTimer); $('rest').hidden = true;
-  if (W) { W = null; }
+  if (W) { W = null; dropW(); }
   hideGuide(true); S.done = true; speechSynthesis.cancel(); if (playing) playing.pause();
   $('unwellBox').hidden = false;
 };
@@ -1929,7 +1935,7 @@ const OPT = {
   goal: [['tone', t('Să mă tonifiez, fără volum', 'Tone up, no bulk')], ['lose', t('Să slăbesc', 'Lose weight')], ['mass', t('Masă musculară', 'Build muscle')]],
   level: [['beg', t('Începător', 'Beginner')], ['mid', t('Mediu', 'Intermediate')], ['adv', t('Avansat', 'Advanced')]],
   focus: [['glute', t('Fesieri și abductori', 'Glutes & abductors')], ['abs', t('Abdomen', 'Abs')], ['thigh', t('Coapse', 'Thighs')], ['inner', t('Interiorul coapselor', 'Inner thighs')], ['arms', t('Brațe', 'Arms')], ['shoulder', t('Umeri', 'Shoulders')], ['back', t('Spate', 'Back')], ['chest', t('Piept', 'Chest')]],
-  avoid: [['jump', t('Sărituri', 'Jumping')]],
+  avoid: [['jump', t('Sărituri', 'Jumping')], ['noise', t('Zgomot, să nu deranjez', "Noise, so I don't disturb anyone")]],
   pain: [['knee', t('Genunchi', 'Knees')], ['back', t('Spate (zona lombară)', 'Lower back')], ['shoulder', t('Umeri', 'Shoulders')], ['wrist', t('Încheietura mâinii', 'Wrists')], ['neck', t('Gât', 'Neck')], ['ankle', t('Glezne', 'Ankles')]],
   body: [['m', t('Bărbat', 'Man')], ['f', t('Femeie', 'Woman')]],
   place: [['home', t('Acasă', 'At home')], ['gym', t('La sală', 'At the gym')]],
@@ -1967,7 +1973,9 @@ const FAM = {}; 'abduct sidelying bandabduct|kickback bandkick donkey|bridge ban
 const newFam = (e, ids) => FAM[e.id] == null || !ids.some(x => FAM[x] === FAM[e.id]);
 const painOf = e => prof ? prof.pain.filter(k => BLOCK[k].has(e.id)) : [];
 const painTxt = l => l.map(k => OPT.pain.find(o => o[0] === k)[1].toLowerCase()).join(', ');
-const fits = e => !painOf(e).length && !(e.jump && noJump()) && !(e.hard && prof.level === 'beg') && !(e.easy && prof.level === 'adv');
+const NOISE = new Set('jacks squatjump highknees climbers swing kbswing1 kbclean kbdeadlift'.split(' '));
+const quiet = () => prof.avoid.includes('noise') || !!today.quiet;
+const fits = e => !painOf(e).length && !(quiet() && NOISE.has(e.id)) && !(e.jump && noJump()) && !(e.hard && prof.level === 'beg') && !(e.easy && prof.level === 'adv');
 // greutatea dorită: verificată întâi, folosită doar dacă e o țintă sănătoasă
 const nr = x => String(Math.round(x * 10) / 10).replace('.', EN ? '.' : ',');
 function weightPlan(now, goal, cm) {
@@ -2186,7 +2194,8 @@ function buildPlan() {
     }
   }
   if (prof.pain.length) notes.push(t('Am ocolit exercițiile care solicită mult: ' + painTxt(prof.pain) + '. Dacă ceva te doare, oprește-te.', 'I skipped exercises that load your ' + painTxt(prof.pain) + ' heavily. If something hurts, stop.'));
-  if (noJump()) notes.push(t('Am ales variante fără sărituri, mai blânde cu genunchii și gleznele.', 'I picked no-jump versions, easier on your knees and ankles.'));
+  if (quiet()) notes.push(t('Doar exerciții silențioase, fără sărituri și fără tropăit. Poți opri și vocea din butonul Voce.', 'Quiet exercises only, no jumping or stomping. You can also mute the voice with the Voice button.'));
+  else if (noJump()) notes.push(t('Am ales variante fără sărituri, mai blânde cu genunchii și gleznele.', 'I picked no-jump versions, easier on your knees and ankles.'));
   for (const it of roles) {
     const e = it.id ? it : pick(it, used, prof.goal !== 'lose') || [pick('hip', used, true), pick('core', used, true), pick('hinge', used, true)].find(x => x && newFam(x, used)), role = it.id ? TAG[it.id][0] : it;
     if (!e || used.includes(e.id)) continue;
@@ -2259,7 +2268,7 @@ function openPlan(pr) {
     lastPart = it.part;
     return head + '<li><div><b>' + it.ex.name + '</b><small>' + t('pauză ', 'rest ') + it.rest + ' s' + (it.tag ? ' · <em style="color:#ffe0a0;font-style:normal">' + it.tag + '</em>' : '') + '</small></div><span>' + it.sets + ' × ' + amountTxt(it) + '</span></li>';
   }).join('');
-  $('planFocus').innerHTML = OPT.focus.map(([v, n]) => '<button class="chip' + (focusNow().includes(v) ? ' on' : '') + '" aria-pressed="' + focusNow().includes(v) + '" data-v="' + v + '">' + n + '</button>').join('');
+  $('planFocus').innerHTML = OPT.focus.map(([v, n]) => '<button class="chip' + (focusNow().includes(v) ? ' on' : '') + '" aria-pressed="' + focusNow().includes(v) + '" data-v="' + v + '">' + n + '</button>').join('') + '<button class="chip' + (quiet() ? ' on' : '') + '" aria-pressed="' + quiet() + '" data-v="quiet">' + t('Fără zgomot', 'Quiet') + '</button>';
   $('planCoach').innerHTML = coachHTML(notes);
   $('planNote').textContent = (prof.place === 'gym' ? t('La sală folosim deocamdată gantere, halteră, kettlebell, benzi și bara de tracțiuni, nu și aparate. ', 'At the gym we currently use dumbbells, barbell, kettlebells, bands and the pull-up bar, not machines yet. ') : '') + (plan.some(it => TAG[it.ex.id][1] !== 'none' && TAG[it.ex.id][1] !== 'placa') ? t('Greutatea sau banda: alege-o astfel încât ultimele 2 repetări să fie grele, dar curate. ', 'Weight or band: pick one where the last 2 reps are hard but clean. ') : '') + t('Fiecare repetare se numără doar dacă e făcută corect.', 'A rep only counts when it is done right.');
   show('plan');
@@ -2267,6 +2276,7 @@ function openPlan(pr) {
 }
 $('planFocus').onclick = e => {
   const b = e.target.closest('.chip'); if (!b) return; const v = b.dataset.v, y = scrollY;
+  if (v === 'quiet') { if (quiet()) { delete today.quiet; if (prof.avoid.includes('noise')) { prof.avoid = prof.avoid.filter(x => x !== 'noise'); saveProf(); } } else today.quiet = true; openPlan(prNow); scrollTo(0, y); return; }
   if (today.focus) { today.focus = today.focus.includes(v) ? today.focus.filter(x => x !== v) : [...today.focus, v].slice(-3); if (!today.focus.length) delete today.focus; }
   else { prof.focus = prof.focus.includes(v) ? prof.focus.filter(x => x !== v) : [...prof.focus, v].slice(-3); saveProf(); drawCard(); }
   openPlan(prNow); scrollTo(0, y);
@@ -2422,7 +2432,8 @@ function answer(raw) {
   // zone
   if (!hurt && !gone) { let f = hitW(WORDS.focus, q); if (f.includes('inner')) f = f.filter(x => x !== 'thigh'); if (f.length) { T.focus = f.slice(0, 3); wantPlan = true; done.push(t('Pun accent pe ', 'Focusing on ') + focusTxt(T.focus) + '.'); } }
   if (/tot corpul|full body|whole body/.test(q)) { T.focus = []; wantPlan = true; done.push(t('Lucrăm tot corpul.', 'Full body.')); }
-  if (/fara sarit|fara sa sar|vecin|no jump|without jump|neighbo/.test(q)) { T.noJump = true; wantPlan = true; done.push(t('Fără sărituri azi.', 'No jumping today.')); }
+  if (/noapte|\blinist|zgomot|doarm|silentios|vecin|\bquiet|noise|asleep|sleeping|\bnight|neighbo/.test(q) && !/ritm linist/.test(q)) { T.quiet = true; wantPlan = true; done.push(t('Doar exerciții silențioase.', 'Quiet exercises only.')); }
+  if (/fara sarit|fara sa sar|no jump|without jump/.test(q)) { T.noJump = true; wantPlan = true; done.push(t('Fără sărituri azi.', 'No jumping today.')); }
   if (/stretch|intinder|mobilitat|relax/.test(q) && !hurt) { T.stretch = true; delete T.focus; wantPlan = true; done.push(t('Doar stretching, în ritm liniștit.', 'Just stretching, at an easy pace.')); }
   if (/obosit|obosita|fara chef|energie putina|tired|exhaust|low energy|mai usor|easier|prea greu|too hard/.test(q)) { T.load = .8; if (!T.min && !min) T.min = 15; wantPlan = true; done.push(t('Azi mai ușor și mai scurt. Contează că te miști.', 'Lighter and shorter today. Moving at all is what counts.')); }
   else if (/mai greu|mai intens|harder|prea usor|too easy/.test(q)) { T.load = 1.2; wantPlan = true; done.push(t('Azi puțin mai greu.', 'A bit harder today.')); }
@@ -2591,14 +2602,73 @@ $('planBack').onclick = () => history.back();
 
 /* ---------- antrenamentul ghidat: seturi, pauze, exercițiul următor ---------- */
 let W = null, restTimer = 0;
-const confirmLeave = () => { try { return window.confirm(t('Ieși din antrenament?', 'Leave the workout?')); } catch (e) { return true; } };
+const confirmLeave = () => { try { return window.confirm(t('Ieși din antrenament? Îl poți continua mai târziu, de unde ai rămas.', 'Leave the workout? You can pick it up later where you left off.')); } catch (e) { return true; } };
+// antrenamentul în curs se ține minte după fiecare set, ca să poată fi continuat (12 ore)
+const WKEY = 'postura.curs', keepFor = 12 * 36e5;
+const dropW = () => { try { localStorage.setItem(WKEY, ''); } catch (e) {} };
+const saveW = (i, set) => { try { localStorage.setItem(WKEY, JSON.stringify({ t: Date.now(), i, set, log: W.log, sid: W.sid, prog: W.prog, seen: W.seen, plan: plan.map(({ ex, ...r }) => ({ ...r, id: ex.id })) })); } catch (e) {} };
+function readW() {
+  try {
+    const raw = localStorage.getItem(WKEY); if (raw === null) return recoverW(); if (!raw) return null;
+    const c = JSON.parse(raw); if (Date.now() - c.t > keepFor || !c.plan[c.i] || !c.plan.every(p => exById(p.id))) return null;
+    return c;
+  } catch (e) { return null; }
+}
+// antrenament întrerupt înainte să existe salvarea: îl refacem din istoric, dacă planul se potrivește
+function recoverW() {
+  dropW();
+  const last = hist[hist.length - 1]; if (!prof || !last || !last.w || Date.now() - last.t > keepFor) return null;
+  const mine = hist.filter(h => h.w === last.w), ids = [...new Set(mine.map(h => h.id))], all = hist, keep = [seed, prNow]; let c = null;
+  hist = all.filter(h => h.w !== last.w);
+  try {
+    for (const pr of [progNow(), null]) for (seed = 0; seed < 6 && !c; seed++) {
+      prNow = pr; const pl = buildPlan(); if (!ids.every((id, k) => pl[k] && pl[k].ex.id === id)) continue;
+      let i = ids.length - 1, set = mine.filter(h => h.id === ids[i]).length + 1; if (set > pl[i].sets) { i++; set = 1; }
+      if (i >= pl.length) break;
+      c = { t: last.t, i, set, sid: last.w, prog: !!pr, plan: pl.map(({ ex, ...r }) => ({ ...r, id: ex.id })), log: mine.map(h => ({ id: h.id, name: exById(h.id).name, done: h.done, score: h.score })) };
+    }
+  } finally { hist = all; [seed, prNow] = keep; }
+  if (c) try { localStorage.setItem(WKEY, JSON.stringify(c)); } catch (e) {}
+  return c;
+}
+function drawResume() {
+  const c = readW(); $('resume').hidden = !c; if (!c) return;
+  const it = c.plan[c.i]; $('resTxt').textContent = exById(it.id).name + ' · ' + t('exercițiul ', 'exercise ') + (c.i + 1) + t(' din ', ' of ') + c.plan.length + t(', setul ', ', set ') + c.set;
+}
+$('resGo').onclick = () => {
+  const c = readW(); if (!c) return drawResume();
+  plan = c.plan.map(({ id, ...r }) => ({ ...r, ex: exById(id) })); prNow = null;
+  W = { i: c.i, set: c.set, log: c.log.map(l => ({ ...l, name: exById(l.id).name })), sid: c.sid, prog: c.prog, seen: c.seen }; openItem();
+};
+$('resX').setAttribute('aria-label', t('Renunță la el', 'Discard it')); $('resX').onclick = () => { dropW(); drawResume(); };
 $('planStart').onclick = () => { W = { i: 0, set: 1, log: [], sid: Date.now(), prog: !!prNow }; openItem(); };
 function openItem() {
   const it = plan[W.i];
-  openDemo(it.ex);
+  openDemo(it.ex); saveW(W.i, W.set);
   $('exMeta').textContent = t('Exercițiul ', 'Exercise ') + (W.i + 1) + t(' din ', ' of ') + plan.length + ' · ' + it.sets + ' × ' + amountTxt(it);
-  $('go').textContent = t('Începe setul 1', 'Start set 1');
+  $('go').textContent = t('Începe setul ', 'Start set ') + W.set; $('wkRow').hidden = false;
 }
+// sari peste exercițiu: din demonstrație, din timpul setului sau din pauză
+function skipItem() {
+  if (!W) return;
+  clearInterval(restTimer); $('rest').hidden = true; setPaused(false); setMore(false); hideGuide(true); speechSynthesis.cancel(); if (playing) playing.pause(); S.done = true;
+  if (W.i >= plan.length - 1) { if (W.log.length) return finishWorkout(); W = null; dropW(); show('menu'); return; }
+  W.i++; W.set = 1; openItem();
+}
+// schimbă cu altul care lucrează aceiași mușchi; seara alege unul silențios
+function swapItem() {
+  if (!W) return;
+  const it = plan[W.i], old = it.ex, r = TAG[old.id][0], h = new Date().getHours(), night = h >= 21 || h < 7, m = (MU[old.id] || [[]])[0];
+  W.seen = W.seen || []; W.seen.push(old.id);
+  const ok = e => e.id !== old.id && !W.seen.includes(e.id) && !plan.some(p => p.ex.id === e.id) && has(TAG[e.id][1]) && fits(e) && !(night && NOISE.has(e.id)) && (TAG[e.id][0] === 'stretch') === (r === 'stretch');
+  const score = e => (TAG[e.id][0] === r ? 3 : 0) + (MU[e.id] ? MU[e.id][0].filter(x => m.includes(x)).length * 2 : 0) + (e.type === old.type ? .5 : 0);
+  const c = EX.filter(e => ok(e) && score(e) >= 2).sort((a, b) => score(b) - score(a) || lastDone(a.id) - lastDone(b.id)), e = c[0];
+  if (!e) { $('msg').textContent = t('Nu mai am altul potrivit. Poți sări peste el.', 'I have no other good match. You can skip it.'); return; }
+  let a = old.type === 'hold' ? (e.type === 'hold' ? it.amount : 12) : e.type === 'hold' ? 30 : it.amount;
+  if (e.type !== 'hold' && TAG[e.id][0] !== 'cardio') a = Math.min(a, e.perSide ? 24 : 15); if (e.perSide) a = 2 * Math.max(3, Math.round(a / 2));
+  plan[W.i] = { ...it, ex: e, amount: a }; openItem(); scrollTo(0, 0);
+}
+$('swapEx').onclick = swapItem; $('skipEx').onclick = skipItem; $('skipLive').onclick = skipItem;
 function startSet() {
   const it = plan[W.i];
   S.target = it.amount;
@@ -2612,6 +2682,7 @@ function setDone() {
   W.log.push({ id: it.ex.id, name: it.ex.name, done: it.ex.type === 'hold' ? Math.floor(S.time / 1000) : S.reps, score: it.ex.type === 'hold' ? Math.round(100 * (1 - S.bad / Math.max(1, S.time))) : S.scores && S.scores.length ? Math.round(S.scores.reduce((a, b) => a + b) / S.scores.length) : null });
   const lastSet = W.set >= it.sets, lastEx = W.i >= plan.length - 1;
   if (lastSet && lastEx) return finishWorkout();
+  saveW(lastSet ? W.i + 1 : W.i, lastSet ? 1 : W.set + 1);
   speak(SAY.setDone);
   const next = lastSet ? plan[W.i + 1] : it;
   $('restNext').textContent = lastSet ? t('Urmează: ', 'Next: ') + next.ex.name : t('Urmează setul ', 'Next: set ') + (W.set + 1) + t(' din ', ' of ') + it.sets;
@@ -2625,7 +2696,7 @@ function setDone() {
     if (left === 3 && !lastSet) speak(SAY.restEnd);
     if (left <= 0) { if (hrExtendRest()) { left = 20; $('restT').textContent = left; return; } endRest(lastSet); }
   }, 1000);
-  $('restSkip').onclick = () => endRest(lastSet);
+  $('restSkip').onclick = () => endRest(lastSet); $('restNextEx').hidden = lastSet; $('restNextEx').onclick = skipItem;
 }
 function endRest(lastSet) {
   clearInterval(restTimer); $('rest').hidden = true;
@@ -2633,11 +2704,12 @@ function endRest(lastSet) {
   else { W.set++; resetState(); startSet(); }
 }
 function finishWorkout() {
+  dropW();
   speak(SAY.workoutDone);
   const log = W.log, sc = log.filter(l => l.score != null);
   const total = log.filter(l => !EX.find(e => e.id === l.id).type.startsWith('hold')).reduce((t, l) => t + l.done, 0);
   const avg = sc.length ? Math.round(sc.reduce((t, l) => t + l.score, 0) / sc.length) : '–';
-  $('sumStats').innerHTML = '<div class="glass"><b>' + plan.length + '</b><span>' + t('exerciții', 'exercises') + '</span></div><div class="glass"><b>' + total + '</b><span>' + t('repetări', 'reps') + '</span></div><div class="glass"><b>' + avg + '</b><span>' + t('formă medie', 'avg form') + '</span></div>';
+  $('sumStats').innerHTML = '<div class="glass"><b>' + new Set(log.map(l => l.id)).size + '</b><span>' + (new Set(log.map(l => l.id)).size === 1 ? t('exercițiu', 'exercise') : t('exerciții', 'exercises')) + '</span></div><div class="glass"><b>' + total + '</b><span>' + t('repetări', 'reps') + '</span></div><div class="glass"><b>' + avg + '</b><span>' + t('formă medie', 'avg form') + '</span></div>';
   const by = {}; for (const l of log) (by[l.name] = by[l.name] || []).push(l);
   $('sumList').innerHTML = Object.entries(by).map(([n, ls]) => '<li><div><b>' + n + '</b><small>' + ls.map(l => l.done).join(' · ') + '</small></div><span>' + t('formă ', 'form ') + (ls[0].score != null ? Math.round(ls.reduce((t, l) => t + (l.score || 0), 0) / ls.length) : '–') + '</span></li>').join('');
   if (W.prog && prof.prog) { prof.prog.done.push(W.sid); saveProf(); }
@@ -2738,7 +2810,7 @@ function menuScroll() {
 addEventListener('scroll', menuScroll, { passive: true });
 addEventListener('resize', () => { placeStage(); if (window.Body3D && !failed3d) Body3D.wake(); });
 $('sumDone').onclick = () => { drawCard(); show('menu'); };
-drawCard();
+drawCard(); drawResume();
 on3d('menu');
 riseIn(document.querySelectorAll('#planCard .hero'));
 
@@ -2809,7 +2881,7 @@ function setPaused(on) {
   if (on) { speechSynthesis.cancel(); if (playing) playing.pause(); $('cue').textContent = t('Pauză', 'Paused'); }
   else { S.win = []; S.lostAt = 0; if (S.phase === 'jos') S.phase = 'sus'; S.errSince = {}; S.flash = null; $('cue').textContent = ''; }
 }
-const setMore = on => { $('more').hidden = !on; $('moreBtn').setAttribute('aria-expanded', on); };
+const setMore = on => { $('more').hidden = !on; $('skipLive').hidden = !W; $('moreBtn').setAttribute('aria-expanded', on); };
 $('pause').onclick = () => { setMore(false); setPaused(!paused); wake(); };
 $('moreBtn').onclick = () => { setMore($('more').hidden); wake(); };
 $('more').addEventListener('click', e => { if (e.target.closest('button')) setMore(false); });
