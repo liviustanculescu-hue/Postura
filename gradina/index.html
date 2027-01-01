@@ -531,10 +531,10 @@ function sleepy(i,open){return(w,h)=>{ // ochii lupului și ai zmeului
 function adventure(dt){
  const N=ADV.N;if(!N)return true;
  const cam=useCam&&vid.readyState>1,s=Math.min(2,W/420),side=N.k==='dodge'||N.k==='catch'?steer()*Math.min(W*.3,420):0;
- const t0=G.t;AV.x=mix(AV.x||W/2,W/2+side,dt?1-Math.exp(-dt*8):0);AV.y=890-(N.k==='hop'&&!cam&&mv.air?60:0)-(N.k==='run'||N.k==='freeze'?Math.abs(Math.sin(mv.steps*1.6))*9:0);AV.s=s*(N.k==='dodge'?.8:.88);if(N.k==='flap')AV.y-=N.p*70+Math.sin(t0*7)*8;if(N.k==='duck'&&!cam&&ptr.down)body.crouch=1;
+ const t0=G.t;AV.x=mix(AV.x||W/2,W/2+side,dt?1-Math.exp(-dt*8):0);AV.y=890-(N.k==='hop'&&!cam&&mv.air?60:0)-(N.k==='run'||N.k==='freeze'?Math.abs(Math.sin(mv.steps*1.6))*9:N.k==='cross'?Math.abs(Math.sin((N.d||0)*.075))*16:0);AV.s=s*(N.k==='dodge'?.8:.88);if(N.k==='flap')AV.y-=N.p*70+Math.sin(t0*7)*8;if(N.k==='duck'&&!cam&&ptr.down)body.crouch=1;
  // fundal, cu trecere lină; la alergat și cățărat se mișcă
  G.bgT=Math.min(1,(G.bgT??1)+dt*1.2);const zoom=I=>{const m=Math.max(W/1280,1000/720)*(1.05+(N.k==='run'?.05*Math.sin(N.p*3)+N.p*.35:N.k==='freeze'?N.p*.3:0)),w=1280*m,h=720*m;const zx=(W-w)/2-clamp(body.lean,-1,1)*18,zy=(1000-h)*.6+(N.k==='climb'||N.k==='flap'?N.p*90:0);Z={m:m,x:zx,y:zy};g.drawImage(I,zx,zy,w,h)};let Z;
- zoom(A[G.bg]);if(G.bgT<1&&A[G.bgOld]){g.globalAlpha=1-G.bgT;zoom(A[G.bgOld]);g.globalAlpha=1}if(frost()){const c=ADV.col,gr=a=>{if(a>.01){g.globalAlpha=a;g.drawImage(grayOf(G.bg),Z.x,Z.y,1280*Z.m,720*Z.m);g.globalAlpha=1}};if(N.k==='color'&&N.p>0&&N.p<1){gr(1-N.n/4);g.save();g.beginPath();g.arc(W/2,430,N.p*Math.hypot(W,1000)*.6,0,TAU);g.clip();g.drawImage(A[G.bg],Z.x,Z.y,1280*Z.m,720*Z.m);gr((1-N.n/4)*.6);g.restore()}else gr(Math.max(0,1-c/4));if(ADV.aur&&G.bg==='ice1')auroraSky(ADV.aur,G.t);frostBack(Z)}
+ zoom(A[G.bg]);if(G.bgT<1&&A[G.bgOld]){g.globalAlpha=1-G.bgT;zoom(A[G.bgOld]);g.globalAlpha=1}if(frost()){const c=ADV.col,gr=a=>{if(a>.01){g.globalAlpha=a;g.drawImage(grayOf(G.bg),Z.x,Z.y,1280*Z.m,720*Z.m);g.globalAlpha=1}};if(N.k==='color'&&N.p>0&&N.p<1){gr(1-N.n/4);g.save();g.beginPath();g.arc(W/2,430,N.p*Math.hypot(W,1000)*.6,0,TAU);g.clip();g.drawImage(A[G.bg],Z.x,Z.y,1280*Z.m,720*Z.m);gr((1-N.n/4)*.6);g.restore()}else gr(Math.max(0,1-c/4));if(N.k==='cross')crossScene(N,dt);else if(ADV.aur&&G.bg==='ice1')auroraSky(ADV.aur,G.t);if(N.k!=='cross')frostBack(Z)}
  const V=VM(),J=joints(cam),mx=(J.ls.x+J.rs.x)/2,my=(J.ls.y+J.rs.y)/2,u=cam?Math.max(150,Math.hypot((J.lh.x+J.rh.x)/2-mx,(J.lh.y+J.rh.y)/2-my)):.43*AV.s*200,sw=Math.max(60,Math.abs(J.rs.x-J.ls.x)),t=G.t,big=S.big,R=Math.min(64,W*.085);
  if(cam&&!maskOK){g.save();g.translate(W,0);g.scale(-1,1);const w=V.a*1000*V.f;g.drawImage(vid,W-V.ox-w,V.oy,w,1000*V.f);g.restore()}
  const X=x=>clamp(x,R+8,W-R-8),Y=y=>clamp(y,205,880);
@@ -558,7 +558,7 @@ function adventure(dt){
   ch(N.c,x,y-(N.joy?Math.abs(Math.sin(t*5))*30:0),h,{flip:f&&N.c!==11,rot:N.p&&N.k==='hold'&&N.p<1?Math.sin(t*5)*.06:N.joy?Math.sin(t*5)*.06:0});
   if(N.sad)for(let i=0;i<2;i++){const q=(t*.7+i*.5)%1;ell(g,x-h*.06+i*h*.1,y-h*.33+q*h*.2,h*.011,h*.017,0,`rgba(130,200,255,${1-q})`)}}
  // însoțitorii câștigați merg cu ea
- if(ADV.kind==='adv'&&N.k!=='party'&&N.k!=='dodge')ADV.friends.filter(c=>c!==N.c&&c!==12&&!(N.k==='build'&&c===20)).slice(-2).forEach((c,i)=>{const h=(flyer(c)?200:c===16?210:300)*ps;ch(c,W*(.1+i*.09),flyer(c)?380+i*40:900-h/2,h,{flip:c===11?false:!flyer(c)&&false})});
+ if(ADV.kind==='adv'&&N.k!=='party'&&N.k!=='dodge'&&N.k!=='cross')ADV.friends.filter(c=>c!==N.c&&c!==12&&!(N.k==='build'&&c===20)).slice(-2).forEach((c,i)=>{const h=(flyer(c)?200:c===16?210:300)*ps;ch(c,W*(.1+i*.09),flyer(c)?380+i*40:900-h/2,h,{flip:c===11?false:!flyer(c)&&false})});
  const garland=o=>{const q=clamp(o.t/(N.big?2.6:3.2),0,1.15),z=q*q,y=mix(380,Math.min(my-u*.35,560),Math.min(1,z)),sp=mix(.12,1.25,z),r=mix(8,52,z);g.globalAlpha=q>1?1-(q-1)/.15:1;for(let i=0;i<17;i++){const v=(i-8)/8;flower(W/2+v*W*.55*sp,y+Math.cos(v*2.6)*r*1.1-r*.6,r*(1+rnd(i)*.35),i,i+t*.3)}g.globalAlpha=1};
  const wallAt=()=>{const n=N.li&&N.li[N.p];if(!N.go||!n)return;const q=(N.tt||0)/(N.big?4.6:6),z=clamp(q,0,1)**2,k=(mix(.16,1,z)+Math.max(0,q-1)*1.4)*(cam?u/200:AV.s/1.76);g.globalAlpha=q>1?clamp(1-(q-1)/.16,0,1):1;g.drawImage(wallOf(n),mix(W/2,mx,z)-800*k,mix(560,905,z)-930*k,1600*k,1000*k);g.globalAlpha=1};
  // cât sunt departe, peretele și ghirlandele trec prin spatele ei
@@ -634,7 +634,7 @@ function adventure(dt){
   for(let i=0;i<need;i++){const q=26;g.drawImage(stars[i<N.p?1:0],W/2+(i-(need-1)/2)*58-q,885-q,q*2,q*2)}done=N.p>=need}
  else if(K==='hold'){if(steer()<-.3)G.swL=1;if(steer()>.3)G.swR=1;if(N.go&&gesture(N.pose))N.hh=(N.hh||0)+dt;const q=clamp((N.hh||0)/(N.pose==='sway'?.3:1.3),0,1);
   if(N.heart===2){const y=mix((J.lw.y+J.rw.y)/2-60,200,q);glowAt((J.lw.x+J.rw.x)/2,y,150+q*500);thing(['i',3],(J.lw.x+J.rw.x)/2,y,80+q*30)}if(N.go&&!q)guide(N.pose==='sway'?(Math.sin(t*1.6)>0?'leanL':'leanR'):N.pose,0);if(N.near&&q>0&&Math.random()<.4)sparks.push({x:mx+(Math.random()-.5)*400,y:my,vx:0,vy:-120,l:1,k:2});done=q>=1||T>18}
- else if(['snow','color','thaw','span','raise','build','shield','aurora'].includes(K))done=frostNode(N,{dt,T,J,mx,my,u,t,R,at,near,ding,ps,big,cam,ch,pickOne});
+ else if(['snow','cross','color','thaw','span','raise','build','shield','aurora'].includes(K))done=frostNode(N,{dt,T,J,mx,my,u,t,R,at,near,ding,ps,big,cam,ch,pickOne});
  else if(K==='party'){const F=frost()?[16,17,19,20,22,21]:ADV.kind==='adv'?[4,11,ADV.friends.includes(13)?13:14,12,0,1]:QUESTS[ADV.qz].crew;F.forEach((c,i)=>{const m=i%2?1:-1,f=flyer(c),h=(f?250:430)*ps,x=W/2+m*Math.min(W*.42,(300+(i>>1)*190))*1,y=f?330+(i%3)*50:900-h/2-(i>3?40:0);ch(c,x,y-Math.abs(Math.sin(t*5+i))*24,h,{flip:f&&m>0})});if(ADV.kind==='adv'&&!frost()){glowAt(W/2,190,260);thing(['i',3],W/2,190+Math.sin(t*2)*10,90)}if(Math.random()<.2)burst(Math.random()*W,80+Math.random()*420,18);done=N.t>9}
  ribbons(J,dt);if(frost())flakes(J,dt);
  if(G.flash>0&&K!=='party'){G.flash-=dt*1.6;g.fillStyle=`rgba(255,240,215,${Math.max(0,G.flash)*.4})`;g.fillRect(0,0,W,1000)}
@@ -656,7 +656,7 @@ function buildFrost(){const Y='Uite, s-a întors o culoare!';return[
   {k:'thaw',bg:'adv3',c:-1,say:'Animalele sunt prinse în gheață! Ține mâna pe gheață, ca să se topească.',yes:'Sunt liberi! Puiul de vulpe vine cu tine!',friend:16},
   {k:'color',n:1,c:-1,say:Y},
   {k:'span',bg:'ice1',c:-1,say:'O prăpastie! Întinde brațele și fă un pod de gheață!',yes:'Minunat!'},
-  {k:'run',bg:'ice1',c:-1,say:'Treci podul, pas cu pas!',yes:'Bravo!'},
+  {k:'cross',bg:'ice1',c:-1,say:'Treci podul, pas cu pas!',yes:'Bravo!'},
   {k:'memory',bg:'adv2',c:22,say:'Cristalele cântă. Ascultă bine, apoi atinge-le în aceeași ordine!',yes:'Ce memorie bună ai!',friend:17},
   {k:'color',n:2,c:-1,say:Y},
   {k:'fly',say:'Renul ne duce cu sania! Pornim!'},
@@ -710,10 +710,29 @@ const snowmanWear=(w,h)=>{ // căciula și gulerul alese de ea
  if(ADV.hat==='cap')fIt(1,0,-h*.415,h*.35);if(ADV.hat==='crown')fIt(0,0,-h*.41,h*.3);if(ADV.hat==='fl')for(let i=0;i<9;i++){const a=(i-4)/4;flower(a*h*.165,-h*(.335-.085*a*a),h*.052,i,i)}};
 function frostHero(x,y,sw,len,t,behind){ // pelerina, în spatele ei
  const w=Math.max(len*1.02,sw*3.1),s=1+.02*Math.sin(t*2);g.save();g.translate(x,y-len*.13);g.rotate(Math.sin(t*1.3)*.015);g.drawImage(A.frost,2*384,20,384,345,-w/2*s,0,w*s,len*1.1);g.restore()}
+/* Trecerea podului: ea merge, iar podul, turnurile și malul vin spre ea. Adâncimea z e în „unități de pod”; ecran: y = orizont + 30000/z. */
+function crossScene(N,dt){const p=N.p||0,yh=400,zE=mix(760,112,p),yE=yh+30000/zE,I=A.ice1,gy=1-ADV.col/4,d=N.d=648*p,t=G.t,sh=Math.sin(d*.0375)*7;
+ const m=Math.max(W/1280*1.06,yE/366)*(1+p*.25),x=W/2-640*m+sh,two=f=>{f(I);if(gy>.01){g.globalAlpha=gy;f(grayOf('ice1'));g.globalAlpha=1}};
+ two(J=>{g.drawImage(J,0,384,1280,150,x-200,yE-3,1280*m+400,1004-yE);g.drawImage(J,0,0,1280,386,x,yE-384*m,1280*m,386*m)});
+ const q=g.createLinearGradient(0,yE,0,1000);q.addColorStop(0,'rgba(18,38,92,.05)');q.addColorStop(1,'rgba(14,26,74,.72)');g.fillStyle=q;g.fillRect(0,yE,W,1000-yE);
+ // ceața din prăpastie trece pe lângă ea
+ for(let i=0;i<14;i++){const z=zE-((rnd(i+4)*640+d*1.15)%Math.max(60,zE-34)),k=300/z,X=W/2+sh+(i%2?1:-1)*(330+rnd(i+8)*520)*k*.62,Y=yh+30000/z+70*k,w=300*k;if(z<36)continue;g.globalAlpha=.5*clamp((z-36)/50,0,1)*clamp((zE-z)/80,0,1);g.drawImage(PUFF,X-w,Y-w*.5,w*2,w)}g.globalAlpha=1;
+ const hw=z=>Math.min(W*.4,330)*64/z,cx=z=>W/2+sh*(1-z/900);
+ for(let y=Math.floor(yE);y<1000;y+=3){const z=30000/(y-yh),w=hw(z),r=Math.floor(((z+d)*1.9)%500);g.drawImage(BR,0,r,64,3,cx(z)-w,y,w*2,3.6)}
+ // scânduri de gheață, ca mersul să se vadă clar
+ for(let n=Math.ceil((zE+d)/26);n>=0;n--){const z=n*26-d;if(z<46||z>zE)continue;const y=yh+30000/z,w=hw(z),h=Math.max(1.5,260/z*1.6);g.fillStyle='rgba(40,92,175,.55)';g.fillRect(cx(z)-w,y,w*2,h);g.fillStyle='rgba(255,255,255,.75)';g.fillRect(cx(z)-w,y+h,w*2,h*.55)}
+ for(let n=Math.ceil((zE+d)/78);n>=0;n--){const z=n*78-d+20;if(z<30||z>zE)continue;const y=yh+30000/z,w=hw(z),h=230*64/z*1.15;g.globalAlpha=clamp((z-30)/18,0,1);for(const s of[-1,1])fIt(6,cx(z)+s*w*1.04,y-h*.44,h);g.globalAlpha=1}
+ // zăpadă care vine din față
+ for(let i=0;i<34;i++){const u=(rnd(i+2)+d*.0035+t*.05)%1,a=rnd(i+60)*TAU,r=40+u*u*W*.75,z=6+u*u*34;g.globalAlpha=Math.min(1,u*3)*.85;fIt(5,W/2+Math.cos(a)*r,yh-30+Math.sin(a)*r*.7,z*2,t+i,1)}g.globalAlpha=1}
 /* scenele noi; întoarce true când scena e gata */
 function frostNode(N,o){const{dt,T,J,mx,my,u,t,R,at,near,ding,ps,big,cam,ch}=o,K=N.k;
  const level=()=>J.lw.y<J.ls.y+u*.5&&J.rw.y<J.rs.y+u*.5,hi=useCam?elev(0)<-.22&&elev(1)<-.22:ptr.down,lo=useCam?elev(0)>.25&&elev(1)>.25:!ptr.down;
  if(K==='snow'){if(N.go&&speed()>150)N.st=(N.st||0)+dt;N.p=clamp((N.st||0)/(big?7:5),0,1);if(N.p>.3)ADV.snow=1;bar(N.p);return N.p>=1||T>40}
+ if(K==='cross'){const need=big?26:18;if(N.go){if(!N.sd&&!talking()){N.sd=1;N.say='Aleargă pe loc, cât poți tu!';say(N.say)}
+   // pașii contează cel mai mult; orice mișcare ajută, iar podul înaintează încet și singur
+   const k=mv.steps-(N.ls??mv.steps);N.ls=mv.steps;N.st=(N.st||0)+k+dt*(.8+(mv.mot>.55?1.1:0));if(k>0){N.nt=(N.nt||0)+1;tone(hz([72,76,79,84][N.nt%4]),0,.25,.08,'sine');tone(hz(48+(N.nt%2)*5),0,.1,.1)}}
+  N.p=mix(N.p,clamp((N.st||0)/need,0,1),1-Math.exp(-dt*3.5));bar(N.p);
+  if(N.p<.9){const r=Math.min(150,W*.2),X=W-r-24,Y=r+24,f=Math.sin(t*5.2),w=f*26;circ(g,X,Y,r+8,'rgba(255,255,255,.72)');fairy(g,X,Y+r*.88,r/205,{a:[112+w,98+w*1.6,68+w,82+w*1.6].map(rad),lean:0,crouch:0,foot:f},t,'guide')}return N.p>.975}
  if(K==='color'){const k=clamp((N.t-.3)/2.2,0,1);N.p=k;ADV.rv=k;const q=['90,255,215','255,120,210','255,214,110'][N.n-1],r=k*Math.hypot(W,1000)*.6;if(k<1){g.lineWidth=46*(1-k)+6;g.strokeStyle=`rgba(${q},${.8*(1-k)})`;g.beginPath();g.arc(W/2,430,r,0,TAU);g.stroke()}
   const y=300+Math.sin(t*2)*12;for(let i=0;i<N.n;i++){const x=W/2+(i-(N.n-1)/2)*150;glowAt(x,y,120);bubble(x,y,46,[3,2,0][i],t);fIt(5,x,y,66,t*.5)}
   if(!N.sn){N.sn=1;[72,76,79,84,88].forEach((m,i)=>tone(hz(m),i*.12,.9,.1,'sine'))}if(k>=1)ADV.col=N.n;return k>=1&&(!talking()||N.t>7)&&N.t>3}
