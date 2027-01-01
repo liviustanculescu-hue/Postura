@@ -38,6 +38,7 @@ input[type=checkbox]{flex:none;width:26px;height:26px;accent-color:var(--rose)}
 #stop{position:fixed;left:12px;top:12px}
 .mir #say{font-size:clamp(15px,2.3vw,28px);max-width:min(calc(100% - 190px),70vw)}
 @media(max-width:600px){#say{top:74px;left:12px;transform:none;max-width:56vw;padding:8px 14px}}
+.ice{--rose:#1c7fc4}.ice .main{border-color:#9fdcff}.ice #all{background:linear-gradient(90deg,rgba(8,50,110,.2),rgba(8,40,100,.6)),url(art/ice1.jpg) center/cover;min-height:120px}.ice #all i{background:url(art/frost.webp) 0 0/592px 74px no-repeat}.ice #games{display:none}
 </style></head><body>
 <canvas id="c"></canvas><video id="v" playsinline muted></video>
 <div id="say" hidden aria-live="polite"></div><button id="stop" hidden>Stop</button>
@@ -51,7 +52,7 @@ input[type=checkbox]{flex:none;width:26px;height:26px;accent-color:var(--rose)}
 <div class="panel" id="menu" hidden><h1 id="mt">Ce jucăm?</h1><p id="mp"></p>
 <button class="main" id="all"><i></i><span>Inima de Lumină</span><small>marea aventură</small></button>
 <div class="grid" id="games"></div>
-<div class="grid"><button id="tv">Pe televizor</button><button id="opt">Pentru părinți</button></div></div>
+<div class="grid"><button id="tv">Pe televizor</button><button id="opt">Pentru părinți</button></div><button id="toate" hidden>Toate jocurile</button></div>
 <div class="panel" id="wp" hidden><h1>Alege lumea</h1><div class="grid" id="worlds"></div><button id="wb">Înapoi</button></div>
 <div class="panel" id="qp" hidden><h1>Alege provocarea</h1><div class="grid" id="quests"></div><button id="qb">Înapoi</button></div>
 <div class="panel" id="tvp" hidden><h1>Pe televizor</h1>
@@ -84,6 +85,9 @@ input[type=checkbox]{flex:none;width:26px;height:26px;accent-color:var(--rose)}
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),TAU=Math.PI*2,rad=d=>d*Math.PI/180;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 let W=1000,H=1000,K=1;
+/* ?joc=gheata: „Regatul Înghețat” ca joc de sine stătător, cu ecranul lui de start */
+const SOLO=/[?&]joc=gheata/.test(location.search),icy=()=>frost()||SOLO&&!G.on;
+if(SOLO){document.body.classList.add('ice');document.title='Regatul Înghețat';$('start').querySelector('h1').textContent='Regatul Înghețat';$('msg').textContent='Ai puteri de gheață! Mișcă mâinile și adu înapoi culorile iernii. Imaginea camerei rămâne pe dispozitiv.';$('toate').hidden=false;$('toate').onclick=()=>{location.href=location.pathname}}
 function size(){const d=Math.min(devicePixelRatio||1,1.5,1500/Math.max(innerWidth,innerHeight));cv.width=innerWidth*d;cv.height=innerHeight*d;K=cv.height/1000;W=cv.width/K}
 addEventListener('resize',size);size();
 
@@ -201,7 +205,7 @@ const PR=['Ce frumos!','Minunat!','Bravo!','Ce grațioasă ești!'],praise=()=>{
 const circ=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
 const ell=(c,x,y,a,b,r,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,TAU);c.fill()};
 function limb(c,pts,w,f){c.strokeStyle=f;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()}
-const A={},load=['garden.jpg','fly.jpg','castle.jpg','dance.jpg','fairy.webp','guide.webp','wings.webp','sprites.webp','sleeves.webp','loot.webp','cast2.webp','cast3.webp','frost.webp','ice1.jpg','items.webp','adv1.jpg','adv2.jpg','adv3.jpg','adv4.jpg','sky4.jpg','sky5.jpg','sky6.jpg','isles4.webp','isles5.webp','isles6.webp','sky.jpg','clouds.webp','isles.webp','hands.webp','cast.webp','sky1.jpg','sky2.jpg','sky3.jpg','isles1.webp','isles2.webp','isles3.webp','skin.webp'].map(f=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{A[f.split('.')[0]]=i;ok()};i.onerror=no;i.src='art/'+f}));
+const TT=SOLO?'Regatul Înghețat':'Ce jucăm?';$('mt').textContent=TT;const A={},load=['garden.jpg','fly.jpg','castle.jpg','dance.jpg','fairy.webp','fairyice.webp','guide.webp','wings.webp','sprites.webp','sleeves.webp','loot.webp','cast2.webp','cast3.webp','frost.webp','ice1.jpg','items.webp','adv1.jpg','adv2.jpg','adv3.jpg','adv4.jpg','sky4.jpg','sky5.jpg','sky6.jpg','isles4.webp','isles5.webp','isles6.webp','sky.jpg','clouds.webp','isles.webp','hands.webp','cast.webp','sky1.jpg','sky2.jpg','sky3.jpg','isles1.webp','isles2.webp','isles3.webp','skin.webp'].map(f=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{A[f.split('.')[0]]=i;ok()};i.onerror=no;i.src='art/'+f}));
 const mk=(w,h,f)=>{const o=document.createElement('canvas');o.width=w;o.height=h;f(o.getContext('2d'));return o};
 const glow=(col)=>mk(64,64,c=>{const q=c.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.18,col);q.addColorStop(1,'rgba(255,220,160,0)');c.fillStyle=q;c.fillRect(0,0,64,64)});
 const GL=['rgba(255,214,120,.8)','rgba(255,255,255,.75)','rgba(255,150,190,.7)','rgba(140,225,235,.7)'].map(glow);
@@ -221,11 +225,11 @@ function rig(n){return rigs[n]??=(()=>{const I=A[n];return{
 }})()}
 const armAng=(a,b,s)=>{let k=clamp((s-92)/72,0,1);k=k*k*(3-2*k);return angLerp(a,b,k)};
 function fairy(c,x,y,s,p,t,n='fairy'){ // x,y = tălpi
- const Q=rig(n),k=s*.43,cr=p.crouch*62,tilt=p.lean*.17,br=Math.sin(t*2)*1.6;
+ if(n==='fairy'&&icy())n='fairyice';const Q=rig(n),k=s*.43,cr=p.crouch*62,tilt=p.lean*.17,br=Math.sin(t*2)*1.6;
  c.save();c.translate(x,y);c.scale(k,k);c.translate(-R.cx,-R.foot);
  [Math.max(0,p.foot),Math.max(0,-p.foot)].forEach((l,i)=>{const m=i?1:-1;c.save();c.translate(R.cx+m*52,500);c.rotate(-m*l*.22-m*p.crouch*.05);c.translate(-R.cx-m*52,-500-l*70);c.drawImage(Q.legs[i],0,0);c.restore()});
  c.translate(R.cx,R.hip+cr+br);c.rotate(tilt);c.translate(-R.cx,-R.hip);
- if(!(n==='fairy'&&frost())){const w=A.wings,f=.86+.14*Math.sin(t*4.2),ww=560,wh=ww*w.height/w.width;c.save();c.translate(R.cx,300);c.scale(f,1);c.drawImage(w,-ww/2,-wh*.6,ww,wh);c.restore()}
+ if(n!=='fairyice'){const w=A.wings,f=.86+.14*Math.sin(t*4.2),ww=560,wh=ww*w.height/w.width;c.save();c.translate(R.cx,300);c.scale(f,1);c.drawImage(w,-ww/2,-wh*.6,ww,wh);c.restore()}
  c.drawImage(Q.body,0,0,1280,380,0,0,1280,380);
  for(let r=378;r<518;r+=4){const u=(r-378)/140,o=(Math.sin(t*2.3-u*1.6)*7-p.lean*16)*u*u,z=1+u*p.crouch*.12;c.drawImage(Q.body,360,r,540,5,R.cx-271*z+o,r,540*z,5)}
  [R.L,R.R].forEach((a,i)=>{const A1=p.a[i*2]-tilt,A2=p.a[i*2+1]-tilt;let px=a.x,py=a.y;
@@ -236,7 +240,7 @@ function fairy(c,x,y,s,p,t,n='fairy'){ // x,y = tălpi
 }
 const poseObj=n=>{const t=POSES[n];return{a:t.a.map(rad),lean:t.lean||0,crouch:t.crouch||0,foot:t.foot||0}};
 const rnd=s=>{s=Math.sin(s*127.1)*43758.5;return s-Math.floor(s)};
-function scene(id,dx){const I=A[id==='menu'||id==='perne'?'garden':id==='mirror'||id==='adv'||id==='quest'?(G.on?G.bg:'garden'):id==='sky'?WORLDS[G.world].bg:id],s=Math.max(W/1280,1000/720)*1.05,w=1280*s,h=720*s;g.drawImage(I,(W-w)/2-dx*(w-W)*.45,(1000-h)*.6,w,h)}
+function scene(id,dx){const I=A[SOLO&&!G.on?'ice1':id==='menu'||id==='perne'?'garden':id==='mirror'||id==='adv'||id==='quest'?(G.on?G.bg:'garden'):id==='sky'?WORLDS[G.world].bg:id],s=Math.max(W/1280,1000/720)*1.05,w=1280*s,h=720*s;g.drawImage(I,(W-w)/2-dx*(w-W)*.45,(1000-h)*.6,w,h);if(SOLO&&!G.on){auroraSky(.8,G.t);iceCastle(6,{m:s,x:(W-w)/2-dx*(w-W)*.45,y:(1000-h)*.6})}}
 const motes=Array.from({length:26},(_,i)=>({x:rnd(i+1),y:rnd(i+40),r:5+rnd(i+80)*11,v:.012+rnd(i+9)*.02,k:i%4}));
 function air(t){g.globalCompositeOperation='lighter';for(const m of motes){const y=1-((m.y+t*m.v)%1),x=m.x+Math.sin(t*.5+m.y*9)*.02;g.globalAlpha=.35+.35*Math.sin(t*1.7+m.x*20);g.drawImage(GL[m.k],x*W-m.r,y*1000-m.r,m.r*2,m.r*2)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 const sparks=[];const burst=(x,y,n=16)=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,v=80+Math.random()*220;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,l:1,k:i%4})}};
@@ -272,10 +276,10 @@ function finish(){if(G.id==='sky'&&ADV.back)return resumeAdv();if(G.id==='sky'&&
  $('all').innerHTML=more?'<i></i><span>Mai departe</span><small>'+label(G.queue[0])+'</small>':MAIN;menu();if(!speak([...(loot?['Uite câte comori ai adunat!']:[]),more?'Foarte frumos! Acum ne odihnim puțin și bem o gură de apă. Când ești gata, ridică brațele sus!':'Am terminat. Ce bine ne-am jucat!'])&&S.voice)say(loot+(more?'Foarte frumos! Acum ne odihnim puțin.':'Foarte frumos! Am terminat.'));$('say').hidden=true}
 function menu(){$('g-garden').hidden=S.big;$('g-castle').hidden=!S.big;$('menu').hidden=false;$('stop').hidden=true}
 const QN=['Provocarea eroilor','Provocarea dragonului','Provocarea sirenei','Provocarea zânelor','Provocarea surpriză'];
-const MAIN='<i></i><span>Inima de Lumină</span><small>marea aventură</small>';
+const MAIN=SOLO?'<i></i><span>Începe aventura</span><small>adu înapoi culorile iernii</small>':'<i></i><span>Inima de Lumină</span><small>marea aventură</small>';$('all').innerHTML=MAIN;
 const TILE={frost:['ice1.jpg',16],quest:['adv2.jpg',13],perne:['sky1.jpg',0],sky:['sky4.jpg',8],mirror:['garden.jpg',1],dance:['dance.jpg',5],fly:['fly.jpg',-1],garden:['garden.jpg',4],castle:['castle.jpg',6]};
 $('games').innerHTML=ORDER.map(k=>`<button id="g-${k}" style="background-image:url(art/${TILE[k][0]})"><i style="${TILE[k][1]>7?`background:url(art/${TILE[k][1]>15?'cast3':'cast2'}.webp) ${-72*(TILE[k][1]%8)}px 0/576px 90px no-repeat`:TILE[k][1]<0?'background:url(art/loot.webp) 0 8px/576px 72px no-repeat':`background:url(art/cast.webp) ${-72*TILE[k][1]}px 0/576px 90px no-repeat`}"></i><span>${NAMES[k]}</span></button>`).join('');
-let tour=0;async function present(first){const me=++tour;if(!ac||!S.voice)return;await loadVO();const ok=()=>me===tour&&!$('menu').hidden&&!G.on,wait=async()=>{while(ok()&&talking())await new Promise(r=>setTimeout(r,80))};if(!ok())return;
+let tour=0;async function present(first){const me=++tour;if(!ac||!S.voice)return;await loadVO();if(SOLO){if(me===tour&&!G.on)speak(['Regatul Înghețat!',...(first?['Ai puteri de gheață!']:[])]);return}const ok=()=>me===tour&&!$('menu').hidden&&!G.on,wait=async()=>{while(ok()&&talking())await new Promise(r=>setTimeout(r,80))};if(!ok())return;
  speak(first?['Bună! Eu sunt zâna grădinii. Hai să ne jucăm împreună!','Alege o poză și pornim!']:['Alege o poză și pornim!']);await wait();if(ok()&&!G.queue.length){speak(['Inima de Lumină, marea aventură!']);$('all').classList.add('hi');await wait()}$('all').classList.remove('hi');
  for(const k of ORDER){if(!ok())break;if($('g-'+k).hidden)continue;speak([k==='quest'?'Alege provocarea!':NAMES[k]]);$('g-'+k).classList.add('hi');await wait();$('g-'+k).classList.remove('hi')}}
 ORDER.forEach(k=>$('g-'+k).onclick=()=>{audio();G.queue=[];if(k==='sky'){$('menu').hidden=true;$('wp').hidden=false}else if(k==='quest'){$('menu').hidden=true;$('qp').hidden=false;showQuests()}else play(k)});
@@ -284,8 +288,8 @@ WORLDS.forEach((w,i)=>$('w'+i).onclick=()=>{audio();G.queue=[];G.tour=1;play('sk
 QN.forEach((n,i)=>$('q'+i).onclick=()=>{audio();qt++;G.queue=[];play('quest'+i)});$('qb').onclick=()=>{qt++;hush();$('qp').hidden=true;$('menu').hidden=false};
 let qt=0;async function showQuests(){const me=++qt,ok=()=>me===qt&&!$('qp').hidden&&!G.on,wait=async()=>{while(ok()&&talking())await new Promise(r=>setTimeout(r,80))};if(!ac||!S.voice)return;await loadVO();if(!ok())return;speak(['Alege provocarea!']);await wait();for(let i=0;i<QN.length;i++){if(!ok())break;speak([QN[i]]);$('q'+i).classList.add('hi');await wait();$('q'+i).classList.remove('hi')}}
 $('wb').onclick=()=>{$('wp').hidden=true;$('menu').hidden=false};
-$('all').onclick=()=>{audio();if(G.queue.length)return play(G.queue.shift());G.tour=0;play('adv')};
-$('stop').onclick=()=>{ADV.back=0;$('calp').hidden=true;G.cal=false;setMask(false);document.body.classList.remove('mir');G.tour=0;G.on=false;G.queue=[];G.id='menu';say('');hush();window.speechSynthesis?.cancel();$('mt').textContent='Ce jucăm?';$('mp').textContent='';$('all').innerHTML=MAIN;menu();present()};
+$('all').onclick=()=>{audio();if(G.queue.length)return play(G.queue.shift());G.tour=0;play(SOLO?'frost':'adv')};
+$('stop').onclick=()=>{ADV.back=0;$('calp').hidden=true;G.cal=false;setMask(false);document.body.classList.remove('mir');G.tour=0;G.on=false;G.queue=[];G.id='menu';say('');hush();window.speechSynthesis?.cancel();$('mt').textContent=TT;$('mp').textContent='';$('all').innerHTML=MAIN;menu();present()};
 $('tv').onclick=()=>{$('menu').hidden=true;$('tvp').hidden=false};$('tvb').onclick=()=>{$('tvp').hidden=true;$('menu').hidden=false};
 const wideOn=async()=>{const d=document,el=d.documentElement;try{if(!d.fullscreenElement&&!d.webkitFullscreenElement)await(el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen?.())}catch{}try{await screen.orientation?.lock?.('landscape')}catch{}};
 const portrait=()=>innerHeight>innerWidth;
@@ -992,7 +996,7 @@ function tick(dt){
   hud();
  }
  if(!sky&&!own&&G.id!=="fly"&&G.id!=="sky")shade(fx,G.on?886:fy+4,95*fs);
- if(!sky&&!own)fairy(g,fx,fy,fs,G.on&&G.id==='fly'?{...body,lean:G.tilt||0,foot:Math.sin(G.t*2.5)*.18}:body,G.t);
+ const IC=icy();if(!sky&&!own&&IC)frostHero(fx,fy-449*.43*fs,62*2*.43*fs,449*.43*fs*.97,G.t);if(!sky&&!own)fairy(g,fx,fy,fs,G.on&&G.id==='fly'?{...body,lean:G.tilt||0,foot:Math.sin(G.t*2.5)*.18}:body,G.t);if(!sky&&!own&&IC)fIt(0,fx+Math.sin(body.lean*.17)*380*.43*fs,fy+(40-690+body.crouch*62)*.43*fs,150*.43*fs,body.lean*.17);
  for(let i=sparks.length;i--;){const s=sparks[i];s.l-=dt*.9;if(s.l<=0){sparks.splice(i,1);continue}s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=240*dt;const q=30*s.l+6;g.globalCompositeOperation='lighter';g.drawImage(GL[s.k],s.x-q,s.y-q,q*2,q*2);g.globalCompositeOperation='source-over'}
  air(G.t);
  if(G.on&&useCam&&!body.seen){if(!G.miss){G.miss=1;G.keep=$('say').textContent;say('Nu te văd bine. Fă un pas înapoi')}}else if(G.miss){G.miss=0;$('say').textContent=G.keep||'';$('say').hidden=!G.keep}
