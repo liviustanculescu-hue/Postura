@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Lupa fermecată</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2a2140;--gold:#ffc44d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#231a38;color:var(--ink);font:500 17px/1.35 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+#app,#app>canvas,#cam{position:fixed;inset:0;width:100%;height:100%}
+#cam{object-fit:cover}#cv{touch-action:none}
+#app:xr-overlay{background:none}
+button{font:700 20px/1.2 "Baloo 2",system-ui,sans-serif;color:var(--ink);min-height:56px;padding:12px 18px;border-radius:20px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72)}
+button:focus-visible{outline:4px solid #2a6df0;outline-offset:2px}
+.go{background:#f2a516;border-color:#ffd67e;color:#2a1a00}
+.glass{background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.85);box-shadow:0 12px 40px rgba(20,10,50,.35);border-radius:28px}
+#menu{position:fixed;inset:0;background:linear-gradient(180deg,rgba(30,15,60,.05) 30%,rgba(25,12,50,.75)),url(../gradina/art/castle.jpg) center/cover;display:grid;align-content:end;justify-items:center;padding:16px;overflow:auto}
+#hero{width:min(62vw,34vh);aspect-ratio:4/5;background:url(../gradina/art/cast2.webp) 42.857% 0/800% 100%;margin-bottom:-14px;filter:drop-shadow(0 14px 18px rgba(20,8,40,.5))}
+#menu .glass{width:min(480px,100%);padding:18px;display:grid;gap:10px}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:800}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font-size:17px;min-height:48px;padding:8px}.seg button[aria-pressed=true]{background:#37276b;color:#fff;border-color:#8570cf}
+.small{font-size:15px;margin:0}
+#say{position:fixed;left:12px;right:74px;top:max(14px,env(safe-area-inset-top));margin:auto;width:fit-content;padding:10px 18px;font-size:20px;font-weight:700;text-align:center;border-radius:22px}
+#say,#quit{z-index:5}
+#quit{position:fixed;right:10px;top:max(14px,env(safe-area-inset-top));width:52px;min-height:52px;padding:0;font-size:24px;border-radius:50%}
+#bar{position:fixed;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));display:grid;gap:10px;justify-items:center}
+#bar button{width:min(420px,100%)}
+#dots{display:flex;gap:8px}#dots i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid #fff}#dots i.on{background:var(--gold)}
+#board{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;padding:84px 14px max(14px,env(safe-area-inset-bottom));background:rgba(30,18,58,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#clue{display:grid;place-items:center;min-height:0}#clue canvas{height:100%;max-height:300px;max-width:100%;aspect-ratio:1;border-radius:50%;border:10px solid #d99a2b;box-shadow:0 0 0 3px #8a5713,0 14px 34px rgba(0,0,0,.45),inset 0 0 30px rgba(0,0,0,.3);background:#f6ecd8;touch-action:none}
+#sus{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;width:min(760px,100%);margin:auto}
+#sus.four{grid-template-columns:1fr 1fr}
+.s{position:relative;padding:6px;border-radius:24px;height:min(25vh,210px);overflow:hidden;background:rgba(255,255,255,.82)}
+#sus:not(.four) .s{height:min(34vh,250px)}
+.s canvas{width:100%;height:calc(100% - 26px);object-fit:contain;display:block}
+.s .fd{position:absolute;left:6px;top:6px;width:48px;height:48px;background-color:#fff;border-radius:50%;box-shadow:0 2px 8px rgba(40,20,80,.3)}
+.s .st{position:absolute;left:0;right:0;bottom:2px;font-size:22px;line-height:26px;color:#e08a00;letter-spacing:2px}
+.s.ok{background:#fff3c4;outline:5px solid var(--gold)}.s.no{animation:no .4s}
+@keyframes no{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+#win{position:fixed;inset:0;display:grid;place-items:end center;padding:16px;pointer-events:none}#win .glass{pointer-events:auto;width:min(440px,100%);padding:18px;display:grid;gap:10px;text-align:center}
+@media(orientation:landscape) and (max-height:560px){#menu{grid-template-columns:auto minmax(0,480px);align-content:center;justify-content:center;gap:16px}#hero{width:30vw;max-height:80vh}#board{grid-template-columns:38% 1fr;grid-template-rows:1fr;align-items:center}#sus.four .s{height:36vh}#sus:not(.four) .s{height:60vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<video id="cam" playsinline muted hidden></video>
+<div id="app">
+ <canvas id="cv"></canvas>
+ <div id="menu">
+  <div id="hero"></div>
+  <div class="glass">
+   <h1>Lupa fermecată</h1>
+   <p class="small">Cineva a luat comoara. Găsește urmele prin casă și află cine a fost!</p>
+   <div class="row seg"><button id="l3" aria-pressed="true">3 urme</button><button id="l5" aria-pressed="false">5 urme</button></div>
+   <button class="go" id="auto">Jocul ascunde urmele</button>
+   <button id="parent">Eu ascund urmele</button>
+   <p class="small" id="info">Se pregătește…</p>
+  </div>
+ </div>
+ <div id="say" class="glass" hidden></div>
+ <button id="quit" aria-label="Înapoi la meniu" hidden>✕</button>
+ <div id="bar" hidden><div id="dots"></div><button class="go" id="act" hidden></button></div>
+ <div id="board" hidden><div id="clue"><canvas id="cc" width="520" height="520"></canvas></div><div id="sus"></div></div>
+ <div id="win" hidden><div class="glass"><h1>Caz rezolvat!</h1><p class="small" id="tot"></p><button class="go" id="again">Alt caz</button><button id="home">Meniu</button></div></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k,R=Math.random,pickR=a=>a[R()*a.length|0],shuf=a=>a.map(x=>[R(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const ART='../gradina/art/',A={};
+const ready=Promise.all(['cast','cast2','cast3','items','loot'].map(n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{A[n]=i;ok()};i.onerror=no;i.src=ART+n+'.webp'})));
+
+/* ---------- personajele ---------- */
+// sheet, index, urma de picior, textura, culoare, mancarea [foaie,index], detaliul pentru lupa [x,y]
+const SUS=[
+ ['cast',1,'claw','scale','#4f9f3c',['loot',3],[.25,.33]],
+ ['cast2',2,'claw','scale','#f08a1d',['loot',1],[.28,.57]],
+ ['cast3',0,'paw','fur','#f4f7ff',['loot',3],[.75,.22]],
+ ['cast2',7,'paw','fur','#77716d',['loot',1],[.6,.17]],
+ ['cast3',1,'hoof','fur','#8a5a35',['items',0],[.55,.59]],
+ ['cast2',5,'boot','fur','#d2461a',['items',0],[.52,.13]],
+ ['cast2',4,'claw','scale','#8a4fb5',['loot',6],[.73,.4]],
+ ['cast2',1,'round','crumb','#b9742f',['loot',6],[.52,.55]],
+ ['cast3',6,'bird','feather','#f4f7ff',['items',0],[.44,.35]]
+].map((s,i)=>({i,sh:s[0],ix:s[1],print:s[2],tex:s[3],col:s[4],food:s[5],det:s[6]}));
+const cell=s=>s.sh==='cast3'?[384,480]:[512,640];
+const drawSus=(c,s,x,y,w,h)=>{const[cw,ch]=cell(s);c.drawImage(A[s.sh],s.ix*cw,0,cw,ch,x,y,w,h)};
+const mk=(w,h,f)=>{const o=document.createElement('canvas');o.width=w;o.height=h;f(o.getContext('2d'));return o};
+const KEY={print:s=>s.print,food:s=>s.food.join(),tuft:s=>s.tex+s.col,crop:s=>s.i,shadow:s=>s.i};
+
+/* ---------- urmele ---------- */
+const ell=(c,x,y,a,b,r=0)=>{c.beginPath();c.ellipse(x,y,a,b,r,0,TAU);c.fill()};
+function printArt(c,k){ // 256x256, varful in sus
+ const q=c.createRadialGradient(118,110,10,128,128,120);q.addColorStop(0,'#6d4323');q.addColorStop(1,'#39200e');c.fillStyle=q;c.shadowColor='rgba(255,226,160,.9)';c.shadowBlur=10;
+ if(k==='paw'){ell(c,128,165,52,44);[[62,108,-.4],[103,68,-.12],[153,68,.12],[194,108,.4]].forEach(([x,y,r])=>ell(c,x,y,20,28,r))}
+ if(k==='claw'){ell(c,128,168,56,52);[[70,95,-.45],[128,74,0],[186,95,.45]].forEach(([x,y,r])=>{ell(c,x,y,24,40,r);c.save();c.translate(x,y);c.rotate(r);c.beginPath();c.moveTo(-13,-38);c.lineTo(0,-72);c.lineTo(13,-38);c.fill();c.restore()})}
+ if(k==='hoof'){for(const d of[-1,1]){c.save();c.translate(128+d*8,128);c.scale(d,1);c.beginPath();c.moveTo(0,70);c.bezierCurveTo(70,80,72,-10,22,-88);c.bezierCurveTo(4,-60,0,0,0,70);c.fill();c.restore()}}
+ if(k==='boot'){c.beginPath();c.roundRect(82,20,92,142,46);c.fill();c.beginPath();c.roundRect(88,176,80,60,[10,10,34,34]);c.fill();c.shadowBlur=0;c.fillStyle='rgba(255,225,170,.35)';for(let i=0;i<5;i++)c.fillRect(96,48+i*22,64,8)}
+ if(k==='round'){ell(c,128,128,62,86);c.shadowBlur=0;c.strokeStyle='rgba(255,245,230,.75)';c.lineWidth=9;c.lineCap='round';c.beginPath();for(let x=82;x<=174;x+=3)c.lineTo(x,104+Math.sin(x*.16)*11);c.stroke()}
+ if(k==='bird'){c.strokeStyle=c.fillStyle;c.lineWidth=22;c.lineCap='round';for(const[x,y]of[[62,62],[128,36],[194,62],[128,226]]){c.beginPath();c.moveTo(128,160);c.lineTo(x,y);c.stroke()}}
+}
+function hexMix(h,t,k){const n=parseInt(h.slice(1),16);return`rgb(${[16,8,0].map(b=>Math.round(mix(n>>b&255,t,k))).join()})`}
+function tuftArt(c,s){
+ c.shadowColor='rgba(40,20,10,.45)';c.shadowBlur=8;c.shadowOffsetY=5;const rn=i=>{const v=Math.sin(i*127.1)*43758.5;return v-Math.floor(v)};
+ if(s.tex==='fur'){c.lineCap='round';for(let i=0;i<230;i++){const a=-Math.PI/2+(rn(i)-.5)*1.9,l=70+rn(i+500)*85,x=128+(rn(i+900)-.5)*54,y=216-rn(i+70)*16,b=(rn(i+33)-.5)*50;c.strokeStyle=hexMix(s.col,rn(i+7)>.5?255:25,rn(i+12)*.38);c.lineWidth=2+rn(i+4)*3;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*l*.5+b,y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke();if(i===20)c.shadowBlur=c.shadowOffsetY=0}}
+ if(s.tex==='scale')[[74,92,-.3],[178,84,.35],[128,140,0],[64,184,-.5],[188,178,.4]].forEach(([x,y,r])=>{c.save();c.translate(x,y);c.rotate(r);const q=c.createRadialGradient(-14,-18,3,0,0,58);q.addColorStop(0,hexMix(s.col,255,.75));q.addColorStop(.4,s.col);q.addColorStop(1,hexMix(s.col,0,.45));c.fillStyle=q;c.beginPath();c.moveTo(0,-50);c.bezierCurveTo(58,-38,46,34,0,52);c.bezierCurveTo(-46,34,-58,-38,0,-50);c.fill();c.restore()});
+ if(s.tex==='crumb')for(let i=0;i<26;i++){const a=rn(i)*TAU,d=rn(i+50)*92,r=9+rn(i+90)*22,x=128+Math.cos(a)*d,y=132+Math.sin(a)*d*.8;const q=c.createRadialGradient(x-r*.3,y-r*.4,1,x,y,r);q.addColorStop(0,hexMix(s.col,255,.45));q.addColorStop(1,hexMix(s.col,0,.3));c.fillStyle=q;c.beginPath();for(let k=0;k<8;k++){const z=r*(.75+rn(i*9+k)*.35);c.lineTo(x+Math.cos(k/8*TAU)*z,y+Math.sin(k/8*TAU)*z)}c.fill();if(i%4===0){c.fillStyle='#fff8ee';ell(c,x,y,r*.35,r*.2,a)}}
+ if(s.tex==='feather'){c.translate(128,128);c.rotate(.5);const q=c.createLinearGradient(-44,0,44,0);q.addColorStop(0,'#cfd6e4');q.addColorStop(.5,'#fff');q.addColorStop(1,'#dfe5f0');c.fillStyle=q;c.beginPath();c.moveTo(0,-112);c.bezierCurveTo(64,-64,52,50,0,84);c.bezierCurveTo(-52,50,-64,-64,0,-112);c.fill();c.shadowBlur=c.shadowOffsetY=0;c.fillStyle='#5b5a66';for(let i=0;i<7;i++)for(const d of[-1,1])ell(c,d*(20+i%2*6),-74+i*21,8,4.5,d*.6);c.strokeStyle='#9a9fb0';c.lineWidth=5;c.beginPath();c.moveTo(0,-100);c.lineTo(0,116);c.stroke()}
+}
+function clueArt(k,s){return mk(256,256,c=>{
+ if(k==='print')printArt(c,s.print);
+ if(k==='tuft')tuftArt(c,s);
+ if(k==='food'){c.shadowColor='rgba(30,15,5,.4)';c.shadowBlur=10;c.drawImage(A[s.food[0]],s.food[1]*256,0,256,256,14,14,228,228)}
+ if(k==='crop'){const[cw,ch]=cell(s),z=cw*.27;c.beginPath();c.arc(128,128,120,0,TAU);c.fillStyle='#f8e7c4';c.fill();c.save();c.clip();c.drawImage(A[s.sh],s.ix*cw+clamp(s.det[0]*cw-z/2,0,cw-z),clamp(s.det[1]*ch-z/2,0,ch-z),z,z,0,0,256,256);c.restore();c.strokeStyle='#fff';c.lineWidth=10;c.stroke()}
+ if(k==='shadow'){drawSus(c,s,28,3,200,250);c.globalCompositeOperation='source-in';c.fillStyle='#22163f';c.fillRect(0,0,256,256)}
+})}
+
+/* ---------- voce si sunet ---------- */
+const VO={"Bună, detectivule! Cineva a luat comoara. Hai să căutăm urme!": [0, 4.815, 1], "Mișcă încet lupa prin cameră.": [6.128, 2.259, 1], "Uite o urmă! Apropie-te încet.": [9.566, 2.51, 1], "Praf magic! Șterge-l cu degetul.": [13.269, 2.798, 1], "Cui i se potrivește?": [17.214, 1.48, 1], "Cine are cele mai multe steluțe?": [19.761, 2.245, 1], "Acum găsește-l! S-a ascuns aici.": [23.044, 2.628, 1], "Îmi pare rău! Voiam doar să mă joc.": [26.709, 2.893, 1], "Caz rezolvat!": [30.648, 1.462, 1], "Nu e asta. Mai caută!": [156.57, 1.727, 0], "Bravo!": [18.667, 0.762, 0], "Minunat!": [17.492, 0.955, 0], "Grozav!": [295.965, 0.932, 0], "Ce ochi ager ai!": [521.547, 1.459, 0], "A cui este umbra? Atinge personajul!": [505.745, 2.612, 0]};
+let ac,vb=[],vn=[],vEnd=0,pend=null;
+const buf=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return ac.decodeAudioData(await r.arrayBuffer())};
+function audio(){if(ac){ac.resume();return}ac=new(window.AudioContext||webkitAudioContext)();ac.resume();buf('voce.mp3').then(b=>{vb[1]=b;flush()}).catch(()=>{});buf(ART+'voce3.mp3').then(b=>{vb[0]=b;flush()}).catch(()=>{})}
+const flush=()=>{if(pend){const p=pend;pend=null;voice(...p)}};
+function voice(keys,rate=1){if(!ac)return;keys=[].concat(keys);if(keys.some(k=>!vb[VO[k]?.[2]])){pend=[keys,rate];return}vn.forEach(n=>{try{n.stop()}catch{}});let t=ac.currentTime+.05;vn=keys.map(k=>{const[o,d,f]=VO[k],n=ac.createBufferSource(),v=ac.createGain();v.gain.value=1.2;n.buffer=vb[f];n.playbackRate.value=rate;n.connect(v).connect(ac.destination);n.start(t,o,d);t+=d/rate+.2;return n});vEnd=t}
+const talking=()=>ac&&ac.currentTime<vEnd;
+function tone(f,t=0,d=.4,v=.1,type='sine'){if(!ac)return;const o=ac.createOscillator(),n=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;n.gain.setValueAtTime(0,s);n.gain.linearRampToValueAtTime(v,s+.01);n.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(n).connect(ac.destination);o.start(s);o.stop(s+d+.05)}
+const chime=()=>[784,988,1319].forEach((f,i)=>tone(f,i*.08,.7)),fan=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.6,.12,'triangle'));
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+function say(t,keys,rate){$('say').textContent=t||'';$('say').hidden=!t;G.last=keys?[keys,rate]:null;if(keys)voice(keys,rate)}
+
+/* ---------- camera in lume ---------- */
+const cv=$('cv'),g=cv.getContext('2d');let W=1,H=1,D=1;
+const fit=()=>{D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D};addEventListener('resize',fit);fit();
+const C={mode:'',p:[0,0,0],f:[0,0,-1],V:null,P:null,floor:-1.2}; // mode: xr | gyro | drag
+const persp=()=>{const t=1/Math.tan((H>W?66:48)*Math.PI/360);return[t*H/W,0,0,0,0,t,0,0,0,0,-1,-1,0,0,-.02,0]};
+function proj(p){const V=C.V,x=p[0],y=p[1],z=p[2],a=V[0]*x+V[4]*y+V[8]*z+V[12],b=V[1]*x+V[5]*y+V[9]*z+V[13],c=V[2]*x+V[6]*y+V[10]*z+V[14],P=C.P,w=-c;return{w,x:((P[0]*a+P[8]*c)/Math.max(w,.05)*.5+.5)*W,y:(.5-(P[5]*b+P[9]*c)/Math.max(w,.05)*.5)*H,k:P[5]*H/2/Math.max(w,.05),vx:a,vy:b}}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],len=a=>Math.hypot(...a),norm=a=>{const l=len(a)||1;return a.map(x=>x/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function setView(right,up,back){C.f=back.map(x=>-x);C.V=[right[0],up[0],back[0],0,right[1],up[1],back[1],0,right[2],up[2],back[2],0,0,0,0,1];C.P=persp()}
+let ori=null;const look={y:0,p:-.15};
+addEventListener('deviceorientation',e=>{if(e.alpha!=null&&e.beta!=null)ori=[e.alpha,e.beta,e.gamma]});
+function simView(){
+ if(C.mode==='gyro'&&ori){const[al,be,ga]=ori.map(x=>x*Math.PI/180),cA=Math.cos(al),sA=Math.sin(al),cB=Math.cos(be),sB=Math.sin(be),cG=Math.cos(ga),sG=Math.sin(ga);
+  // matricea ZXY (est, nord, sus) -> lumea cu y in sus
+  const X=[cA*cG-sA*sB*sG,sA*cG+cA*sB*sG,-cB*sG],Y=[-sA*cB,cA*cB,sB],Z=[cA*sG+sA*sB*cG,sA*sG-cA*sB*cG,cB*cG],w=v=>[v[0],v[2],-v[1]];
+  const o=(screen.orientation?.angle||0)*Math.PI/180,co=Math.cos(o),so=Math.sin(o),x=w(X),y=w(Y);
+  setView(x.map((v,i)=>v*co-y[i]*so),x.map((v,i)=>v*so+y[i]*co),w(Z));return}
+ const cy=Math.cos(look.y),sy=Math.sin(look.y),cp=Math.cos(look.p),sp=Math.sin(look.p),f=[sy*cp,sp,-cy*cp],r=[cy,0,sy];setView(r,cross(r,f),f.map(x=>-x));
+}
+let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY]});addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('pointermove',e=>{if(!drag||C.mode!=='drag')return;look.y-=(e.clientX-drag[0])*.005;look.p=clamp(look.p+(e.clientY-drag[1])*.004,-1.2,.9);drag=[e.clientX,e.clientY]});
+
+/* ---------- AR adevarat (WebXR) ---------- */
+const X={ok:false,s:null,ref:null,hit:null,frame:null};
+const xrCheck=navigator.xr?.isSessionSupported?navigator.xr.isSessionSupported('immersive-ar').then(v=>X.ok=v).catch(()=>{}):Promise.resolve();
+async function startXR(){
+ const s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],optionalFeatures:['anchors'],domOverlay:{root:$('app')}});
+ try{const c=document.createElement('canvas'),gl=c.getContext('webgl',{xrCompatible:true,alpha:true});X.layer=new XRWebGLLayer(s,gl);X.gl=gl;s.updateRenderState({baseLayer:X.layer});X.ref=await s.requestReferenceSpace('local');X.src=await s.requestHitTestSource({space:await s.requestReferenceSpace('viewer')})}catch(e){s.end();throw e}
+ X.s=s;C.mode='xr';C.floor=null;C.V=null;s.addEventListener('end',()=>{X.s=null;X.hit=null;if(G.st!=='menu')toMenu()});s.requestAnimationFrame(xrLoop);
+}
+function xrLoop(t,fr){
+ const s=fr.session;s.requestAnimationFrame(xrLoop);X.gl.bindFramebuffer(X.gl.FRAMEBUFFER,X.layer.framebuffer);X.gl.clearColor(0,0,0,0);X.gl.clear(X.gl.COLOR_BUFFER_BIT);
+ X.frame=fr;const po=fr.getViewerPose(X.ref);X.lost=!po;
+ if(po){const v=po.views[0],m=v.transform.matrix;C.V=v.transform.inverse.matrix;C.P=v.projectionMatrix;C.p=[m[12],m[13],m[14]];C.f=[-m[8],-m[9],-m[10]];
+  const h=fr.getHitTestResults(X.src)[0]?.getPose(X.ref)?.transform.matrix;X.hit=h?{p:[h[12],h[13],h[14]],x:[h[0],h[1],h[2]],n:[h[4],h[5],h[6]],z:[h[8],h[9],h[10]]}:null;
+  if(X.hit&&X.hit.n[1]>.8){const y=X.hit.p[1];if(y<C.p[1]-.5)C.floor=C.floor==null?y:Math.min(C.floor,y)}
+  for(const c of[...(G.clues||[]),G.den])if(c?.anchor){const q=fr.getPose(c.anchor.anchorSpace,X.ref);if(q){const o=q.transform.position;c.pos=[o.x,o.y,o.z]}}}
+ tick(t);X.frame=null;
+}
+function spotNow(){ // locul spre care arata telefonul
+ if(C.mode==='xr'){if(X.hit&&len(sub(X.hit.p,C.p))<5)return X.hit;return null}
+ const d=C.f[1]<-.25?Math.min(2.4,C.floor/C.f[1]):2,p=add([0,0,0],C.f,d),fl=C.f[1]<-.25&&d<2.4;return{p,n:fl?[0,1,0]:C.f.map(v=>-v),flat:fl};
+}
+function put(c,sp){c.pos=sp.p.slice();c.n=sp.n;const h=sub(c.pos,C.p);h[1]=0;c.dir=norm(len(h)<.05?[0,0,-1]:h);c.anchor=null;if(X.frame?.createAnchor&&window.XRRigidTransform){const fr=X.frame;try{fr.createAnchor(new XRRigidTransform({x:c.pos[0],y:c.pos[1],z:c.pos[2]}),X.ref).then(a=>c.anchor=a,()=>{})}catch{}}}
+
+/* ---------- jocul ---------- */
+const G={st:'menu',n:3,t:0,pool:[],sparks:[]};window.__t={G,C,X,look,SUS,VO};
+let solved=0;try{solved=+localStorage.getItem('lupa-cazuri')||0}catch{}
+function newCase(){
+ const cu=pickR(SUS.filter(s=>s!==G.cul)),share=shuf(SUS.filter(s=>s!==cu&&(s.print===cu.print||KEY.food(s)===KEY.food(cu)))),rest=shuf(SUS.filter(s=>s!==cu&&!share.includes(s))),m=G.n===5?4:3;
+ G.cul=cu;G.list=shuf([cu,...share.slice(0,m-2),...rest].slice(0,m));
+ const kinds=G.n===5?[...shuf(['print','food']),...shuf(['tuft','crop','shadow'])]:[...shuf(['print','food']),pickR(['tuft','crop','shadow'])];
+ G.clues=kinds.map((k,i)=>({k,img:clueArt(k,cu),dust:i%2===0}));G.den={k:'den'};G.i=0;G.stars=new Map(G.list.map(s=>[s,0]));G.used=[];G.prize=pickR([['items',2],['loot',7],['loot',4],['items',3],['loot',5]]);
+}
+const hideUI=()=>['menu','board','win','say'].forEach(i=>$(i).hidden=true);
+const dots=()=>{$('dots').innerHTML=G.clues.map((_,i)=>`<i class="${i<(G.st==='hide'?G.hid:G.i)?'on':''}"></i>`).join('')};
+async function begin(parent){
+ audio();G.parent=parent;$('auto').disabled=$('parent').disabled=true;
+ try{await ready;
+  if(!C.mode){await xrCheck;if(X.ok)try{await startXR()}catch(e){console.warn('xr',e);C.mode=''}
+   if(!C.mode)await startSim()}
+  G.pool=[];G.t=0;newCase();hideUI();$('quit').hidden=$('bar').hidden=false;try{G.wl=await navigator.wakeLock?.request('screen')}catch{}
+  parent?startHide():startScan();
+ }catch(e){console.error(e);$('info').textContent='Nu s-a putut porni. Reîncarcă pagina și încearcă din nou.'}
+ $('auto').disabled=$('parent').disabled=false;
+}
+async function startSim(){
+ const v=$('cam');C.floor=-1.2;C.p=[0,0,0];
+ try{if(window.DeviceOrientationEvent?.requestPermission)await DeviceOrientationEvent.requestPermission()}catch{}
+ try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});v.hidden=false;await v.play()}catch(e){console.warn('camera',e)}
+ await new Promise(r=>setTimeout(r,ori?0:700));C.mode=ori?'gyro':'drag';loop();
+}
+let raf=0;function loop(t=performance.now()){if(C.mode==='xr'||!C.mode)return;raf=requestAnimationFrame(loop);simView();tick(t)}
+function toMenu(){
+ G.st='menu';hideUI();$('menu').hidden=false;$('bar').hidden=$('quit').hidden=true;cancelAnimationFrame(raf);C.mode='';vn.forEach(n=>{try{n.stop()}catch{}});vEnd=0;pend=null;
+ $('cam').srcObject?.getTracks().forEach(t=>t.stop());$('cam').srcObject=null;$('cam').hidden=true;g.clearRect(0,0,cv.width,cv.height);G.wl?.release?.().catch(()=>{});const s=X.s;X.s=null;s?.end().catch(()=>{});
+}
+function startHide(){G.st='hide';G.hid=0;hideStep()}
+function hideStep(){dots();const a=$('act');a.hidden=false;if(G.hid<G.n){a.textContent='Ascunde urma aici';say(`Urma ${G.hid+1} din ${G.n}: îndreaptă telefonul spre un loc`)}else if(G.hid===G.n){a.textContent='Ascunde personajul aici';say('Acum alege unde se ascunde cel care a luat comoara')}else{a.textContent='Începe căutarea';say(C.mode==='xr'?'Gata! Dă telefonul detectivului':'Gata! Dă telefonul detectivului, în același loc')}}
+$('act').onclick=()=>{
+ if(G.st==='hide'){if(G.hid>G.n){$('act').hidden=true;intro();return}G.want=true}
+};
+function startScan(){G.st='scan';G.sc=0;$('act').hidden=true;dots();say('Mișcă încet lupa prin cameră.',['Bună, detectivule! Cineva a luat comoara. Hai să căutăm urme!','Mișcă încet lupa prin cameră.'])}
+function intro(){G.st='seek';G.idle=0;G.aim=0;dots();say('Caută urmele cu lupa!','Bună, detectivule! Cineva a luat comoara. Hai să căutăm urme!')}
+function autoSpot(den){ // alege un loc pe care camera chiar l-a vazut
+ const far=p=>G.used.every(u=>len(sub(u,p))>.9);let L=G.pool.filter(s=>{const d=len(sub(s.p,C.p));return d>.9&&d<4.5&&far(s.p)&&(!den||C.floor==null||s.p[1]<C.floor+.25)});
+ if(!L.length)L=G.pool.filter(s=>len(sub(s.p,C.p))>.8);
+ let s=L.length?pickR(L):null;
+ if(!s){const a=Math.atan2(C.f[0],-C.f[2])+(R()<.5?-1:1)*(C.mode==='xr'?.5+R()*.6:.9+R()*1.4),d=C.mode==='xr'?1.4:1.9,y=C.mode==='xr'?C.floor??C.p[1]-1.1:den?-.9:pickR([-1.1,-.6,-.2,.2]);s={p:[C.p[0]+Math.sin(a)*d,y,C.p[2]-Math.cos(a)*d],n:[0,1,0]}}
+ G.used.push(s.p);return s;
+}
+const target=()=>G.i<G.n?G.clues[G.i]:G.den;
+function nextTarget(){G.st='seek';G.aim=0;G.idle=0;const c=target();if(!c.pos)put(c,autoSpot(c===G.den));dots()}
+
+/* plansa cu suspecti */
+const cc=$('cc'),c2=cc.getContext('2d');let dust=null,rub=0,cells=null;
+function openClue(){
+ const c=target();G.st='clue';chime();buzz(80);$('board').hidden=false;$('clue').hidden=false;$('bar').hidden=true;board();G.need=new Set(G.list.filter(s=>KEY[c.k](s)===KEY[c.k](G.cul)));G.open=false;
+ if(c.dust){dust=mk(520,520,x=>{x.fillStyle='#b9a6de';x.fillRect(0,0,520,520);for(let i=0;i<2600;i++){x.fillStyle=`rgba(${R()<.5?'255,255,255':'110,80,170'},${R()*.35})`;x.beginPath();x.arc(R()*520,R()*520,1+R()*12,0,TAU);x.fill()}});cells=new Set;say('Praf magic! Șterge-l cu degetul.','Praf magic! Șterge-l cu degetul.');$('sus').style.visibility='hidden'}
+ else{dust=null;ask()}
+ paintClue();
+}
+function paintClue(){const c=target();c2.clearRect(0,0,520,520);const q=c2.createRadialGradient(220,190,20,260,260,270);q.addColorStop(0,'#fffaf0');q.addColorStop(1,'#e6d2ab');c2.fillStyle=q;c2.fillRect(0,0,520,520);c2.drawImage(c.img,70,70,380,380);if(dust)c2.drawImage(dust,0,0)}
+function wipe(e){if(!dust||G.st!=='clue')return;const r=cc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*520,y=(e.clientY-r.top)/r.height*520,d=dust.getContext('2d');d.globalCompositeOperation='destination-out';d.beginPath();d.arc(x,y,70,0,TAU);d.fill();for(let i=0;i<8;i++)for(let j=0;j<8;j++)if(Math.hypot(i*65+32-x,j*65+32-y)<74)cells.add(i*8+j);if(R()<.3)tone(1400+R()*900,0,.12,.03);if(cells.size>34){dust=null;chime();ask()}paintClue()}
+cc.addEventListener('pointerdown',wipe);cc.addEventListener('pointermove',wipe);
+function ask(){G.open=true;$('sus').style.visibility='';const sh=target().k==='shadow';say(sh?'A cui este umbra?':'Cui i se potrivește?',sh?'A cui este umbra? Atinge personajul!':'Cui i se potrivește?')}
+function board(){const el=$('sus');el.className=G.list.length===4?'four':'';el.style.setProperty('--n',G.list.length);el.innerHTML='';
+ G.list.forEach(s=>{const b=document.createElement('button');b.className='s';b.setAttribute('aria-label','Suspect');const[cw,ch]=cell(s);b.append(mk(cw,ch,c=>drawSus(c,s,0,0,cw,ch)));const f=document.createElement('span');f.className='fd';f.style.cssText=`background-image:url(${ART+s.food[0]}.webp);background-size:${48*8}px 48px;background-position:${-48*s.food[1]}px 0`;const t=document.createElement('span');t.className='st';t.textContent='★'.repeat(G.stars.get(s));b.append(f,t);b.onclick=()=>choose(s,b);el.append(b)})}
+function choose(s,b){
+ const bad=()=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');tone(260,0,.25,.07);if(!talking())voice('Nu e asta. Mai caută!')};
+ if(G.st==='clue'&&G.open){if(b.classList.contains('ok'))return;if(!G.need.has(s))return bad();
+  G.need.delete(s);G.stars.set(s,G.stars.get(s)+1);b.classList.add('ok');b.querySelector('.st').textContent='★'.repeat(G.stars.get(s));chime();buzz(40);
+  if(G.need.size){say('Mai este unul! Cui i se mai potrivește?','Cui i se potrivește?');return}
+  G.open=false;voice(pickR(['Bravo!','Minunat!','Ce ochi ager ai!','Grozav!']));setTimeout(()=>{if(G.st!=='clue')return;G.i++;if(G.i<G.n)closeBoard();else accuse()},1500);return}
+ if(G.st==='who'&&G.open){if(s!==G.cul)return bad();G.open=false;b.classList.add('ok');fan();buzz([60,60,120]);setTimeout(()=>{if(G.st==='who'){closeBoard();say('Acum găsește-l! S-a ascuns aici.','Acum găsește-l! S-a ascuns aici.')}},1200)}
+}
+function closeBoard(){$('board').hidden=true;$('bar').hidden=false;$('say').hidden=true;nextTarget();if(G.i<G.n)say('Mai caută o urmă!')}
+function accuse(){G.st='who';G.open=true;$('clue').hidden=true;board();say('Cine are cele mai multe steluțe?','Cine are cele mai multe steluțe?')}
+function caught(){G.st='found';G.ft=0;chime();buzz([80,50,80]);say('Îmi pare rău! Voiam doar să mă joc.','Îmi pare rău! Voiam doar să mă joc.',1.12);$('bar').hidden=true;
+ setTimeout(()=>{if(G.st!=='found')return;G.st='win';solved++;try{localStorage.setItem('lupa-cazuri',solved)}catch{}fan();say('');voice(['Caz rezolvat!','Bravo!']);$('win').hidden=false;$('tot').textContent=solved===1?'Primul tău caz!':`Ai rezolvat ${solved} cazuri.`;for(let i=0;i<70;i++)G.sparks.push({x:W*R(),y:-20-R()*H*.5,vx:(R()-.5)*60,vy:120+R()*160,l:4,c:pickR(['#ffc44d','#ff7aa8','#7fd6ff','#b48bff','#8fe08a'])})},4200)}
+
+/* ---------- cadrul ---------- */
+let lt=0;
+const ring=()=>({x:W/2,y:H*.5,r:Math.min(W*.42,H*.33)});
+function decal(img,p,right,fwd,s,a){const o=proj(p),u=proj(add(p,right,s/2)),v=proj(add(p,fwd,s/2));if(o.w<.15||u.w<.1||v.w<.1)return;g.save();g.globalAlpha=a;g.transform((u.x-o.x)/128,(u.y-o.y)/128,-(v.x-o.x)/128,-(v.y-o.y)/128,o.x,o.y);g.drawImage(img,-128,-128);g.restore()}
+const glowImg=mk(128,128,c=>{const q=c.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,236,170,.95)');q.addColorStop(.35,'rgba(255,200,90,.45)');q.addColorStop(1,'rgba(255,190,80,0)');c.fillStyle=q;c.fillRect(0,0,128,128)});
+function drawClue(c,a,t){
+ const flat=c.n[1]>.8||C.mode==='xr',up=[0,1,0];
+ if(c.k==='print'&&flat){let n=c.n,f=c.dir,r;if(n[1]>.8){r=norm(cross(f,up));for(let i=0;i<5;i++)decal(c.img,add(add(c.pos,f,(i-4)*.2),r,(i%2?1:-1)*.07),r,f,.17,a*(.4+i*.15))}else{r=norm(cross(up,n));decal(c.img,c.pos,r,up,.24,a)}const o=proj(c.pos);if(o.w>.1)halo(o.x,o.y,o.k*.2,a,t);return}
+ const o=proj(add(c.pos,c.n,.1));if(o.w<.1)return;const s=o.k*(c.k==='shadow'?.42:.24);halo(o.x,o.y,s*1.1,a,t);g.globalAlpha=a;g.drawImage(c.img,o.x-s/2,o.y-s/2+Math.sin(t*2)*s*.03,s,s);g.globalAlpha=1;
+}
+function halo(x,y,s,a,t){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a*(.55+.25*Math.sin(t*3));g.drawImage(glowImg,x-s,y-s,s*2,s*2);for(let i=0;i<6;i++){const q=i/6*TAU+t*.7,z=s*.1*(1+Math.sin(t*4+i*2));g.drawImage(glowImg,x+Math.cos(q)*s*.75-z,y+Math.sin(q)*s*.6-z,z*2,z*2)}g.restore()}
+function lens(heat,pr,t){const{x,y,r}=ring();g.save();g.fillStyle='rgba(22,12,44,.42)';g.beginPath();g.rect(0,0,W,H);g.arc(x,y,r,0,TAU,true);g.fill();
+ const hr=g.createLinearGradient(0,y+r,0,y+r*1.9);hr.addColorStop(0,'#7a4a1e');hr.addColorStop(1,'#3f220b');g.save();g.translate(x,y);g.rotate(-.55);g.fillStyle=hr;g.beginPath();g.roundRect(-r*.1,r*1.02,r*.2,r*.95,r*.09);g.fill();g.restore();
+ const q=g.createLinearGradient(x-r,y-r,x+r,y+r);q.addColorStop(0,'#fff0bd');q.addColorStop(.3,'#d9992c');q.addColorStop(.6,'#8f5b14');q.addColorStop(1,'#f5cf75');g.shadowColor=`rgba(255,190,60,${heat})`;g.shadowBlur=50*heat;g.strokeStyle=q;g.lineWidth=r*.1;g.beginPath();g.arc(x,y,r*1.03,0,TAU);g.stroke();g.shadowBlur=0;
+ const s=g.createRadialGradient(x-r*.4,y-r*.5,0,x-r*.4,y-r*.5,r*.8);s.addColorStop(0,'rgba(255,255,255,.2)');s.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=s;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+ if(pr>0){g.strokeStyle='#fff6c9';g.lineWidth=r*.07;g.lineCap='round';g.beginPath();g.arc(x,y,r*1.03,-Math.PI/2,-Math.PI/2+TAU*pr);g.stroke()}g.restore()}
+function firefly(o,t){const{x,y,r}=ring();let dx=o.x-x,dy=o.y-y;if(o.w<.1){dx=o.vx;dy=-o.vy*.4}const a=Math.atan2(dy,dx),z=r*.2*(1+.15*Math.sin(t*6)),px=x+Math.cos(a)*r*.84,py=y+Math.sin(a)*r*.84;g.save();g.globalCompositeOperation='lighter';g.drawImage(glowImg,px-z,py-z,z*2,z*2);g.restore();g.save();g.translate(px,py);g.rotate(a);g.fillStyle='#fff6c9';g.beginPath();g.moveTo(r*.09,0);g.lineTo(-r*.04,-r*.06);g.lineTo(-r*.04,r*.06);g.fill();g.restore()}
+function drawDen(o,t,a,full){const s=G.cul,[cw,ch]=cell(s),h=o.k*.75,w=h*cw/ch,j=full?Math.abs(Math.sin(G.ft*5))*h*.06*(G.ft<2.5?1:0):0,y=o.y-h*.94-j;if(full){halo(o.x,o.y-h/2,h*.7,.7,t);drawSus(g,s,o.x-w/2,y,w,h)}else{G.sil??={};const im=G.sil[s.i]??=clueArt('shadow',s);g.globalAlpha=a*.8;g.drawImage(im,o.x-h/2+Math.sin(t*3)*h*.03,y,h,h);g.globalAlpha=1;halo(o.x,o.y-h/2,h*.5,a*.6,t)}
+ if(full){const k=clamp((G.ft-1.5)/1,0,1),z=h*.38*k;if(z>1){halo(o.x+w*.35,o.y-h*.25,z,.9,t);g.drawImage(A[G.prize[0]],G.prize[1]*256,0,256,256,o.x+w*.35-z/2,o.y-h*.25-z/2,z,z)}}}
+function tick(ms){
+ const dt=Math.min(.05,(ms-lt)/1000||.016);lt=ms;if(!C.V)return;G.t+=dt;const t=G.t;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+ if(C.mode!=='xr'&&$('cam').hidden)room();
+ // aduna locurile vazute
+ if(C.mode==='xr'&&X.hit&&X.hit.n[1]>.8){const p=X.hit.p,d=len(sub(p,C.p));if(d>.5&&d<4&&(C.floor==null||p[1]<C.floor+1.15)&&G.pool.length<60&&G.pool.every(q=>len(sub(q.p,p))>.55))G.pool.push({p:p.slice(),n:[0,1,0]})}
+ if(G.st==='scan'){G.sc+=dt;const k=C.mode==='xr'?Math.max(G.pool.length/8,G.sc>16?G.sc/26:0):G.sc/6;lens(.3,clamp(k,0,1),t);if(k>=1&&G.sc>5&&!talking()){nextTarget();say('Caută urmele cu lupa!')}
+  for(const s of G.pool){const o=proj(s.p);if(o.w>.2)halo(o.x,o.y,o.k*.06,.5,t+s.p[0])}}
+ if(G.st==='hide'){for(let i=0;i<G.hid&&i<G.n;i++)drawClue(G.clues[i],.9,t);if(G.den.pos){const o=proj(G.den.pos);if(o.w>.1)drawDen(o,t,.9,false)}
+  const sp=spotNow();$('act').disabled=!sp&&G.hid<=G.n;$('act').style.opacity=$('act').disabled?.5:1;
+  if(G.hid<=G.n&&sp){const c=G.hid<G.n?G.clues[G.hid]:G.den;const o=proj(sp.p);if(G.hid<G.n){const f=[C.f[0],0,C.f[2]];drawClue({...c,pos:sp.p,n:sp.n,dir:norm(f)},.6,t)}else drawDen(o,t,.6,false);
+   if(G.want){put(c,sp);G.used.push(sp.p);G.hid++;chime();buzz(40);hideStep()}}G.want=false}
+ if(G.st==='seek'){const c=target(),o=proj(c.k==='den'?add(c.pos,[0,.35,0]):c.pos),d=C.mode==='xr'?len(sub(c.pos,C.p)):1.2,L=ring(),ang=Math.acos(clamp(norm(sub(c.pos,C.p)).reduce((s,v,i)=>s+v*C.f[i],0),-1,1));
+  const near=d<(c.k==='den'?3.2:2.6),vis=clamp(((c.k==='den'?3.4:2.8)-d)/.5,0,1);G.vis=mix(G.vis||0,vis,1-Math.exp(-dt*5));
+  if(G.vis>.02&&o.w>.1)c.k==='den'?drawDen(proj(c.pos),t,G.vis,false):drawClue(c,G.vis,t);
+  const inL=o.w>.1&&Math.hypot(o.x-L.x,o.y-L.y)<L.r*.85,ok=inL&&d<(c.k==='den'?2.6:1.9)&&!X.lost;
+  G.aim=clamp(G.aim+(ok?dt/1.2:-dt*.8),0,1);G.idle+=dt;const heat=clamp((1-ang/2.2)*.6+(1-(d-.8)/3.5)*.4,0,1);lens(heat,G.aim,t);if(!inL&&G.idle>4)firefly(o,t);
+  if(inL&&near&&!c.seen){c.seen=1;if(c.k!=='den'){say('Uite o urmă! Apropie-te încet.','Uite o urmă! Apropie-te încet.')}}
+  G.bp=(G.bp||0)-dt;if(G.bp<0){G.bp=mix(1.7,.28,heat);tone(mix(420,1050,heat),0,.14,talking()?.015:.05);if(heat>.8)buzz(18)}
+  if(G.aim>=1&&(c.seen||c.k==='den')&&!(talking()&&c.k!=='den'&&G.idle<3))c.k==='den'?caught():openClue()}
+ if(G.st==='found'||G.st==='win'){G.ft+=dt;const o=proj(G.den.pos);if(o.w>.1)drawDen(o,t,1,true)}
+ G.sparks=G.sparks.filter(s=>(s.l-=dt)>0);for(const s of G.sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;g.save();g.translate(s.x,s.y);g.rotate(s.l*5);g.fillStyle=s.c;g.fillRect(-6,-4,12,8);g.restore()}
+ if(X.s&&X.lost&&G.st==='seek'){$('say').hidden=false;$('say').textContent='Mișcă telefonul mai încet'}
+}
+function room(){const h=proj([C.f[0]*50,0,C.f[2]*50]).y,q=g.createLinearGradient(0,h-H*.6,0,h);q.addColorStop(0,'#3b2a5f');q.addColorStop(1,'#8c6aa0');g.fillStyle=q;g.fillRect(0,0,W,H);const f=g.createLinearGradient(0,h,0,h+H*.7);f.addColorStop(0,'#6b4630');f.addColorStop(1,'#b98352');g.fillStyle=f;g.fillRect(0,h,W,H*3)}
+
+/* ---------- meniu ---------- */
+for(const n of[3,5])$('l'+n).onclick=()=>{G.n=n;for(const m of[3,5])$('l'+m).setAttribute('aria-pressed',m===n)};
+$('auto').onclick=()=>begin(false);$('parent').onclick=()=>begin(true);$('quit').onclick=toMenu;$('home').onclick=toMenu;
+$('again').onclick=()=>{$('win').hidden=true;$('bar').hidden=false;newCase();G.parent?startHide():(nextTarget(),say('Caută urmele cu lupa!','Bună, detectivule! Cineva a luat comoara. Hai să căutăm urme!'))};
+$('say').onclick=()=>{if(G.last)voice(...G.last)};
+xrCheck.then(()=>{$('info').textContent=X.ok?'Părinte: fă loc pe jos, închide ușa spre scări și rămâi lângă copil.':'Modul simplu: copilul stă pe loc și se rotește. Pentru mers prin cameră, deschide în Chrome pe un Android cu ARCore.'});
+}
+</script></body></html>
